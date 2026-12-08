@@ -171,7 +171,10 @@
 /* ───── Shared page parts (2026 site) ───── */
   .nav a.is-current::after { transform: scaleX(1); }
   /* Sticky sub-bars (menu categories, shop finder) dock below the stuck header's hanging badge (8px + 116px + 8px gap) */
-  :root { --below-badge: 132px; }
+  :root { --below-badge: 132px; --header-stuck: 80px; }
+  /* While pinned, a band in the bar's colour fills the gap up to the header, so nothing scrolls through behind the hanging badge */
+  [data-sticky-bar]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 0; background: inherit; pointer-events: none; }
+  [data-sticky-bar].is-pinned::before { height: calc(var(--below-badge) - var(--header-stuck)); }
 
   /* Delivery partners — PLACEHOLDER wordmarks; swap for the official Mr D / Uber Eats logo files. Links are # for now. */
   .deliver { display: inline-flex; gap: var(--space-2); }
@@ -290,7 +293,7 @@
     .footer__top { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 760px) {
-    :root { --gutter: 20px; --below-badge: 90px; }   /* 6px + 76px stuck badge + 8px */
+    :root { --gutter: 20px; --below-badge: 90px; --header-stuck: 64px; }   /* 6px + 76px stuck badge + 8px */
     body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }   /* room for the fixed order bar */
     .header { height: 72px; column-gap: var(--space-3); }
     .header__badge { width: 104px; height: 104px; margin-top: 8px; }

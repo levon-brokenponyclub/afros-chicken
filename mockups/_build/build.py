@@ -271,7 +271,7 @@ def build_menu():
     main = f'''{intro(['Our', 'menu'], 'Small menu, big flavour. Flame-grilled chicken, hand-cut chips and coleslaw made fresh every day.', deliver())}
 
 <!-- CATEGORY STRIP — sticky under the header; scroll-spy marks the current category -->
-<nav class="cats" aria-label="Menu categories">
+<nav class="cats" aria-label="Menu categories" data-sticky-bar>
   <button class="cats__arrow cats__arrow--prev" aria-label="Previous categories">{ARROW}</button>
   <div class="cats__track">
 {cats}
@@ -728,7 +728,7 @@ def build_shops():
 '''
     main = f'''{intro(['Find an', "Afro's"], "Nine shops across KwaZulu-Natal — and growing. Pop in, or get it delivered.")}
 
-<div class="finder">
+<div class="finder" data-sticky-bar>
   <label class="finder__search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="shopSearch" type="search" placeholder="Search by area, e.g. Umhlanga" aria-label="Search shops"></label>
   <span class="finder__region">KwaZulu-Natal</span>
   <span class="finder__count" id="shopCount">9 shops</span>

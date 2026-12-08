@@ -82,6 +82,9 @@
   // Sticky header compacts after 40px; page scroll hooks share one rAF
   const header = document.querySelector('.header');
   scrollFns.unshift(() => header.classList.toggle('is-stuck', scrollY > 40));
+  // Sticky sub-bars (menu categories, shop finder): flag when pinned so CSS can fill the gap above them
+  const bars = [...document.querySelectorAll('[data-sticky-bar]')];
+  if (bars.length) scrollFns.push(() => bars.forEach((b) => b.classList.toggle('is-pinned', b.getBoundingClientRect().top <= parseFloat(getComputedStyle(b).top) + 1)));
   let ticking = false;
   const run = () => { scrollFns.forEach((fn) => fn()); ticking = false; };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
