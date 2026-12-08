@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact — Afro's Chicken Shop (2026 mockup)</title>
+<link rel="stylesheet" href="site.css">
+<style>
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN (after bar-topas.ch) — behaviour in site.js -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="loader__stripe" style="--i:0"></div><div class="loader__stripe" style="--i:1"></div><div class="loader__stripe" style="--i:2"></div><div class="loader__stripe" style="--i:3"></div><div class="loader__stripe" style="--i:4"></div>
+  <div class="loader__center">
+    <svg class="loader__icon" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="steam" d="M18 6c-3 4 3 6 0 10M26 2c-3 4 3 6 0 10"/>
+      <g transform="rotate(40 32 34)">
+        <path d="M32 6c10 0 15 9 13 18-1 6-5 9-8 11v6h-10v-6c-3-2-7-5-8-11-2-9 3-18 13-18z"/>
+        <path d="M30 41v10M34 41v10"/>
+        <circle cx="28.5" cy="54" r="3.5"/><circle cx="35.5" cy="54" r="3.5"/>
+        <path d="M26 16c1-3 3-5 6-5"/>
+      </g>
+    </svg>
+    <div class="loader__msg" id="loaderMsg">Firing up the grill…</div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
+  <div class="loader__shout">Howzit!</div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="header__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <nav class="nav nav--left"><a href="menu.html">Menu</a><a href="shops.html">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a></nav>
+  <a class="header__badge" href="index.html"><img src="assets/logos/afros-enclosed-round.svg" alt="Afro's Chicken Shop"></a>
+  <nav class="nav nav--right">
+    <span class="nav__links"><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a></span>
+    <span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span>
+  </nav>
+</header>
+<div class="mnav" id="mnav" inert>
+  <nav class="mnav__links" aria-label="Main"><a href="menu.html">Menu</a><a href="shops.html">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a><a href="contact.html" class="is-current" aria-current="page">Contact</a></nav>
+  <div class="mnav__order"><p class="label">Order online</p><span class="deliver deliver--lg"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+</div>
+<div class="mbar"><span class="deliver deliver--onblack"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+
+<main>
+<section class="intro">
+  <h1 class="intro__title" data-lines><span class="ln"><span style="--i:0">Talk</span></span><span class="ln"><span style="--i:1">to us</span></span></h1>
+  <div class="intro__copy" data-reveal="up">
+    <p class="body">Want to tell us if we're kiff or kak, maybe you just have a suggestion. We want to hear from you!</p>
+    
+  </div>
+</section>
+
+<section class="block">
+  <div class="split split--top">
+    <div>
+      <div class="label">Email us</div><div class="dash"></div>
+      <h2 class="title title--md" data-lines><span class="ln"><span style="--i:0">Howzit.</span></span><span class="ln"><span style="--i:1">Heita.</span></span><span class="ln"><span style="--i:2">Hello.</span></span></h2>
+      <div class="mails" style="margin-top:40px">
+        <a class="mail" href="mailto:info@afroschicken.co.za"><span class="label">General enquiries</span><strong>info@afroschicken.co.za</strong></a>
+        <a class="mail" href="mailto:franchising@afroschicken.co.za"><span class="label">Franchising</span><strong>franchising@afroschicken.co.za</strong></a>
+        <a class="mail" href="mailto:functions@afroschicken.co.za"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
+        <a class="mail" href="mailto:mike@afroschicken.co.za"><span class="label">B2B</span><strong>mike@afroschicken.co.za</strong></a>
+      </div>
+    </div>
+    <form class="form" data-mock-form>
+    <div class="field"><label for="f-your-name">Your name</label><input id="f-your-name" name="name" type="text"></div><div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email"></div><div class="field"><label for="f-topic">Topic</label><select id="f-topic" name="topic"><option>Compliment</option><option>Complaint</option><option>Suggestion</option><option>Something else</option></select></div><div class="field"><label for="f-which-shop">Which shop?</label><select id="f-which-shop" name="shop"><option>Not shop-specific</option><option>Overport</option><option>Shelly Beach</option><option>Umgeni</option><option>Hillcrest</option><option>Morningside</option><option>Umhlanga</option><option>Pinetown</option><option>Durban North</option><option>Umdloti</option></select></div><div class="field field--full"><label for="f-your-message">Your message</label><textarea id="f-your-message" name="message"></textarea></div>
+    <div class="form__foot"><span class="form__note">Mockup form — nothing is sent yet.</span><button class="btn btn--primary" type="submit"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send message</button></div>
+    <div class="form__done" tabindex="-1" data-form-done>Lekker — we've got it. We'll be in touch soon.</div>
+  </form>
+  </div>
+</section>
+
+<section class="block block--panel">
+  <div class="split">
+    <div>
+      <div class="label">Rather pop in?</div><div class="dash"></div>
+      <h2 class="title title--md" data-lines><span class="ln"><span style="--i:0">9 shops across</span></span><span class="ln"><span style="--i:1">KwaZulu-Natal.</span></span></h2>
+    </div>
+    <div><a class="btn btn--secondary" href="shops.html"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Find your nearest Afro's</a></div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__news">
+      <div class="label">Stay in the loop</div>
+      <p class="body">Specials, new shops &amp; the odd lekker surprise. No spam, promise.</p>
+      <div class="footer__field"><div>Your email</div><a class="btn btn--primary">Sign up</a></div>
+      <div class="footer__social">
+        <span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></span>
+      </div>
+    </div>
+    <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
+    <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
+      <a class="btn btn--quiet" href="shops.html" style="border-color:#fff;margin-top:16px">All 9 shops <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+  <div class="footer__mark" data-reveal="up"><img src="assets/logos/afros-secondary-white.svg" alt=""></div>
+  <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span>Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; PAIA</span><span class="chip">Lekker by die see</span></div>
+</footer>
+
+<script src="vendor/lenis.min.js"></script>
+<script src="site.js"></script>
+
+</body>
+</html>

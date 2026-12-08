@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shops — Afro's Chicken Shop (2026 mockup)</title>
+<link rel="stylesheet" href="site.css">
+<style>
+  .finder { position: sticky; top: var(--below-badge); z-index: 40; background: var(--white); border-bottom: 2px solid var(--black); padding: var(--space-4) var(--gutter);
+            display: flex; align-items: center; gap: var(--space-4); }
+  .is-static .finder { position: relative; top: 0; }
+  .finder__search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: var(--space-3); height: 56px; padding: 0 var(--space-4); border: 2px solid var(--black); }
+  .finder__search svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.5; flex: none; }
+  .finder__search input { all: unset; flex: 1; font: 400 17px var(--font-brandon); text-transform: none; }
+  .finder__region { height: 56px; display: inline-flex; align-items: center; padding: 0 var(--space-4); background: var(--black); color: var(--yellow); font-weight: 700; font-size: 13px; letter-spacing: .14em; }
+  .finder__count { margin-left: auto; font-weight: 700; font-size: 13px; letter-spacing: .14em; color: var(--ink-muted); }
+  .shops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  .shop { border: 2px solid var(--black); padding: var(--space-5); display: grid; gap: var(--space-4); align-content: start; transition: background-color .35s var(--ease); }
+  .shop:hover { background: var(--panel); }
+  .shop[hidden] { display: none; }
+  .shop header { display: flex; justify-content: space-between; align-items: center; }
+  .shop__num { font-weight: 900; font-size: 16px; letter-spacing: .1em; color: var(--ink-muted); }
+  .shop__badge { background: var(--yellow); padding: 6px 10px; font-weight: 900; font-size: 12px; letter-spacing: .12em; border: 2px solid var(--black); }
+  .shop__name { font-weight: 900; font-size: 44px; line-height: .95; letter-spacing: .02em; }
+  .shop dl { display: grid; gap: var(--space-3); }
+  .shop dd { text-transform: none; font-size: 17px; line-height: 1.4; margin-top: 4px; }
+  .shop dd a { border-bottom: 3px solid var(--yellow); font-weight: 700; }
+  .shop footer { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .shop footer .btn { height: 48px; padding: 0 var(--space-4); }
+  .shop footer .deliver__btn { height: 48px; padding: 0 12px; font-size: 13px; }
+  .shops__empty { grid-column: 1 / -1; text-align: center; padding: var(--space-7) 0; font-weight: 700; letter-spacing: .1em; color: var(--ink-muted); }
+  .soon { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .soon li { display: grid; gap: var(--space-2); padding: var(--space-5); border: 2px solid var(--black); background: var(--white); }
+  .soon strong { font-weight: 900; font-size: 40px; line-height: 1; }
+  .soon span:last-child { text-transform: none; font-size: 17px; color: var(--ink-muted); }
+  .soon .label { justify-self: start; background: var(--black); color: var(--yellow); padding: 6px 10px; }
+  @media (max-width: 1100px) {
+    .shops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shop__name { font-size: 36px; }
+  }
+  @media (max-width: 760px) {
+    .finder { padding: var(--space-3) var(--gutter); gap: var(--space-3); }
+    .finder__search { height: 48px; padding: 0 var(--space-3); }
+    .finder__region { display: none; }
+    .shops, .soon { grid-template-columns: 1fr; }
+    .shop, .soon li { padding: var(--space-4); }
+    .shop__name { font-size: 32px; }
+    .soon strong { font-size: 28px; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN (after bar-topas.ch) — behaviour in site.js -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="loader__stripe" style="--i:0"></div><div class="loader__stripe" style="--i:1"></div><div class="loader__stripe" style="--i:2"></div><div class="loader__stripe" style="--i:3"></div><div class="loader__stripe" style="--i:4"></div>
+  <div class="loader__center">
+    <svg class="loader__icon" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="steam" d="M18 6c-3 4 3 6 0 10M26 2c-3 4 3 6 0 10"/>
+      <g transform="rotate(40 32 34)">
+        <path d="M32 6c10 0 15 9 13 18-1 6-5 9-8 11v6h-10v-6c-3-2-7-5-8-11-2-9 3-18 13-18z"/>
+        <path d="M30 41v10M34 41v10"/>
+        <circle cx="28.5" cy="54" r="3.5"/><circle cx="35.5" cy="54" r="3.5"/>
+        <path d="M26 16c1-3 3-5 6-5"/>
+      </g>
+    </svg>
+    <div class="loader__msg" id="loaderMsg">Firing up the grill…</div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
+  <div class="loader__shout">Howzit!</div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="header__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <nav class="nav nav--left"><a href="menu.html">Menu</a><a href="shops.html" class="is-current" aria-current="page">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a></nav>
+  <a class="header__badge" href="index.html"><img src="assets/logos/afros-enclosed-round.svg" alt="Afro's Chicken Shop"></a>
+  <nav class="nav nav--right">
+    <span class="nav__links"><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a></span>
+    <span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span>
+  </nav>
+</header>
+<div class="mnav" id="mnav" inert>
+  <nav class="mnav__links" aria-label="Main"><a href="menu.html">Menu</a><a href="shops.html" class="is-current" aria-current="page">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a><a href="contact.html">Contact</a></nav>
+  <div class="mnav__order"><p class="label">Order online</p><span class="deliver deliver--lg"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+</div>
+<div class="mbar"><span class="deliver deliver--onblack"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+
+<main>
+<section class="intro">
+  <h1 class="intro__title" data-lines><span class="ln"><span style="--i:0">Find an</span></span><span class="ln"><span style="--i:1">Afro's</span></span></h1>
+  <div class="intro__copy" data-reveal="up">
+    <p class="body">Nine shops across KwaZulu-Natal — and growing. Pop in, or get it delivered.</p>
+    
+  </div>
+</section>
+
+<div class="finder">
+  <label class="finder__search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="shopSearch" type="search" placeholder="Search by area, e.g. Umhlanga" aria-label="Search shops"></label>
+  <span class="finder__region">KwaZulu-Natal</span>
+  <span class="finder__count" id="shopCount">9 shops</span>
+</div>
+
+<section class="block">
+  <div class="shops">
+    <article class="shop" data-shop data-q="overport 236-240 felix dlamini road, overport, 4091" data-reveal="up" style="--d:0ms">
+      <header><span class="shop__num">01</span><span class="shop__badge">Open 24/7</span></header>
+      <h2 class="shop__name">Overport</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>236-240 Felix Dlamini Road, Overport, 4091</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>24 hours, 7 days a week</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0312073496">031 207 3496</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+236-240+Felix+Dlamini+Road%2C+Overport%2C+4091" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <article class="shop" data-shop data-q="shelly beach the coffee shop, shelly beach hospital, lot 2489 flaming road, shelly beach 4265" data-reveal="up" style="--d:90ms">
+      <header><span class="shop__num">02</span></header>
+      <h2 class="shop__name">Shelly Beach</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>The Coffee Shop, Shelly Beach Hospital, Lot 2489 Flaming Road, Shelly Beach 4265</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>Weekdays 7am – 8pm · Weekends 7am – 6pm</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0871583252">087 158 3252</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+The+Coffee+Shop%2C+Shelly+Beach+Hospital%2C+Lot+2489+Flaming+Road%2C+Shelly+Beach+4265" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <article class="shop" data-shop data-q="umgeni jt ross park, the boiler room, lion match office park, 892 umgeni rd, durban, 4001" data-reveal="up" style="--d:180ms">
+      <header><span class="shop__num">03</span></header>
+      <h2 class="shop__name">Umgeni</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>JT Ross Park, The Boiler Room, Lion Match Office Park, 892 Umgeni Rd, Durban, 4001</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>7am – 3:30pm</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0817981538">081 798 1538</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+JT+Ross+Park%2C+The+Boiler+Room%2C+Lion+Match+Office+Park%2C+892+Umgeni+Rd%2C+Durban%2C+4001" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <article class="shop" data-shop data-q="hillcrest the junction, 5 inanda road, hillcrest 3650" data-reveal="up" style="--d:0ms">
+      <header><span class="shop__num">04</span></header>
+      <h2 class="shop__name">Hillcrest</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>The Junction, 5 Inanda Road, Hillcrest 3650</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>9am – 9pm</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0789057975">078 905 7975</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+The+Junction%2C+5+Inanda+Road%2C+Hillcrest+3650" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <article class="shop" data-shop data-q="morningside 159 gordon road, morningside" data-reveal="up" style="--d:90ms">
+      <header><span class="shop__num">05</span></header>
+      <h2 class="shop__name">Morningside</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>159 Gordon Road, Morningside</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>10am – 8pm daily</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0730070863">073 007 0863</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+159+Gordon+Road%2C+Morningside" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <article class="shop" data-shop data-q="umhlanga 23 lagoon drive, umhlanga" data-reveal="up" style="--d:180ms">
+      <header><span class="shop__num">06</span></header>
+      <h2 class="shop__name">Umhlanga</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>23 Lagoon Drive, Umhlanga</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>10am – 8pm daily</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0688107252">068 810 7252</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+23+Lagoon+Drive%2C+Umhlanga" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <article class="shop" data-shop data-q="pinetown 161 josiah gumede rd, pinetown" data-reveal="up" style="--d:0ms">
+      <header><span class="shop__num">07</span></header>
+      <h2 class="shop__name">Pinetown</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>161 Josiah Gumede Rd, Pinetown</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>9am – 5:30pm</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0317012272">031 701 2272</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+161+Josiah+Gumede+Rd%2C+Pinetown" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <article class="shop" data-shop data-q="durban north shop 8a, 8-12 mackeurtan ave, durban north" data-reveal="up" style="--d:90ms">
+      <header><span class="shop__num">08</span></header>
+      <h2 class="shop__name">Durban North</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>Shop 8A, 8-12 Mackeurtan Ave, Durban North</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>8am – 8pm</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0310203747">031 020 3747</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+Shop+8A%2C+8-12+Mackeurtan+Ave%2C+Durban+North" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <article class="shop" data-shop data-q="umdloti umdloti centre, south beach road, next to total garage" data-reveal="up" style="--d:180ms">
+      <header><span class="shop__num">09</span></header>
+      <h2 class="shop__name">Umdloti</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>Umdloti Centre, South Beach Road, next to Total Garage</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>8am – 8pm</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:0310202251">031 020 2251</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Afro%27s+Chicken+Umdloti+Centre%2C+South+Beach+Road%2C+next+to+Total+Garage" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Directions</a><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></footer>
+    </article>
+    <p class="shops__empty" id="shopsEmpty" hidden>No shop matches that search — try another area.</p>
+  </div>
+</section>
+
+<section class="block block--panel">
+  <header class="block__head">
+    <div class="label" data-reveal="up">Coming to a hood near you</div>
+    <h2 class="title" data-lines><span class="ln"><span style="--i:0">New shops</span></span></h2>
+    <div class="dash"></div>
+  </header>
+  <ul class="soon" data-reveal="up"><li><span class="label">Opening soon</span><strong>Westville Pavilion</strong><span>KwaZulu-Natal</span></li>
+<li><span class="label">New in Gauteng</span><strong>Montana</strong><span>BP Montana, 369 Serissa Rd, Montana, Pretoria</span></li></ul>
+</section>
+
+<section class="order-band">
+  <h2 class="heading" data-lines><span class="ln"><span style="--i:0">Hungry yet? <em>Order now.</em></span></span></h2>
+  <span class="deliver deliver--onblack deliver--lg"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__news">
+      <div class="label">Stay in the loop</div>
+      <p class="body">Specials, new shops &amp; the odd lekker surprise. No spam, promise.</p>
+      <div class="footer__field"><div>Your email</div><a class="btn btn--primary">Sign up</a></div>
+      <div class="footer__social">
+        <span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></span>
+      </div>
+    </div>
+    <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
+    <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
+      <a class="btn btn--quiet" href="shops.html" style="border-color:#fff;margin-top:16px">All 9 shops <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+  <div class="footer__mark" data-reveal="up"><img src="assets/logos/afros-secondary-white.svg" alt=""></div>
+  <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span>Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; PAIA</span><span class="chip">Lekker by die see</span></div>
+</footer>
+
+<script src="vendor/lenis.min.js"></script>
+<script src="site.js"></script>
+<script>
+// Shops: live filter by name or address
+(() => {
+  const input = document.getElementById('shopSearch'), shops = [...document.querySelectorAll('[data-shop]')];
+  const count = document.getElementById('shopCount'), empty = document.getElementById('shopsEmpty');
+  window.afros.scrollOffset = () => -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--below-badge')) + document.querySelector('.finder').offsetHeight + 8);   // hanging badge + finder
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    shops.forEach((s) => { s.hidden = !!q && !s.dataset.q.includes(q); if (!s.hidden) { n++; s.classList.add('is-in'); } });
+    count.textContent = `${n} shop${n === 1 ? '' : 's'}`; empty.hidden = n > 0;
+  });
+})();
+</script>
+</body>
+</html>

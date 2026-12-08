@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu — Afro's Chicken Shop (2026 mockup)</title>
+<link rel="stylesheet" href="site.css">
+<style>
+  /* Menu (after burritomadre.rs/en/menu): sticky category strip, giant centred heading per category, 4-up grid */
+  .cats { position: sticky; top: var(--below-badge); z-index: 40; background: var(--white); border-bottom: 2px solid var(--black);
+          display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--gutter); }
+  .is-static .cats { position: relative; top: 0; }
+  .cats__arrow { all: unset; flex: none; width: 40px; height: 40px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; transition: opacity .3s var(--ease); }
+  .cats__arrow[disabled] { opacity: .2; cursor: default; }
+  .cats.fits .cats__arrow { visibility: hidden; }
+  .cats__arrow--prev svg { transform: scaleX(-1); }
+  .cats__track { flex: 1; display: flex; justify-content: space-between; gap: var(--space-5); overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+  .cats__track::-webkit-scrollbar { display: none; }
+  .cat { position: relative; flex: none; display: grid; justify-items: center; gap: 10px; padding: 14px var(--space-2) 18px; font-weight: 700; font-size: 13px;
+         letter-spacing: .1em; white-space: nowrap; color: var(--ink-muted); transition: color .3s var(--ease); }
+  .cat img { width: 76px; height: 76px; object-fit: cover; transition: transform .45s var(--ease); }
+  .cat::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: var(--dash-w); height: var(--dash-h); margin-left: calc(var(--dash-w) / -2);
+                background: var(--yellow); outline: 2px solid var(--black); transform: scaleX(0); transition: transform .35s var(--ease); }
+  .cat:hover, .cat.is-active { color: var(--black); }
+  .cat:hover img { transform: translateY(-4px) rotate(-4deg); }
+  .cat.is-active::after { transform: scaleX(1); }
+
+  .cat-sec { padding: var(--space-8) var(--gutter) var(--space-7); }
+  .cat-sec + .cat-sec { padding-top: var(--space-6); }
+  .cat-sec__head { display: grid; justify-items: center; text-align: center; margin-bottom: var(--space-7); }
+  .cat-sec__head .label { margin-bottom: var(--space-4); }
+  .cat-sec__title { font-weight: 900; font-size: 104px; line-height: .9; letter-spacing: .02em; }
+  .cat-sec__head .dash { margin: var(--space-4) auto 0; }
+  .cat-sec__note { margin-top: var(--space-4); font-weight: 700; font-size: 15px; letter-spacing: .12em; color: var(--ink-muted); max-width: 640px; }
+  /* Live menu offers grilled or crispy panko on strips, burgers, wraps & salads — chosen in the product drawer */
+  .choice-chip { margin-top: var(--space-4); display: inline-block; background: var(--black); color: var(--white); padding: 10px var(--space-4);
+                 font-weight: 700; font-size: 13px; letter-spacing: .14em; }
+  .choice-chip b { color: var(--yellow); font-weight: 900; }
+
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-7); }
+  .prod { display: grid; justify-items: center; align-content: start; text-align: center; gap: var(--space-2); cursor: pointer; }
+  .prod__media { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--product-grey); margin-bottom: var(--space-2); }
+  .prod__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+  .prod:hover .prod__media img { transform: scale(1.06) rotate(-1.5deg); }
+  .prod__name { text-wrap: balance; font-weight: 900; font-size: 20px; line-height: 1.1; letter-spacing: .04em; margin-top: var(--space-2); }
+  .prod__name span { background: linear-gradient(var(--yellow), var(--yellow)) left 62% / 0% 55% no-repeat; padding: 0 4px; transition: background-size .45s var(--ease); }
+  .prod:hover .prod__name span { background-size: 100% 55%; }
+  .prod__desc { text-transform: none; font-size: 15px; line-height: 1.35; color: var(--ink-muted); max-width: 30ch; }
+  .prod__meta { font-weight: 900; font-size: 18px; letter-spacing: .08em; }
+  .sticker { position: absolute; top: 16px; right: 16px; width: 92px; height: 92px; border-radius: 50%; background: var(--yellow); color: var(--black);
+             border: 2px solid var(--black); display: grid; place-items: center; text-align: center; font-weight: 900; font-size: 20px; line-height: .95;
+             letter-spacing: .04em; transform: rotate(12deg); }
+  .js .is-in .sticker { animation: bounce 1s var(--ease) .5s both; }
+  @keyframes bounce { 0%, 20%, 53%, 100% { transform: rotate(12deg) translateY(0); } 40%, 43% { transform: rotate(12deg) translateY(-24px); }
+                      70% { transform: rotate(12deg) translateY(-12px); } 90% { transform: rotate(12deg) translateY(-4px); } }
+
+  /* Flavours + extras (live menu "Choose your Afro's flavour" / "Add some more") */
+  .sauces { margin-top: var(--space-7); display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-6); padding: var(--space-6); background: var(--panel); }
+  .sauces .label { margin-bottom: var(--space-4); }
+  .flavours { list-style: none; display: flex; gap: var(--space-4); }
+  .flavours li { display: grid; justify-items: center; gap: var(--space-2); font-weight: 700; font-size: 12px; letter-spacing: .12em; }
+  .flavours img { width: 96px; height: 96px; transition: transform .45s cubic-bezier(.34, 1.8, .64, 1); }
+  .flavours li:hover img { transform: rotate(-10deg) scale(1.08); }
+  .extras { list-style: none; }
+  .extras li { display: flex; justify-content: space-between; padding: 14px 0; border-top: 2px solid var(--black); font-weight: 900; font-size: 20px; letter-spacing: .06em; }
+  .extras li:last-child { border-bottom: 2px solid var(--black); }
+  .price-note { text-align: center; padding: 0 var(--gutter) var(--space-7); text-transform: none; font-size: 15px; color: var(--ink-muted); }
+
+  /* Product drawer (content order after burritomadre.rs product pages) — slides in from the right, URL hash per product */
+  .drawer { position: fixed; inset: 0; z-index: 90; visibility: hidden; transition: visibility 0s linear .6s; }
+  .drawer.is-open { visibility: visible; transition: none; }
+  .drawer__scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .5s var(--ease); cursor: pointer; }
+  .drawer.is-open .drawer__scrim { opacity: 1; }
+  .drawer__panel { position: absolute; top: 0; right: 0; bottom: 0; width: 600px; background: var(--white); display: flex; flex-direction: column;
+                   transform: translateX(100%); transition: transform .6s var(--ease); }
+  .drawer.is-open .drawer__panel { transform: none; }
+  .drawer__bar { flex: none; height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-6); background: var(--yellow); border-bottom: 2px solid var(--black); }
+  .drawer__crumb { font-weight: 700; font-size: 13px; letter-spacing: .12em; display: flex; gap: var(--space-2); align-items: center; white-space: nowrap; overflow: hidden; }
+  .drawer__crumb span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .drawer__close { all: unset; flex: none; width: 48px; height: 48px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; transition: transform .35s var(--ease); }
+  .drawer__close:hover { transform: rotate(90deg); }
+  .drawer__close:focus-visible, .drawer__nav a:focus-visible, .seg button:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+  .drawer__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5) var(--space-6) var(--space-6); }
+  .drawer__content { transition: opacity .3s var(--ease), transform .3s var(--ease); }
+  .drawer__content.is-swap { opacity: 0; transform: translateX(24px); }
+  .drawer__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--product-grey); }
+  .drawer__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.1s var(--ease); }
+  .drawer.is-open .drawer__media img { transform: none; }
+  .drawer__media .sticker { top: 20px; right: 20px; width: 96px; height: 96px; }
+  .drawer__cat { margin-top: var(--space-5); }
+  .drawer__name { font-weight: 900; font-size: 48px; line-height: .92; letter-spacing: .02em; margin-top: var(--space-3); text-wrap: balance; }
+  .drawer .dash { width: var(--dash-w); margin: var(--space-3) 0; }
+  .drawer__desc { text-transform: none; font-size: 18px; line-height: 1.5; color: var(--ink-muted); max-width: 46ch; }
+  .drawer__opt { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+  .seg { display: inline-flex; border: 2px solid var(--black); justify-self: start; }
+  .seg button { all: unset; cursor: pointer; height: 44px; padding: 0 var(--space-4); font-weight: 700; font-size: 13px; letter-spacing: .14em; transition: background-color .3s var(--ease), color .3s var(--ease); }
+  .seg button + button { border-left: 2px solid var(--black); }
+  .seg button:hover { background: var(--yellow); }
+  .seg button[aria-pressed="true"] { background: var(--black); color: var(--yellow); }
+  .drawer .flavours { gap: var(--space-2); }
+  .drawer .flavours li { all: unset; }
+  .drawer .flavours button { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 4px; font-weight: 700; font-size: 10px; letter-spacing: .1em; padding: 4px; border: 2px solid transparent; }
+  .drawer .flavours button img { width: 64px; height: 64px; }
+  .drawer .flavours button[aria-pressed="true"] { border-color: var(--black); }
+  .drawer__buy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--black); }
+  .drawer__price { font-weight: 900; font-size: 32px; letter-spacing: .04em; }
+  .drawer__nav { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--black); }
+  .drawer__nav a { display: grid; gap: 6px; padding: var(--space-4) var(--space-6); cursor: pointer; transition: background-color .3s var(--ease); }
+  .drawer__nav a + a { border-left: 2px solid var(--black); text-align: right; justify-items: end; }
+  .drawer__nav a:hover { background: var(--yellow); }
+  .drawer__nav .label { color: var(--ink-muted); }
+  .drawer__nav strong { font-weight: 900; font-size: 16px; letter-spacing: .04em; }
+  .is-static .drawer__panel, .is-static .drawer__scrim, .is-static .drawer__media img { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .cats__track { scroll-behavior: auto; } }
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); row-gap: var(--space-6); }
+    .cat-sec { padding: 72px var(--gutter) var(--space-6); }
+    .cat-sec__title { font-size: 72px; }
+    .sauces { grid-template-columns: 1fr; }
+    .flavours { flex-wrap: wrap; }
+  }
+  @media (max-width: 760px) {
+    .cats { gap: 0; }
+    .cats__arrow { display: none; }   /* swipe the strip on touch */
+    .cats__track { gap: var(--space-3); }
+    .cat { padding: 10px 4px 16px; font-size: 11px; gap: 6px; }
+    .cat img { width: 56px; height: 56px; }
+    .cat-sec { padding: 56px var(--gutter) var(--space-5); }
+    .cat-sec__head { margin-bottom: var(--space-5); }
+    .cat-sec__title { font-size: 48px; }
+    .cat-sec__note { font-size: 13px; }
+    .grid { column-gap: var(--space-3); row-gap: var(--space-5); }
+    .prod__name { font-size: 16px; }
+    .prod__desc { font-size: 13px; }
+    .prod__meta { font-size: 15px; }
+    .sticker { top: 8px; right: 8px; width: 60px; height: 60px; font-size: 13px; }
+    .sauces { padding: var(--space-4); margin-top: var(--space-6); }
+    .flavours { gap: var(--space-3); }
+    .flavours img { width: 64px; height: 64px; }
+    .extras li { font-size: 17px; }
+    .drawer__panel { width: 100%; }
+    .drawer__bar { height: 64px; padding: 0 var(--gutter); }
+    .drawer__body { padding: var(--space-4) var(--gutter) var(--space-5); }
+    .drawer__name { font-size: 34px; }
+    .drawer__desc { font-size: 16px; }
+    .drawer__media .sticker { top: 12px; right: 12px; width: 68px; height: 68px; }
+    .drawer .flavours button img { width: 52px; height: 52px; }
+    .drawer__price { font-size: 26px; }
+    .drawer__nav a { padding: var(--space-3) var(--gutter); }
+    .drawer__nav strong { font-size: 13px; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN (after bar-topas.ch) — behaviour in site.js -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="loader__stripe" style="--i:0"></div><div class="loader__stripe" style="--i:1"></div><div class="loader__stripe" style="--i:2"></div><div class="loader__stripe" style="--i:3"></div><div class="loader__stripe" style="--i:4"></div>
+  <div class="loader__center">
+    <svg class="loader__icon" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="steam" d="M18 6c-3 4 3 6 0 10M26 2c-3 4 3 6 0 10"/>
+      <g transform="rotate(40 32 34)">
+        <path d="M32 6c10 0 15 9 13 18-1 6-5 9-8 11v6h-10v-6c-3-2-7-5-8-11-2-9 3-18 13-18z"/>
+        <path d="M30 41v10M34 41v10"/>
+        <circle cx="28.5" cy="54" r="3.5"/><circle cx="35.5" cy="54" r="3.5"/>
+        <path d="M26 16c1-3 3-5 6-5"/>
+      </g>
+    </svg>
+    <div class="loader__msg" id="loaderMsg">Firing up the grill…</div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
+  <div class="loader__shout">Howzit!</div>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="header__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <nav class="nav nav--left"><a href="menu.html" class="is-current" aria-current="page">Menu</a><a href="shops.html">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a></nav>
+  <a class="header__badge" href="index.html"><img src="assets/logos/afros-enclosed-round.svg" alt="Afro's Chicken Shop"></a>
+  <nav class="nav nav--right">
+    <span class="nav__links"><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a></span>
+    <span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span>
+  </nav>
+</header>
+<div class="mnav" id="mnav" inert>
+  <nav class="mnav__links" aria-label="Main"><a href="menu.html" class="is-current" aria-current="page">Menu</a><a href="shops.html">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a><a href="contact.html">Contact</a></nav>
+  <div class="mnav__order"><p class="label">Order online</p><span class="deliver deliver--lg"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+</div>
+<div class="mbar"><span class="deliver deliver--onblack"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+
+<main>
+<section class="intro">
+  <h1 class="intro__title" data-lines><span class="ln"><span style="--i:0">Our</span></span><span class="ln"><span style="--i:1">menu</span></span></h1>
+  <div class="intro__copy" data-reveal="up">
+    <p class="body">Small menu, big flavour. Flame-grilled chicken, hand-cut chips and coleslaw made fresh every day.</p>
+    <span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span>
+  </div>
+</section>
+
+<!-- CATEGORY STRIP — sticky under the header; scroll-spy marks the current category -->
+<nav class="cats" aria-label="Menu categories">
+  <button class="cats__arrow cats__arrow--prev" aria-label="Previous categories"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <div class="cats__track">
+      <a class="cat" href="#strips" data-cat="strips"><img src="assets/images/products/strips-and-side-large.jpg" alt=""><span>Strips</span></a>
+      <a class="cat" href="#burgers" data-cat="burgers"><img src="assets/images/products/burger-and-chips.jpg" alt=""><span>Burgers</span></a>
+      <a class="cat" href="#wraps" data-cat="wraps"><img src="assets/images/products/wrap-and-chips.jpg" alt=""><span>Wraps</span></a>
+      <a class="cat" href="#salads" data-cat="salads"><img src="assets/images/products/chicken-salad.jpg" alt=""><span>Salads</span></a>
+      <a class="cat" href="#flamed" data-cat="flamed"><img src="assets/images/products/half-chicken-and-chips.jpg" alt=""><span>Flamed</span></a>
+      <a class="cat" href="#schnitzel" data-cat="schnitzel"><img src="assets/images/products/single-schnitzel-and-side.jpg" alt=""><span>Schnitzel &amp; side</span></a>
+      <a class="cat" href="#pops" data-cat="pops"><img src="assets/images/products/pops-large.jpg" alt=""><span>Afro&#x27;s pops</span></a>
+      <a class="cat" href="#livers" data-cat="livers"><img src="assets/images/products/livers-and-roll.jpg" alt=""><span>Livers</span></a>
+      <a class="cat" href="#quick-bites" data-cat="quick-bites"><img src="assets/images/products/loaded-chips.jpg" alt=""><span>Quick bites</span></a>
+      <a class="cat" href="#breakfast" data-cat="breakfast"><img src="assets/images/products/bacon-and-egg-roll.jpg" alt=""><span>Breakfast</span></a>
+  </div>
+  <button class="cats__arrow cats__arrow--next" aria-label="Next categories"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</nav>
+
+<section class="cat-sec" id="strips" data-sec>
+  <header class="cat-sec__head">
+    <div class="label" data-reveal="up">Discover the Afro's menu</div>
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Strips</span></span></h2>
+    <div class="dash"></div>
+    <span class="choice-chip"><b>Grilled</b> or <b>crispy panko</b> — your call</span>
+  </header>
+  <div class="grid">
+      <a class="prod" href="#strips--strips-and-side-smaller-portion" data-product data-cat="Strips" data-choice="1" data-sauce="0"
+         data-desc="Choose grilled or crispy panko" data-price="R59" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/strips-and-side-large.jpg" alt="Strips &amp; side – smaller portion" loading="lazy"></span>
+        <span class="prod__name"><span>Strips &amp; side – smaller portion</span></span>
+        
+        <span class="prod__meta">R59</span>
+      </a>
+      <a class="prod" href="#strips--strips-and-side-large-portion" data-product data-cat="Strips" data-choice="1" data-sauce="0"
+         data-desc="Choose grilled or crispy panko" data-price="R79" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/strips-and-side-large.jpg" alt="Strips &amp; side – large portion" loading="lazy"></span>
+        <span class="prod__name"><span>Strips &amp; side – large portion</span></span>
+        
+        <span class="prod__meta">R79</span>
+      </a>
+      <a class="prod" href="#strips--afro-s-paella" data-product data-cat="Strips" data-choice="1" data-sauce="0"
+         data-desc="Juicy strips with savoury rice &amp; dressing" data-price="R79" data-tag="New" data-reveal="up" style="--d:180ms">
+        <span class="prod__media"><img src="assets/images/products/strips-paella.jpg" alt="Afro&#x27;s paella" loading="lazy"><span class="sticker">New</span></span>
+        <span class="prod__name"><span>Afro&#x27;s paella</span></span>
+        <span class="prod__desc">Juicy strips with savoury rice &amp; dressing</span>
+        <span class="prod__meta">R79</span>
+      </a>
+  </div>
+</section>
+<section class="cat-sec" id="burgers" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Burgers</span></span></h2>
+    <div class="dash"></div>
+    <span class="choice-chip"><b>Grilled</b> or <b>crispy panko</b> — your call</span>
+  </header>
+  <div class="grid">
+      <a class="prod" href="#burgers--burger-and-side" data-product data-cat="Burgers" data-choice="1" data-sauce="0"
+         data-desc="Choose grilled or crispy panko" data-price="R79" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/burger-and-chips.jpg" alt="Burger &amp; side" loading="lazy"></span>
+        <span class="prod__name"><span>Burger &amp; side</span></span>
+        
+        <span class="prod__meta">R79</span>
+      </a>
+      <a class="prod" href="#burgers--monster-burger-meal" data-product data-cat="Burgers" data-choice="1" data-sauce="0"
+         data-desc="Includes a drink" data-price="R139" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/monster-burger-meal.jpg" alt="Monster burger meal" loading="lazy"></span>
+        <span class="prod__name"><span>Monster burger meal</span></span>
+        <span class="prod__desc">Includes a drink</span>
+        <span class="prod__meta">R139</span>
+      </a>
+  </div>
+</section>
+<section class="cat-sec" id="wraps" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Wraps</span></span></h2>
+    <div class="dash"></div>
+    <span class="choice-chip"><b>Grilled</b> or <b>crispy panko</b> — your call</span>
+  </header>
+  <div class="grid">
+      <a class="prod" href="#wraps--wrap-and-side" data-product data-cat="Wraps" data-choice="1" data-sauce="0"
+         data-desc="Strips of juicy fillet with coleslaw &amp; Afro&#x27;s dressing in a huge 30cm wrap" data-price="R79" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/wrap-and-chips.jpg" alt="Wrap &amp; side" loading="lazy"></span>
+        <span class="prod__name"><span>Wrap &amp; side</span></span>
+        
+        <span class="prod__meta">R79</span>
+      </a>
+      <a class="prod" href="#wraps--hunga-wrap" data-product data-cat="Wraps" data-choice="1" data-sauce="0"
+         data-desc="Crispy strips, coleslaw &amp; chips" data-price="R68" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/hunga-wrap.jpg" alt="Hunga wrap" loading="lazy"></span>
+        <span class="prod__name"><span>Hunga wrap</span></span>
+        <span class="prod__desc">Crispy strips, coleslaw &amp; chips</span>
+        <span class="prod__meta">R68</span>
+      </a>
+  </div>
+</section>
+<section class="cat-sec" id="salads" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Salads</span></span></h2>
+    <div class="dash"></div>
+    <span class="choice-chip"><b>Grilled</b> or <b>crispy panko</b> — your call</span>
+  </header>
+  <div class="grid">
+      <a class="prod" href="#salads--salad" data-product data-cat="Salads" data-choice="1" data-sauce="0"
+         data-desc="Garden salad with choice of Afro&#x27;s dressing" data-price="R79" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/chicken-salad.jpg" alt="Salad" loading="lazy"></span>
+        <span class="prod__name"><span>Salad</span></span>
+        <span class="prod__desc">Garden salad with choice of Afro&#x27;s dressing</span>
+        <span class="prod__meta">R79</span>
+      </a>
+  </div>
+</section>
+<section class="cat-sec" id="flamed" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Flamed</span></span></h2>
+    <div class="dash"></div>
+    <p class="cat-sec__note" data-reveal="up">Add your favourite Afro&#x27;s sauce</p>
+  </header>
+  <div class="grid">
+      <a class="prod" href="#flamed--half-chicken-and-side" data-product data-cat="Flamed" data-choice="0" data-sauce="1"
+         data-desc="Add your favourite Afro&#x27;s sauce" data-price="R89" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/half-chicken-and-chips.jpg" alt="1/2 chicken &amp; side" loading="lazy"></span>
+        <span class="prod__name"><span>1/2 chicken &amp; side</span></span>
+        
+        <span class="prod__meta">R89</span>
+      </a>
+      <a class="prod" href="#flamed--half-chicken-meal" data-product data-cat="Flamed" data-choice="0" data-sauce="1"
+         data-desc="+ Chips, coleslaw &amp; roll" data-price="R110" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/half-chicken-meal.jpg" alt="1/2 chicken meal" loading="lazy"></span>
+        <span class="prod__name"><span>1/2 chicken meal</span></span>
+        <span class="prod__desc">+ Chips, coleslaw &amp; roll</span>
+        <span class="prod__meta">R110</span>
+      </a>
+      <a class="prod" href="#flamed--half-chicken-meal-and-buddy" data-product data-cat="Flamed" data-choice="0" data-sauce="1"
+         data-desc="+ Chips, roll &amp; buddy" data-price="R112" data-tag="" data-reveal="up" style="--d:180ms">
+        <span class="prod__media"><img src="assets/images/products/half-meal-chips-roll-and-buddy.jpg" alt="1/2 chicken meal &amp; buddy" loading="lazy"></span>
+        <span class="prod__name"><span>1/2 chicken meal &amp; buddy</span></span>
+        <span class="prod__desc">+ Chips, roll &amp; buddy</span>
+        <span class="prod__meta">R112</span>
+      </a>
+      <a class="prod" href="#flamed--quarter-chicken-and-chips" data-product data-cat="Flamed" data-choice="0" data-sauce="1"
+         data-desc="Add your favourite Afro&#x27;s sauce" data-price="R55" data-tag="" data-reveal="up" style="--d:270ms">
+        <span class="prod__media"><img src="assets/images/products/quarter-chicken-and-chips.jpg" alt="1/4 chicken &amp; chips" loading="lazy"></span>
+        <span class="prod__name"><span>1/4 chicken &amp; chips</span></span>
+        
+        <span class="prod__meta">R55</span>
+      </a>
+      <a class="prod" href="#flamed--quarter-chicken-meal" data-product data-cat="Flamed" data-choice="0" data-sauce="1"
+         data-desc="+ Chips, roll &amp; buddy" data-price="R79" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/quarter-meal.jpg" alt="1/4 chicken meal" loading="lazy"></span>
+        <span class="prod__name"><span>1/4 chicken meal</span></span>
+        <span class="prod__desc">+ Chips, roll &amp; buddy</span>
+        <span class="prod__meta">R79</span>
+      </a>
+      <a class="prod" href="#flamed--full-chicken-meal" data-product data-cat="Flamed" data-choice="0" data-sauce="1"
+         data-desc="+ Large chips &amp; 4 rolls" data-price="R189" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/full-chicken-meal.jpg" alt="Full chicken meal" loading="lazy"></span>
+        <span class="prod__name"><span>Full chicken meal</span></span>
+        <span class="prod__desc">+ Large chips &amp; 4 rolls</span>
+        <span class="prod__meta">R189</span>
+      </a>
+      <a class="prod" href="#flamed--full-chicken-mega-meal" data-product data-cat="Flamed" data-choice="0" data-sauce="1"
+         data-desc="+ Chips, coleslaw, 4 rolls &amp; 2L" data-price="R239" data-tag="" data-reveal="up" style="--d:180ms">
+        <span class="prod__media"><img src="assets/images/products/family-meal.jpg" alt="Full chicken mega meal" loading="lazy"></span>
+        <span class="prod__name"><span>Full chicken mega meal</span></span>
+        <span class="prod__desc">+ Chips, coleslaw, 4 rolls &amp; 2L</span>
+        <span class="prod__meta">R239</span>
+      </a>
+      <a class="prod" href="#flamed--full-large-chicken" data-product data-cat="Flamed" data-choice="0" data-sauce="1"
+         data-desc="No sides" data-price="R149" data-tag="" data-reveal="up" style="--d:270ms">
+        <span class="prod__media"><img src="assets/images/products/full-chicken-meal.jpg" alt="Full large chicken" loading="lazy"></span>
+        <span class="prod__name"><span>Full large chicken</span></span>
+        <span class="prod__desc">No sides</span>
+        <span class="prod__meta">R149</span>
+      </a>
+  </div>
+  <div class="sauces" data-reveal="up">
+    <div><div class="label">Choose your Afro's flavour</div><ul class="flavours"><li><img src="assets/images/site/afros-flavour-icons-bbq.png" alt=""><span>BBQ</span></li><li><img src="assets/images/site/afros-flavour-icons-sweet-chilli.png" alt=""><span>Sweet chilli</span></li><li><img src="assets/images/site/afros-flavour-icons-lemony.png" alt=""><span>Lemony</span></li><li><img src="assets/images/site/afros-flavour-icons-chilli.png" alt=""><span>Chilli</span></li><li><img src="assets/images/site/afros-flavour-icons-50-50.png" alt=""><span>50/50</span></li></ul></div>
+    <div><div class="label">Add some more</div><ul class="extras"><li>Avo<span>R18</span></li><li>Cheese<span>R10</span></li><li>Bacon<span>R18</span></li></ul></div>
+  </div>
+</section>
+<section class="cat-sec" id="schnitzel" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Schnitzel &amp; side</span></span></h2>
+    <div class="dash"></div>
+    
+  </header>
+  <div class="grid">
+      <a class="prod" href="#schnitzel--single" data-product data-cat="Schnitzel &amp; side" data-choice="0" data-sauce="0"
+         data-desc="" data-price="R79" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/single-schnitzel-and-side.jpg" alt="Single" loading="lazy"></span>
+        <span class="prod__name"><span>Single</span></span>
+        
+        <span class="prod__meta">R79</span>
+      </a>
+      <a class="prod" href="#schnitzel--double" data-product data-cat="Schnitzel &amp; side" data-choice="0" data-sauce="0"
+         data-desc="" data-price="R98" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/double-schnitzel-and-side.jpg" alt="Double" loading="lazy"></span>
+        <span class="prod__name"><span>Double</span></span>
+        
+        <span class="prod__meta">R98</span>
+      </a>
+  </div>
+</section>
+<section class="cat-sec" id="pops" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Afro&#x27;s pops</span></span></h2>
+    <div class="dash"></div>
+    <p class="cat-sec__note" data-reveal="up">Add your favourite Afro&#x27;s sauce or new dusty spice</p>
+  </header>
+  <div class="grid">
+      <a class="prod" href="#pops--snack-portion" data-product data-cat="Afro&#x27;s pops" data-choice="0" data-sauce="1"
+         data-desc="Add your favourite Afro&#x27;s sauce or new dusty spice" data-price="R48" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/pops-snack.jpg" alt="Snack portion" loading="lazy"></span>
+        <span class="prod__name"><span>Snack portion</span></span>
+        
+        <span class="prod__meta">R48</span>
+      </a>
+      <a class="prod" href="#pops--large-incl-chips" data-product data-cat="Afro&#x27;s pops" data-choice="0" data-sauce="1"
+         data-desc="Add your favourite Afro&#x27;s sauce or new dusty spice" data-price="R79" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/pops-large.jpg" alt="Large – incl chips" loading="lazy"></span>
+        <span class="prod__name"><span>Large – incl chips</span></span>
+        
+        <span class="prod__meta">R79</span>
+      </a>
+  </div>
+</section>
+<section class="cat-sec" id="livers" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Livers</span></span></h2>
+    <div class="dash"></div>
+    
+  </header>
+  <div class="grid">
+      <a class="prod" href="#livers--livers-rice" data-product data-cat="Livers" data-choice="0" data-sauce="0"
+         data-desc="" data-price="R59" data-tag="New" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/livers-paella.jpg" alt="Livers + rice" loading="lazy"><span class="sticker">New</span></span>
+        <span class="prod__name"><span>Livers + rice</span></span>
+        
+        <span class="prod__meta">R59</span>
+      </a>
+      <a class="prod" href="#livers--livers-roll" data-product data-cat="Livers" data-choice="0" data-sauce="0"
+         data-desc="" data-price="R55" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/livers-and-roll.jpg" alt="Livers + roll" loading="lazy"></span>
+        <span class="prod__name"><span>Livers + roll</span></span>
+        
+        <span class="prod__meta">R55</span>
+      </a>
+  </div>
+</section>
+<section class="cat-sec" id="quick-bites" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Quick bites</span></span></h2>
+    <div class="dash"></div>
+    
+  </header>
+  <div class="grid">
+      <a class="prod" href="#quick-bites--pulled-chicken-sandwich" data-product data-cat="Quick bites" data-choice="0" data-sauce="0"
+         data-desc="With Afro&#x27;s dressing" data-price="R39" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/pulled-chicken-sandwich.jpg" alt="Pulled chicken sandwich" loading="lazy"></span>
+        <span class="prod__name"><span>Pulled chicken sandwich</span></span>
+        <span class="prod__desc">With Afro&#x27;s dressing</span>
+        <span class="prod__meta">R39</span>
+      </a>
+      <a class="prod" href="#quick-bites--loaded-chips-to-share" data-product data-cat="Quick bites" data-choice="0" data-sauce="0"
+         data-desc="With crispy bacon &amp; choice of Afro&#x27;s dressing" data-price="R49" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/loaded-chips.jpg" alt="Loaded chips – to share" loading="lazy"></span>
+        <span class="prod__name"><span>Loaded chips – to share</span></span>
+        <span class="prod__desc">With crispy bacon &amp; choice of Afro&#x27;s dressing</span>
+        <span class="prod__meta">R49</span>
+      </a>
+  </div>
+</section>
+<section class="cat-sec" id="breakfast" data-sec>
+  <header class="cat-sec__head">
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">Breakfast</span></span></h2>
+    <div class="dash"></div>
+    
+  </header>
+  <div class="grid">
+      <a class="prod" href="#breakfast--bacon-and-egg-roll" data-product data-cat="Breakfast" data-choice="0" data-sauce="0"
+         data-desc="" data-price="R39" data-tag="" data-reveal="up" style="--d:0ms">
+        <span class="prod__media"><img src="assets/images/products/bacon-and-egg-roll.jpg" alt="Bacon &amp; egg roll" loading="lazy"></span>
+        <span class="prod__name"><span>Bacon &amp; egg roll</span></span>
+        
+        <span class="prod__meta">R39</span>
+      </a>
+      <a class="prod" href="#breakfast--regmaaker" data-product data-cat="Breakfast" data-choice="0" data-sauce="0"
+         data-desc="" data-price="R85" data-tag="" data-reveal="up" style="--d:90ms">
+        <span class="prod__media"><img src="assets/images/products/regmaaker.jpg" alt="Regmaaker" loading="lazy"></span>
+        <span class="prod__name"><span>Regmaaker</span></span>
+        
+        <span class="prod__meta">R85</span>
+      </a>
+      <a class="prod" href="#breakfast--babalas-wrap" data-product data-cat="Breakfast" data-choice="0" data-sauce="0"
+         data-desc="" data-price="R75" data-tag="" data-reveal="up" style="--d:180ms">
+        <span class="prod__media"><img src="assets/images/products/babalas-wrap.jpg" alt="Babalas wrap" loading="lazy"></span>
+        <span class="prod__name"><span>Babalas wrap</span></span>
+        
+        <span class="prod__meta">R75</span>
+      </a>
+  </div>
+</section>
+
+<p class="price-note">Prices shown in shops are correct — online prices are being updated.</p>
+
+<!-- PRODUCT DRAWER — filled from the clicked card's data attributes -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer__scrim" data-close></div>
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerName" data-lenis-prevent>
+    <div class="drawer__bar">
+      <nav class="drawer__crumb label" aria-label="Breadcrumb"><span>Menu</span><span aria-hidden="true">→</span><span id="drawerCrumb"></span></nav>
+      <button class="drawer__close" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer__body">
+      <div class="drawer__content" id="drawerContent">
+        <div class="drawer__media"><img id="drawerImg" alt=""><span class="sticker" id="drawerTag" hidden></span></div>
+        <div class="drawer__cat label" id="drawerCat"></div>
+        <h2 class="drawer__name" id="drawerName"></h2>
+        <div class="dash"></div>
+        <p class="drawer__desc" id="drawerDesc"></p>
+        <div class="drawer__opt" id="drawerChoice"><span class="label">Grilled or crispy panko</span>
+          <div class="seg" role="group" aria-label="Grilled or crispy"><button aria-pressed="true">Grilled</button><button aria-pressed="false">Crispy panko</button></div></div>
+        <div class="drawer__opt" id="drawerSauce"><span class="label">Your Afro's flavour</span><ul class="flavours"><li><img src="assets/images/site/afros-flavour-icons-bbq.png" alt=""><span>BBQ</span></li><li><img src="assets/images/site/afros-flavour-icons-sweet-chilli.png" alt=""><span>Sweet chilli</span></li><li><img src="assets/images/site/afros-flavour-icons-lemony.png" alt=""><span>Lemony</span></li><li><img src="assets/images/site/afros-flavour-icons-chilli.png" alt=""><span>Chilli</span></li><li><img src="assets/images/site/afros-flavour-icons-50-50.png" alt=""><span>50/50</span></li></ul></div>
+        <div class="drawer__buy"><span class="drawer__price" id="drawerPrice"></span><span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+      </div>
+    </div>
+    <nav class="drawer__nav" aria-label="More products">
+      <a id="drawerPrev"><span class="label">← Prev</span><strong></strong></a>
+      <a id="drawerNext"><span class="label">Next →</span><strong></strong></a>
+    </nav>
+  </aside>
+</div>
+
+<section class="order-band">
+  <h2 class="heading" data-lines><span class="ln"><span style="--i:0">Hungry yet? <em>Order now.</em></span></span></h2>
+  <span class="deliver deliver--onblack deliver--lg"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__news">
+      <div class="label">Stay in the loop</div>
+      <p class="body">Specials, new shops &amp; the odd lekker surprise. No spam, promise.</p>
+      <div class="footer__field"><div>Your email</div><a class="btn btn--primary">Sign up</a></div>
+      <div class="footer__social">
+        <span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></span>
+      </div>
+    </div>
+    <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
+    <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
+      <a class="btn btn--quiet" href="shops.html" style="border-color:#fff;margin-top:16px">All 9 shops <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+  <div class="footer__mark" data-reveal="up"><img src="assets/logos/afros-secondary-white.svg" alt=""></div>
+  <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span>Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; PAIA</span><span class="chip">Lekker by die see</span></div>
+</footer>
+
+<script src="vendor/lenis.min.js"></script>
+<script src="site.js"></script>
+<script>
+// Menu page: category strip + scroll-spy, product drawer (hash per product, Prev/Next, grilled/crispy + flavour pickers)
+(() => {
+  const { isStatic } = window.afros;
+  const root = document.documentElement;
+  const cats = document.querySelector('.cats'), track = cats.querySelector('.cats__track');
+  const links = [...track.querySelectorAll('[data-cat]')];
+  const secs = [...document.querySelectorAll('[data-sec]')];
+  window.afros.scrollOffset = () => -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--below-badge')) + cats.offsetHeight + 8);   // stuck header's hanging badge + category strip
+
+  // Product drawer
+  const drawer = document.getElementById('drawer'), $ = (id) => document.getElementById(id);
+  const cards = [...document.querySelectorAll('[data-product]')];
+  const slugOf = (a) => a.getAttribute('href').slice(1), nameOf = (c) => c.querySelector('.prod__name').textContent;
+  let idx = -1, lastFocus = null, pushed = false;
+  // Flavour icons become toggle buttons inside the drawer
+  $('drawerSauce').querySelectorAll('.flavours li').forEach((li, i) => {
+    li.innerHTML = `<button aria-pressed="${i === 0}">${li.innerHTML}</button>`;
+  });
+  drawer.querySelectorAll('.seg, .flavours').forEach((g) => g.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  const fill = (i) => {
+    const c = cards[i], img = c.querySelector('img'), name = nameOf(c), d = c.dataset;
+    $('drawerImg').src = img.currentSrc || img.src; $('drawerImg').alt = name;
+    $('drawerCrumb').textContent = name; $('drawerName').textContent = name; $('drawerCat').textContent = d.cat;
+    $('drawerDesc').textContent = d.desc; $('drawerDesc').hidden = !d.desc;
+    $('drawerTag').hidden = !d.tag; $('drawerTag').textContent = d.tag; $('drawerPrice').textContent = d.price;
+    $('drawerChoice').hidden = d.choice !== '1'; $('drawerSauce').hidden = d.sauce !== '1';
+    const p = cards[(i - 1 + cards.length) % cards.length], n = cards[(i + 1) % cards.length];
+    $('drawerPrev').href = '#' + slugOf(p); $('drawerPrev').querySelector('strong').textContent = nameOf(p);
+    $('drawerNext').href = '#' + slugOf(n); $('drawerNext').querySelector('strong').textContent = nameOf(n);
+    drawer.querySelector('.drawer__body').scrollTop = 0;
+    idx = i;
+  };
+  const show = (i, swap) => {
+    if (swap && idx !== -1) {   // Prev/Next: cross-fade the content instead of re-opening
+      const box = $('drawerContent'); box.classList.add('is-swap');
+      setTimeout(() => { fill(i); box.classList.remove('is-swap'); }, 300);
+      return;
+    }
+    fill(i);
+    lastFocus = document.activeElement;
+    drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false');
+    root.classList.add('is-locked'); window.afros.lenis?.stop(); root.style.overflow = 'hidden';
+    if (!isStatic) setTimeout(() => drawer.querySelector('.drawer__close').focus({ preventScroll: true }), 50);
+  };
+  const hide = () => {
+    if (idx === -1) return;
+    idx = -1;
+    drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true');
+    root.classList.remove('is-locked'); root.style.overflow = ''; window.afros.lenis?.start();
+    lastFocus?.focus({ preventScroll: true });
+  };
+  const fromHash = () => {
+    const i = cards.findIndex((c) => slugOf(c) === location.hash.slice(1));
+    if (i === -1) { pushed = false; hide(); } else show(i, drawer.classList.contains('is-open'));   // Back closed it: next open pushes afresh
+  };
+  const go = (slug) => {   // one history entry per opening; Prev/Next replace it
+    if (pushed) history.replaceState(null, '', '#' + slug); else { history.pushState(null, '', '#' + slug); pushed = true; }
+    fromHash();
+  };
+  const close = () => {
+    if (pushed) { pushed = false; history.back(); }
+    else { history.replaceState(null, '', location.pathname + location.search); hide(); }
+  };
+  document.addEventListener('click', (ev) => {
+    const card = ev.target.closest('[data-product], #drawerPrev, #drawerNext');
+    if (card) { ev.preventDefault(); ev.stopImmediatePropagation(); go(card.getAttribute('href').slice(1)); return; }
+    if (ev.target.closest('[data-close]')) close();
+  }, true);
+  addEventListener('popstate', fromHash);
+  addEventListener('keydown', (ev) => {
+    if (idx === -1) return;
+    if (ev.key === 'Escape') close();
+    if (ev.key === 'Tab') {   // keep focus inside the drawer
+      const f = [...drawer.querySelectorAll('button, a[href]')].filter((el) => el.offsetParent);
+      const first = f[0], last = f[f.length - 1];
+      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    }
+  });
+  if (location.hash) (isStatic ? Promise.resolve() : window.afrosLoaderDone).then(() => {   // deep links: menu.html#flamed--half-chicken-meal (drawer) or menu.html#flamed (homepage category cards)
+    const sec = document.getElementById(location.hash.slice(1));
+    if (!sec?.classList.contains('cat-sec')) return fromHash();
+    const top = sec.getBoundingClientRect().top + scrollY + window.afros.scrollOffset();
+    if (window.afros.lenis) window.afros.lenis.scrollTo(top, { immediate: true }); else scrollTo(0, top);
+  });
+  if (isStatic) return;
+
+  // Category strip arrows — page the strip; hidden when everything fits
+  const prev = cats.querySelector('.cats__arrow--prev'), next = cats.querySelector('.cats__arrow--next');
+  const arrows = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    prev.disabled = track.scrollLeft <= 2; next.disabled = track.scrollLeft >= max - 2;
+    cats.classList.toggle('fits', max <= 2);
+  };
+  prev.addEventListener('click', () => track.scrollBy({ left: -track.clientWidth * .6 }));
+  next.addEventListener('click', () => track.scrollBy({ left: track.clientWidth * .6 }));
+  track.addEventListener('scroll', arrows, { passive: true });
+  addEventListener('resize', arrows); arrows();
+
+  // Scroll-spy: highlight the category being read and keep it in view in the strip
+  let current = null;
+  window.afros.onScroll(() => {
+    const line = -window.afros.scrollOffset() + innerHeight * .2;
+    let id = secs[0].id;
+    secs.forEach((s) => { if (s.getBoundingClientRect().top <= line) id = s.id; });
+    if (id === current) return;
+    current = id;
+    links.forEach((a) => a.classList.toggle('is-active', a.dataset.cat === id));
+    const a = links.find((l) => l.dataset.cat === id);
+    track.scrollTo({ left: a.offsetLeft - track.clientWidth / 2 + a.offsetWidth / 2 });
+  });
+})();
+</script>
+</body>
+</html>

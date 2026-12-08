@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afro's Chicken — Homepage mockup v1</title>
+<link rel="stylesheet" href="site.css">
+<style>
+
+  /* Hero — dev: Burrito Madre YouTube background video (replace before production) */
+  .hero { --hero-h: 780px; position: relative; height: var(--hero-h); overflow: hidden; background: #222; }
+  .hero__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero__video { position: absolute; top: 50%; left: 50%; border: 0; pointer-events: none;
+                 width: max(100%, calc(var(--hero-h) * 16 / 9)); height: max(var(--hero-h), calc(100vw * 9 / 16));
+                 transform: translate(-50%, -50%) scale(1.18); opacity: 0; transition: opacity .8s var(--ease); }
+  .hero__video.is-playing { opacity: 1; }
+  .hero__ctrl button { all: unset; cursor: pointer; }
+  .hero__ctrl { position: absolute; right: var(--gutter); bottom: var(--gutter); display: flex; gap: var(--space-2); }
+  .hero__ctrl span { width: 48px; height: 48px; background: var(--black); color: var(--yellow); display: grid; place-items: center; }
+  .hero__tag { position: absolute; left: 0; top: var(--space-7); background: var(--black); color: var(--yellow);
+               padding: 14px var(--space-5) 14px var(--gutter); }
+
+  /* Section heads */
+  .section { padding: var(--space-8) var(--gutter); }
+  .section__head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
+  .section__head .body { max-width: 440px; color: var(--ink-muted); }
+
+  /* Menu — pinned horizontal scroll (after bar-topas.ch "galerie"): vertical scroll drives the track,
+     giant word drifts, cards straighten as they reach centre, photos pan, name stickers pop in. */
+  .menu { position: relative; background: var(--panel); }
+  /* Head block sits above --menu-top; the card row lives below it and sizes cards to the viewport height, so they never meet the copy */
+  .menu { --menu-top: 384px; }
+  .menu__pin { position: relative; height: 100vh; min-height: 720px; overflow: hidden; }
+  .js .menu__pin { position: sticky; top: 0; }
+  .menu__giant { position: absolute; left: 0; top: 56%; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
+                 font-weight: 900; font-size: 30vw; line-height: .8; letter-spacing: -.01em; color: rgba(0,0,0,.06); will-change: transform; }
+  .menu__head { position: absolute; z-index: 2; top: 148px; left: var(--gutter); }
+  .menu__head .dash { margin: var(--space-3) 0; }
+  .menu__head .heading { font-size: 48px; line-height: .92; }
+  .menu__intro { position: absolute; z-index: 2; right: var(--gutter); top: 184px; max-width: 340px; color: var(--ink-muted); }
+  .menu__track { position: relative; z-index: 1; display: flex; align-items: center; gap: 48px; width: max-content; height: 100%;
+                 padding: var(--menu-top) var(--gutter) 48px 36vw; will-change: transform; }
+  .mcard { position: relative; flex: none; width: clamp(180px, min(19vw, calc((94vh - 516px) * .8)), 360px); cursor: pointer; will-change: transform; container-type: inline-size;
+           transform: translateY(var(--low, 0px)) rotate(var(--rot, 0deg)) scale(var(--sc, 1)); }
+  .mcard--low { --low: 6vh; }
+  .mcard__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--black); }
+  .mcard__media img { position: absolute; top: 0; left: -9%; width: 118%; height: 100%; object-fit: cover; max-width: none;
+                      transform: translateX(var(--pan, 0%)); will-change: transform; }
+  .mcard__num { position: absolute; z-index: 2; top: -.55em; right: -.15em; font-weight: 900; font-size: 26cqi; line-height: 1; color: var(--black); }
+  .mcard__name { position: absolute; z-index: 2; left: -12px; bottom: 28px; background: var(--yellow); color: var(--black);
+                 padding: .33em .5em .27em; font-weight: 900; font-size: 11cqi; line-height: .95; letter-spacing: .02em; white-space: nowrap;
+                 transform: rotate(-4deg); transform-origin: left bottom; transition: transform .35s var(--ease); }
+  .js .mcard__name { opacity: 0; transform: translateY(60%) rotate(-10deg); transition: opacity .5s var(--ease), transform .9s cubic-bezier(.34, 1.8, .64, 1); }
+  .js .mcard.is-on .mcard__name { opacity: 1; transform: rotate(-4deg); }
+  .mcard:hover .mcard__name { transform: rotate(-7deg) scale(1.06) !important; }
+  .mcard__meta { margin: var(--space-3) 0 0; font-weight: 700; font-size: clamp(10px, 4.8cqi, 13px); letter-spacing: .12em; }
+  .mend { flex: none; width: clamp(260px, 24vw, 380px); aspect-ratio: 1; border-radius: 50%; background: var(--yellow); color: var(--black);
+          display: grid; place-content: center; justify-items: center; gap: var(--space-3); text-align: center; cursor: pointer;
+          font-weight: 900; font-size: 40px; line-height: .95; margin-left: var(--space-5); transition: transform .5s var(--ease); }
+  .mend svg { width: 40px; height: 40px; stroke: currentColor; fill: none; stroke-width: 2.5; transition: transform .35s var(--ease); }
+  .mend:hover { transform: rotate(-6deg) scale(1.04); }
+  .mend:hover svg { transform: translateX(8px); }
+  .is-static .menu__track { transform: none !important; }
+
+  /* Story + promo cards */
+  .story__intro { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-7); margin-bottom: var(--space-7); align-items: end; }
+  .story__intro .heading { font-size: 64px; line-height: .92; }
+  .story__intro .body { max-width: 560px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .card { position: relative; }
+  .card img { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
+  .card__label { position: absolute; left: 0; top: var(--space-5); background: var(--black); color: var(--yellow); padding: 10px var(--space-4); }
+  .card__body { background: var(--black); color: var(--white); padding: var(--space-5); display: flex; justify-content: space-between; align-items: flex-end; }
+  .card__body .heading { font-size: 36px; }
+  .card__body .body { color: #b3b3b3; margin-top: var(--space-2); font-size: 15px; }
+  .card__arrow { width: 52px; height: 52px; background: var(--yellow); color: var(--black); display: grid; place-items: center; flex: none; }
+
+  /* Rewards — yellow inset block with label bar running off the edge (manual §7) */
+  .rewards { padding: 0 var(--gutter) var(--space-8); }
+  .rewards__block { position: relative; background: var(--yellow); padding: 120px var(--space-7) var(--space-7); display: grid;
+                    grid-template-columns: 1.25fr 1fr; gap: var(--space-7); overflow: visible; }
+  .rewards__bar { position: absolute; left: calc(-1 * var(--gutter)); top: var(--space-6); background: var(--black); color: var(--yellow);
+                  padding: 14px var(--space-5) 14px var(--gutter); }
+  .greet { font-weight: 900; font-size: 150px; line-height: .86; letter-spacing: .02em; }
+  .greet span { display: block; }
+  .greet .alt { -webkit-text-stroke: 3px var(--black); color: transparent; }
+  .rewards__copy { align-self: end; }
+  .rewards__copy .chip { display: inline-block; background: var(--black); color: var(--yellow); padding: 8px 14px; margin-bottom: var(--space-4); }
+  .rewards__copy .heading { font-size: 40px; }
+  .rewards__copy .body { margin: var(--space-4) 0 var(--space-5); }
+  .rewards__copy ul { list-style: none; margin-bottom: var(--space-5); }
+  .rewards__copy li { font-weight: 700; font-size: 15px; letter-spacing: .08em; padding: 12px 0; border-top: 1px solid var(--black); display: flex; gap: 12px; }
+  .rewards__copy li:last-child { border-bottom: 1px solid var(--black); }
+  .rewards__pattern { height: 64px; margin-top: var(--space-7); grid-column: 1 / -1;
+                      background: url("../../Website Assets/02 Design System/Afros Design System/assets/Patterns/afros-pattern-01.jpg") 0 0 / auto 64px repeat-x;
+                      mix-blend-mode: multiply; }
+
+
+  /* Parallax targets */
+  [data-speed] { will-change: transform; }
+  .card__media { overflow: hidden; }
+  .card__media img { transform: scale(1.12); }
+
+  .card__arrow svg { transition: transform .35s var(--ease); }
+  .card:hover .card__arrow svg { transform: translateX(5px); }
+  .card { cursor: pointer; }
+  .card__media img { transition: transform .8s var(--ease); }
+
+  /* Pattern band drifts sideways */
+  .js .rewards__pattern { animation: drift 24s linear infinite; }
+  @keyframes drift { to { background-position: -942px 0; } }
+
+
+
+
+  /* Responsive (breakpoints match site.css) */
+  @media (max-width: 1100px) {
+    .hero { --hero-h: 640px; }
+    .section { padding: 72px var(--gutter); }
+    .section__head { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+    .menu__head .heading { font-size: 40px; }
+    .menu__intro { left: var(--gutter); right: auto; top: 356px; max-width: 460px; }   /* drops under the heading */
+    .menu { --menu-top: 460px; }
+    .menu__track { padding-left: 24vw; }
+    .mcard { width: clamp(180px, min(36vw, calc((100svh - 600px) * .8)), 320px); }
+    .story__intro { grid-template-columns: 1fr; gap: var(--space-4); margin-bottom: var(--space-6); }
+    .story__intro .heading { font-size: 52px; }
+    .card__body .heading { font-size: 28px; }
+    .rewards__block { grid-template-columns: 1fr; padding: 112px var(--space-6) var(--space-6); gap: var(--space-6); }
+    .greet { font-size: 112px; }
+  }
+  @media (max-width: 760px) {
+    .hero { --hero-h: 560px; }
+    .hero__tag { top: 128px; padding: 12px var(--space-4) 12px var(--gutter); }
+    .section { padding: 56px var(--gutter); }
+    .menu__pin { min-height: 600px; }
+    .menu__head { top: 108px; }
+    .menu__head .heading { font-size: 30px; }
+    .menu__intro { display: none; }   /* keeps the full height for the cards */
+    .menu { --menu-top: 260px; }
+    .menu__track { gap: 32px; padding: var(--menu-top) var(--gutter) 40px 18vw; }
+    .mcard { width: clamp(160px, min(64vw, calc((100svh - 420px) * .8)), 260px); }
+    .mend { width: 220px; font-size: 28px; }
+    .mend svg { width: 32px; height: 32px; }
+    .story__intro .heading { font-size: 38px; }
+    .cards { grid-template-columns: 1fr; }
+    .card__label { top: var(--space-4); }
+    .card__body { padding: var(--space-4); gap: var(--space-3); }
+    .card__body .heading { font-size: 24px; }
+    .card__arrow { width: 44px; height: 44px; }
+    .rewards { padding: 0 var(--gutter) 56px; }
+    .rewards__block { padding: 96px var(--space-4) var(--space-5); }
+    .greet { font-size: 72px; }
+    .greet .alt { -webkit-text-stroke-width: 2px; }
+    .rewards__copy .heading { font-size: 30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .menu__pin { position: relative; overflow-x: auto; }
+    .js .mcard__name { opacity: 1; transform: rotate(-4deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- @partial loader -->
+<!-- LOADING SCREEN (after bar-topas.ch) — behaviour in site.js -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="loader__stripe" style="--i:0"></div><div class="loader__stripe" style="--i:1"></div><div class="loader__stripe" style="--i:2"></div><div class="loader__stripe" style="--i:3"></div><div class="loader__stripe" style="--i:4"></div>
+  <div class="loader__center">
+    <svg class="loader__icon" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="steam" d="M18 6c-3 4 3 6 0 10M26 2c-3 4 3 6 0 10"/>
+      <g transform="rotate(40 32 34)">
+        <path d="M32 6c10 0 15 9 13 18-1 6-5 9-8 11v6h-10v-6c-3-2-7-5-8-11-2-9 3-18 13-18z"/>
+        <path d="M30 41v10M34 41v10"/>
+        <circle cx="28.5" cy="54" r="3.5"/><circle cx="35.5" cy="54" r="3.5"/>
+        <path d="M26 16c1-3 3-5 6-5"/>
+      </g>
+    </svg>
+    <div class="loader__msg" id="loaderMsg">Firing up the grill…</div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
+  <div class="loader__shout">Howzit!</div>
+</div>
+<!-- /@partial -->
+
+<!-- @partial header -->
+<!-- HEADER -->
+<header class="header">
+  <button class="header__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <nav class="nav nav--left"><a href="menu.html">Menu</a><a href="shops.html">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a></nav>
+  <a class="header__badge" href="index.html"><img src="../../Website Assets/02 Design System/Afros Design System/assets/Logos/afros-enclosed-round.svg" alt="Afro's Chicken Shop"></a>
+  <nav class="nav nav--right">
+    <span class="nav__links"><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a></span>
+    <span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span>
+  </nav>
+</header>
+<div class="mnav" id="mnav" inert>
+  <nav class="mnav__links" aria-label="Main"><a href="menu.html">Menu</a><a href="shops.html">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a><a href="contact.html">Contact</a></nav>
+  <div class="mnav__order"><p class="label">Order online</p><span class="deliver deliver--lg"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+</div>
+<div class="mbar"><span class="deliver deliver--onblack"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+<!-- /@partial -->
+
+<!-- HERO (dev: full-bleed video; still shown in mockup) -->
+<section class="hero">
+  <!-- DEV ONLY: Burrito Madre hero video (YouTube jkRU8XRIJL8). Replace with Afro's footage before production. -->
+  <img class="hero__poster" src="../../Website Assets/03 Images/Product Images/5 Landscape (3x2)/Half Chicken & Chips – Landscape 3x2.jpg" alt="">
+  <iframe class="hero__video" id="heroVideo" title="Hero video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"
+          src="https://www.youtube.com/embed/jkRU8XRIJL8?autoplay=1&mute=1&loop=1&playlist=jkRU8XRIJL8&controls=0&rel=0&playsinline=1&modestbranding=1&enablejsapi=1"></iframe>
+  <div class="hero__tag label" data-reveal="left" style="--d:400ms">Flame-grilled since 2012</div>
+  <div class="hero__ctrl" data-reveal="up" style="--d:700ms">
+    <button id="heroPlay" aria-label="Pause video"><span><svg class="i" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></span></button>
+    <button id="heroMute" aria-label="Unmute video"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></span></button>
+  </div>
+</section>
+
+<!-- MENU — pinned horizontal scroll -->
+<section class="menu" id="menu" data-hscroll>
+  <div class="menu__pin">
+    <p class="menu__giant" aria-hidden="true" data-hscroll-giant>Lekker chicken · Lekker chicken</p>
+    <header class="menu__head">
+      <div class="label">The menu</div>
+      <div class="dash"></div>
+      <h2 class="heading" data-lines><span class="ln"><span style="--i:0">Keep it simple.</span></span><span class="ln"><span style="--i:1">Just look at</span></span><span class="ln"><span style="--i:2">our menu.</span></span></h2>
+    </header>
+    <p class="body menu__intro" data-reveal="up" style="--d:300ms">Proper chicken, proper chips, proper prices. Small menu, big flavour — made fresh in every shop.</p>
+    <div class="menu__track" data-hscroll-track>
+      <a class="mcard" href="menu.html#strips" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Strips & Side (Large) – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Strips</span>
+        <span class="mcard__num" aria-hidden="true">01</span>
+        <p class="mcard__meta">Grilled or crispy panko</p>
+      </a>
+      <a class="mcard mcard--low" href="menu.html#burgers" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Burger & Chips – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Burgers</span>
+        <span class="mcard__num" aria-hidden="true">02</span>
+        <p class="mcard__meta">Grilled or crispy, stacked</p>
+      </a>
+      <a class="mcard" href="menu.html#wraps" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Hunga Wrap – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Wraps</span>
+        <span class="mcard__num" aria-hidden="true">03</span>
+        <p class="mcard__meta">Huge 30cm wraps</p>
+      </a>
+      <a class="mcard mcard--low" href="menu.html#salads" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Chicken Salad – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Salads</span>
+        <span class="mcard__num" aria-hidden="true">04</span>
+        <p class="mcard__meta">With Afro's dressing</p>
+      </a>
+      <a class="mcard" href="menu.html#flamed" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Half Chicken Meal – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Flamed</span>
+        <span class="mcard__num" aria-hidden="true">05</span>
+        <p class="mcard__meta">Five flavours, flamed</p>
+      </a>
+      <a class="mcard mcard--low" href="menu.html#schnitzel" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Double Schnitzel & Side – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Schnitzel</span>
+        <span class="mcard__num" aria-hidden="true">06</span>
+        <p class="mcard__meta">Golden, with a side</p>
+      </a>
+      <a class="mcard" href="menu.html#pops" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Pops (Large) – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Pops</span>
+        <span class="mcard__num" aria-hidden="true">07</span>
+        <p class="mcard__meta">Sauced or dusted</p>
+      </a>
+      <a class="mcard mcard--low" href="menu.html#livers" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Livers & Roll – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Livers</span>
+        <span class="mcard__num" aria-hidden="true">08</span>
+        <p class="mcard__meta">With rice or a roll</p>
+      </a>
+      <a class="mcard" href="menu.html#quick-bites" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Loaded Chips – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Quick bites</span>
+        <span class="mcard__num" aria-hidden="true">09</span>
+        <p class="mcard__meta">Small hunger, sorted</p>
+      </a>
+      <a class="mcard mcard--low" href="menu.html#breakfast" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Babalas Wrap – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Breakfast</span>
+        <span class="mcard__num" aria-hidden="true">10</span>
+        <p class="mcard__meta">Babalas? We got you</p>
+      </a>
+      <a class="mend" href="menu.html"><span>See the<br>whole menu</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- STORY + PROMOS -->
+<section class="section story">
+  <div class="story__intro">
+    <div>
+      <div class="label">Our story, our vibe</div>
+      <div class="dash"></div>
+      <h2 class="heading" data-lines><span class="ln"><span style="--i:0">We are your</span></span><span class="ln"><span style="--i:1">neighbour,</span></span><span class="ln"><span style="--i:2">your local</span></span><span class="ln"><span style="--i:3">chicken shop.</span></span></h2>
+    </div>
+    <p class="body" data-reveal="up" style="--d:200ms">Afro's Chicken Shop was founded in 2012 as a food truck in <em>Durban</em>. We're a proudly local chicken shop that believes in serving fresh, uncomplicated food made well with the best ingredients. Today there are 9 of us across <em>KwaZulu-Natal</em>.</p>
+  </div>
+  <div class="cards">
+    <article class="card" data-reveal="right" style="--d:0ms">
+      <div class="card__media"><img data-speed="0.1" src="../../Website Assets/03 Images/Product Images/5 Landscape (3x2)/Half Meal - Chips, Roll & Buddy – Landscape 3x2.jpg" alt=""></div>
+      <div class="card__label label" data-reveal="left" style="--d:500ms">Meal deals</div>
+      <div class="card__body">
+        <div><h3 class="heading">A meal for one or ten.</h3><p class="body">Great food, great value — whatever the size of the crew.</p></div>
+        <span class="card__arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+    </article>
+    <article class="card" data-reveal="right" style="--d:250ms">
+      <div class="card__media"><img data-speed="0.1" src="../../Website Assets/03 Images/Product Images/5 Landscape (3x2)/Babalas Wrap – Landscape 3x2.jpg" alt=""></div>
+      <div class="card__label label" data-reveal="left" style="--d:500ms">Breakfast</div>
+      <div class="card__body">
+        <div><h3 class="heading">Babalas? We got you.</h3><p class="body">The Babalas Wrap, Regmaaker &amp; Bacon &amp; Egg Roll.</p></div>
+        <span class="card__arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section class="rewards">
+  <div class="rewards__block">
+    <div class="rewards__bar label" data-reveal="left">Afro's rewards</div>
+    <div class="greet" data-speed="-0.08"><span data-reveal="down" style="--d:100ms">Hello</span><span class="alt" data-reveal="right" style="--d:300ms">Howzit</span><span data-reveal="up" style="--d:500ms">Heita</span></div>
+    <div class="rewards__copy" data-reveal="up" style="--d:300ms">
+      <span class="chip label">New</span>
+      <h2 class="heading" data-lines><span class="ln"><span style="--i:0">Regulars get rewarded.</span></span></h2>
+      <p class="body">Loyalty should be measured in quarter chickens. Download the Afro's app, earn on every order &amp; eat free sooner.</p>
+      <ul>
+        <li>01 &nbsp; Free quarter on sign-up</li>
+        <li>02 &nbsp; Points on every order</li>
+        <li>03 &nbsp; Birthday chicken on us</li>
+      </ul>
+      <a class="btn btn--secondary">Join the crew <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="rewards__pattern"></div>
+  </div>
+</section>
+
+<!-- @partial footer -->
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__news">
+      <div class="label">Stay in the loop</div>
+      <p class="body">Specials, new shops &amp; the odd lekker surprise. No spam, promise.</p>
+      <div class="footer__field"><div>Your email</div><a class="btn btn--primary">Sign up</a></div>
+      <div class="footer__social">
+        <span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></span>
+      </div>
+    </div>
+    <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
+    <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
+      <a class="btn btn--quiet" href="shops.html" style="border-color:#fff;margin-top:16px">All 9 shops <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+  <div class="footer__mark" data-reveal="up"><img src="../../Website Assets/02 Design System/Afros Design System/assets/Logos/afros-secondary-white.svg" alt=""></div>
+  <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span>Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; PAIA</span><span class="chip">Lekker by die see</span></div>
+</footer>
+<!-- /@partial -->
+
+<script src="vendor/lenis.min.js"></script>
+<script src="site.js"></script>
+<script>
+// Homepage: hero video controls, pinned horizontal menu (bar-topas), scroll parallax
+(() => {
+  const { isStatic, reduced, onScroll } = window.afros;
+  const frame = document.getElementById('heroVideo');
+  frame.addEventListener('load', () => setTimeout(() => frame.classList.add('is-playing'), 1200));
+  if (isStatic) return;
+
+  // Scroll parallax (their Elementor motion_fx translateY)
+  const px = [...document.querySelectorAll('[data-speed]')];
+  onScroll(() => {
+    if (reduced) return;
+    px.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const offset = (r.top + r.height / 2 - innerHeight / 2) * parseFloat(el.dataset.speed);
+      const base = el.closest('.card__media') ? 'scale(1.12) ' : '';
+      el.style.transform = `${base}translateY(${offset.toFixed(1)}px)`;
+    });
+  });
+
+  // Menu: pinned horizontal scroll (vertical scroll distance = track overflow)
+  const hs = document.querySelector('[data-hscroll]');
+  const hsTrack = hs.querySelector('[data-hscroll-track]');
+  const hsGiant = hs.querySelector('[data-hscroll-giant]');
+  const hsCards = [...hs.querySelectorAll('[data-mcard]')].map((el) => ({ el, img: el.querySelector('[data-mcard-img]') }));
+  let hsDist = 0;
+  const hsLayout = () => {
+    if (reduced) return;
+    hsDist = Math.max(0, hsTrack.scrollWidth - innerWidth);
+    hs.style.height = `${hs.querySelector('.menu__pin').offsetHeight + hsDist}px`;
+  };
+  const hsUpdate = () => {
+    if (reduced) return;
+    const p = Math.min(1, Math.max(0, (scrollY - hs.offsetTop) / (hsDist || 1)));
+    const x = -p * hsDist;
+    hsTrack.style.transform = `translate3d(${x}px,0,0)`;
+    hsGiant.style.transform = `translate3d(${-45 * p}%,-50%,0)`;
+    const vw = innerWidth;
+    hsCards.forEach(({ el, img }) => {
+      const left = el.offsetLeft + x, w = el.offsetWidth;
+      const t = Math.min(1, Math.max(0, (vw - left) / (vw / 2 + w / 2)));      // enters right → centred
+      el.style.setProperty('--rot', `${(6 * (1 - t)).toFixed(2)}deg`);
+      el.style.setProperty('--sc', (0.86 + 0.14 * t).toFixed(3));
+      const u = Math.min(1, Math.max(0, (vw - left) / (vw + w)));               // enters right → leaves left
+      img.style.setProperty('--pan', `${(-6 + 12 * u).toFixed(2)}%`);
+      el.classList.toggle('is-on', left < vw * 0.7);
+    });
+  };
+  hsLayout(); hsUpdate();
+  addEventListener('resize', () => { hsLayout(); hsUpdate(); });
+  addEventListener('load', () => { hsLayout(); hsUpdate(); });
+  onScroll(hsUpdate);
+
+  // Hero background video — wire pause / mute
+  const cmd = (func) => frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+  let playing = true, muted = true;
+  document.getElementById('heroPlay').addEventListener('click', (e) => {
+    playing = !playing; cmd(playing ? 'playVideo' : 'pauseVideo');
+    e.currentTarget.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+    e.currentTarget.querySelector('svg').innerHTML = playing ? '<path d="M9 6v12M15 6v12"/>' : '<path d="M8 5l11 7-11 7z"/>';
+  });
+  document.getElementById('heroMute').addEventListener('click', (e) => {
+    muted = !muted; cmd(muted ? 'mute' : 'unMute');
+    e.currentTarget.setAttribute('aria-label', muted ? 'Unmute video' : 'Mute video');
+    e.currentTarget.querySelector('svg').innerHTML = muted
+      ? '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/>'
+      : '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>';
+  });
+})();
+</script>
+</body>
+</html>

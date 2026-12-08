@@ -1,0 +1,8 @@
+# Source artwork (488 MB, licensed fonts) stays local — the site ships optimised copies in site/assets/
+Website Assets/
+# Generated / local only
+mockups/afros-homepage-v1.zip
+mockups/renders/
+.claude/
+.vercel/
+.DS_Store

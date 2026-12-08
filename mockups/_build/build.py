@@ -1,0 +1,1052 @@
+"""Afro's Chicken 2026 mockup site — page builder.
+
+Writes every inner page of ../homepage-v1/ from the shared partials below, and refreshes the
+loader / header / footer partials inside the hand-authored index.html (between <!-- @partial x --> markers).
+Shared styles: homepage-v1/site.css · shared behaviour: homepage-v1/site.js.
+
+Run:  python3 mockups/_build/build.py
+Content source: afroschicken.co.za (copy, menu, prices, shops) — Dec 2026. Gaps are marked PLACEHOLDER.
+"""
+import html, pathlib, re
+
+SITE = pathlib.Path(__file__).resolve().parent.parent / 'homepage-v1'
+A = '../../Website Assets'
+LOGO = f'{A}/02 Design System/Afros Design System/assets/Logos'
+GREY = A + '/03 Images/Product Images/2 Delivery grey (1x1)/{} – Delivery grey.jpg'
+LAND = A + '/03 Images/Product Images/5 Landscape (3x2)/{} – Landscape 3x2.jpg'
+PORT = A + '/03 Images/Product Images/4 Portrait (4x5)/{} – Portrait 4x5.jpg'
+LIVE = A + '/03 Images/Current site (afroschicken.co.za)/{}'
+e = lambda s: html.escape(s, quote=True)
+ARROW = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+BAG = '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
+
+# ───────────────────────── Partials ─────────────────────────
+NAV_L = [('menu.html', 'Menu'), ('shops.html', 'Shops'), ('functions.html', 'Functions'), ('franchising.html', 'Franchising')]
+NAV_R = [('about.html', 'About'), ('b2b.html', 'B2B'), ('careers.html', 'Careers')]
+
+def deliver(extra=''):
+    """Delivery partner buttons. PLACEHOLDER wordmarks + # links until official logos/URLs are supplied."""
+    return (f'<span class="{('deliver ' + extra).strip()}">'
+            f'<a class="deliver__btn" href="#" aria-label="Order on Mr D">{BAG}Mr D</a>'
+            f'<a class="deliver__btn" href="#" aria-label="Order on Uber Eats">{BAG}Uber Eats</a></span>')
+
+def header(current):
+    link = lambda h, t: f'<a href="{h}" class="is-current" aria-current="page">{t}</a>' if h == current else f'<a href="{h}">{t}</a>'
+    return f'''<!-- HEADER -->
+<header class="header">
+  <button class="header__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <nav class="nav nav--left">{''.join(link(h, t) for h, t in NAV_L)}</nav>
+  <a class="header__badge" href="index.html"><img src="{LOGO}/afros-enclosed-round.svg" alt="Afro's Chicken Shop"></a>
+  <nav class="nav nav--right">
+    <span class="nav__links">{''.join(link(h, t) for h, t in NAV_R)}</span>
+    {deliver()}
+  </nav>
+</header>
+<div class="mnav" id="mnav" inert>
+  <nav class="mnav__links" aria-label="Main">{''.join(link(h, t) for h, t in NAV_L + NAV_R + [('contact.html', 'Contact')])}</nav>
+  <div class="mnav__order"><p class="label">Order online</p>{deliver('deliver--lg')}</div>
+</div>
+<div class="mbar">{deliver('deliver--onblack')}</div>'''
+
+LOADER = '''<!-- LOADING SCREEN (after bar-topas.ch) — behaviour in site.js -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="loader__stripe" style="--i:0"></div><div class="loader__stripe" style="--i:1"></div><div class="loader__stripe" style="--i:2"></div><div class="loader__stripe" style="--i:3"></div><div class="loader__stripe" style="--i:4"></div>
+  <div class="loader__center">
+    <svg class="loader__icon" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="steam" d="M18 6c-3 4 3 6 0 10M26 2c-3 4 3 6 0 10"/>
+      <g transform="rotate(40 32 34)">
+        <path d="M32 6c10 0 15 9 13 18-1 6-5 9-8 11v6h-10v-6c-3-2-7-5-8-11-2-9 3-18 13-18z"/>
+        <path d="M30 41v10M34 41v10"/>
+        <circle cx="28.5" cy="54" r="3.5"/><circle cx="35.5" cy="54" r="3.5"/>
+        <path d="M26 16c1-3 3-5 6-5"/>
+      </g>
+    </svg>
+    <div class="loader__msg" id="loaderMsg">Firing up the grill…</div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
+  <div class="loader__shout">Howzit!</div>
+</div>'''
+
+FOOTER = f'''<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__news">
+      <div class="label">Stay in the loop</div>
+      <p class="body">Specials, new shops &amp; the odd lekker surprise. No spam, promise.</p>
+      <div class="footer__field"><div>Your email</div><a class="btn btn--primary">Sign up</a></div>
+      <div class="footer__social">
+        <span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></span>
+      </div>
+    </div>
+    <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
+    <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
+      <a class="btn btn--quiet" href="shops.html" style="border-color:#fff;margin-top:16px">All 9 shops {ARROW}</a></div>
+  </div>
+  <div class="footer__mark" data-reveal="up"><img src="{LOGO}/afros-secondary-white.svg" alt=""></div>
+  <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span>Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; PAIA</span><span class="chip">Lekker by die see</span></div>
+</footer>'''
+
+def intro(lines, copy, cta=''):
+    t = ''.join(f'<span class="ln"><span style="--i:{i}">{l}</span></span>' for i, l in enumerate(lines))
+    return f'''<section class="intro">
+  <h1 class="intro__title" data-lines>{t}</h1>
+  <div class="intro__copy" data-reveal="up">
+    <p class="body">{copy}</p>
+    {cta}
+  </div>
+</section>'''
+
+def lines_h(text_lines, cls='title', tag='h2'):
+    t = ''.join(f'<span class="ln"><span style="--i:{i}">{l}</span></span>' for i, l in enumerate(text_lines))
+    return f'<{tag} class="{cls}" data-lines>{t}</{tag}>'
+
+def head_block(kicker, title_lines, cls='title'):
+    return f'''<header class="block__head">
+    <div class="label" data-reveal="up">{kicker}</div>
+    {lines_h(title_lines, cls)}
+    <div class="dash"></div>
+  </header>'''
+
+ORDER_BAND = f'''<section class="order-band">
+  {lines_h(['Hungry yet? <em>Order now.</em>'], 'heading')}
+  {deliver('deliver--onblack deliver--lg')}
+</section>'''
+
+def form(fields, button, note=''):
+    out = []
+    for f in fields:
+        kind, name, label = f[0], f[1], f[2]
+        full = ' field--full' if kind in ('textarea', 'full') or (len(f) > 3 and f[3] == 'full') else ''
+        fid = 'f-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+        if kind == 'textarea':
+            ctl = f'<textarea id="{fid}" name="{name}"></textarea>'
+        elif kind == 'select':
+            ctl = f'<select id="{fid}" name="{name}">' + ''.join(f'<option>{e(o)}</option>' for o in f[3]) + '</select>'
+            full = ''
+        else:
+            ctl = f'<input id="{fid}" name="{name}" type="{"email" if name == "email" else "tel" if name == "phone" else "file" if name == "cv" else "text"}">'
+        out.append(f'<div class="field{full}"><label for="{fid}">{label}</label>{ctl}</div>')
+    return f'''<form class="form" data-mock-form>
+    {''.join(out)}
+    <div class="form__foot"><span class="form__note">{note}</span><button class="btn btn--primary" type="submit">{ARROW}{button}</button></div>
+    <div class="form__done" tabindex="-1" data-form-done>Lekker — we've got it. We'll be in touch soon.</div>
+  </form>'''
+
+def page(slug, title, main, css='', js='', current=None):
+    doc = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} — Afro's Chicken Shop (2026 mockup)</title>
+<link rel="stylesheet" href="site.css">
+<style>{css}
+</style>
+</head>
+<body>
+
+{LOADER}
+
+{header(current or slug)}
+
+<main>
+{main}
+</main>
+
+{FOOTER}
+
+<script src="vendor/lenis.min.js"></script>
+<script src="site.js"></script>
+{('<script>' + js + '</script>') if js else ''}
+</body>
+</html>
+'''
+    (SITE / slug).write_text(doc)
+    print('wrote', slug, len(doc))
+
+def refresh_index():
+    p = SITE / 'index.html'
+    s = p.read_text()
+    for name, body in (('loader', LOADER), ('header', header('index.html')), ('footer', FOOTER)):
+        s, n = re.subn(rf'(<!-- @partial {name} -->\n).*?(<!-- /@partial -->)', lambda m: m.group(1) + body + '\n' + m.group(2), s, flags=re.S)
+        assert n == 1, name
+    p.write_text(s)
+    print('refreshed index.html partials')
+
+# ───────────────────────── Menu (live menu, Dec 2026) ─────────────────────────
+# (name, price, image key in Delivery grey set, note, sticker)
+MENU = [
+  ('strips', 'Strips', 'Choose grilled or crispy panko', True, 'Strips & Side (Large)', [
+    ('Strips & side – smaller portion', 'R59', 'Strips & Side (Large)', '', ''),
+    ('Strips & side – large portion', 'R79', 'Strips & Side (Large)', '', ''),
+    ("Afro's paella", 'R79', 'Strips Paella', 'Juicy strips with savoury rice & dressing', 'New'),
+  ]),
+  ('burgers', 'Burgers', 'Choose grilled or crispy panko', True, 'Burger & Chips', [
+    ('Burger & side', 'R79', 'Burger & Chips', '', ''),
+    ('Monster burger meal', 'R139', 'Monster Burger Meal', 'Includes a drink', ''),
+  ]),
+  ('wraps', 'Wraps', "Strips of juicy fillet with coleslaw & Afro's dressing in a huge 30cm wrap", True, 'Wrap & Chips', [
+    ('Wrap & side', 'R79', 'Wrap & Chips', '', ''),
+    ('Hunga wrap', 'R68', 'Hunga Wrap', 'Crispy strips, coleslaw & chips', ''),
+  ]),
+  ('salads', 'Salads', "Garden salad with choice of Afro's dressing", True, 'Chicken Salad', [
+    ('Salad', 'R79', 'Chicken Salad', "Garden salad with choice of Afro's dressing", ''),
+  ]),
+  ('flamed', 'Flamed', "Add your favourite Afro's sauce", False, 'Half Chicken & Chips', [
+    ('1/2 chicken & side', 'R89', 'Half Chicken & Chips', '', ''),
+    ('1/2 chicken meal', 'R110', 'Half Chicken Meal', '+ Chips, coleslaw & roll', ''),
+    ('1/2 chicken meal & buddy', 'R112', 'Half Meal - Chips, Roll & Buddy', '+ Chips, roll & buddy', ''),
+    ('1/4 chicken & chips', 'R55', 'Quarter Chicken & Chips', '', ''),
+    ('1/4 chicken meal', 'R79', 'Quarter Meal', '+ Chips, roll & buddy', ''),
+    ('Full chicken meal', 'R189', 'Full Chicken Meal', '+ Large chips & 4 rolls', ''),
+    ('Full chicken mega meal', 'R239', 'Family Meal', '+ Chips, coleslaw, 4 rolls & 2L', ''),
+    ('Full large chicken', 'R149', 'Full Chicken Meal', 'No sides', ''),   # PLACEHOLDER photo: no "chicken only" shot supplied
+  ]),
+  ('schnitzel', 'Schnitzel & side', '', False, 'Single Schnitzel & Side', [
+    ('Single', 'R79', 'Single Schnitzel & Side', '', ''),
+    ('Double', 'R98', 'Double Schnitzel & Side', '', ''),
+  ]),
+  ('pops', "Afro's pops", "Add your favourite Afro's sauce or new dusty spice", False, 'Pops (Large)', [
+    ('Snack portion', 'R48', 'Pops (Snack)', '', ''),
+    ('Large – incl chips', 'R79', 'Pops (Large)', '', ''),
+  ]),
+  ('livers', 'Livers', '', False, 'Livers & Roll', [
+    ('Livers + rice', 'R59', 'Livers Paella', '', 'New'),
+    ('Livers + roll', 'R55', 'Livers & Roll', '', ''),
+  ]),
+  ('quick-bites', 'Quick bites', '', False, 'Loaded Chips', [
+    ('Pulled chicken sandwich', 'R39', 'Pulled Chicken Sandwich', "With Afro's dressing", ''),
+    ('Loaded chips – to share', 'R49', 'Loaded Chips', "With crispy bacon & choice of Afro's dressing", ''),
+  ]),
+  ('breakfast', 'Breakfast', '', False, 'Bacon & Egg Roll', [
+    ('Bacon & egg roll', 'R39', 'Bacon & Egg Roll', '', ''),
+    ('Regmaaker', 'R85', 'Regmaaker', '', ''),
+    ('Babalas wrap', 'R75', 'Babalas Wrap', '', ''),
+  ]),
+]
+FLAVOURS = [('BBQ', 'afros_flavour_icons_bbq.png'), ('Sweet chilli', 'afros_flavour_icons_sweet_chilli.png'),
+            ('Lemony', 'afros_flavour_icons_lemony.png'), ('Chilli', 'afros_flavour_icons_chilli.png'), ('50/50', 'afros_flavour_icons-50-50.png')]
+EXTRAS = [('Avo', 'R18'), ('Cheese', 'R10'), ('Bacon', 'R18')]
+SAUCED = {'flamed', 'pops'}   # live menu: "Add your favourite Afro's sauce"
+slugify = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower().replace('&', 'and').replace('1/2', 'half').replace('1/4', 'quarter')).strip('-')
+
+def build_menu():
+    cats = '\n'.join(f'      <a class="cat" href="#{cid}" data-cat="{cid}"><img src="{GREY.format(thumb)}" alt=""><span>{e(name)}</span></a>'
+                     for cid, name, _, _, thumb, _ in MENU)
+    flavours = ''.join(f'<li><img src="{LIVE.format(f)}" alt=""><span>{n}</span></li>' for n, f in FLAVOURS)
+    secs = []
+    for n, (cid, name, note, choice, _, items) in enumerate(MENU):
+        cards = '\n'.join(f'''      <a class="prod" href="#{cid}--{slugify(pn)}" data-product data-cat="{e(name)}" data-choice="{int(choice)}" data-sauce="{int(cid in SAUCED)}"
+         data-desc="{e(desc or note)}" data-price="{price}" data-tag="{tag}" data-reveal="up" style="--d:{(i % 4) * 90}ms">
+        <span class="prod__media"><img src="{GREY.format(img)}" alt="{e(pn)}" loading="lazy">{f'<span class="sticker">{tag}</span>' if tag else ''}</span>
+        <span class="prod__name"><span>{e(pn)}</span></span>
+        {f'<span class="prod__desc">{e(desc)}</span>' if desc else ''}
+        <span class="prod__meta">{price}</span>
+      </a>''' for i, (pn, price, img, desc, tag) in enumerate(items))
+        kicker = '\n    <div class="label" data-reveal="up">Discover the Afro\'s menu</div>' if n == 0 else ''
+        chip = '<span class="choice-chip"><b>Grilled</b> or <b>crispy panko</b> — your call</span>' if choice else ''
+        sub = f'<p class="cat-sec__note" data-reveal="up">{e(note)}</p>' if note and not choice else ''
+        extras = ''
+        if cid == 'flamed':
+            extras = f'''
+  <div class="sauces" data-reveal="up">
+    <div><div class="label">Choose your Afro's flavour</div><ul class="flavours">{flavours}</ul></div>
+    <div><div class="label">Add some more</div><ul class="extras">{''.join(f'<li>{x}<span>{p}</span></li>' for x, p in EXTRAS)}</ul></div>
+  </div>'''
+        secs.append(f'''<section class="cat-sec" id="{cid}" data-sec>
+  <header class="cat-sec__head">{kicker}
+    <h2 class="cat-sec__title" data-lines><span class="ln"><span style="--i:0">{e(name)}</span></span></h2>
+    <div class="dash"></div>
+    {chip}{sub}
+  </header>
+  <div class="grid">
+{cards}
+  </div>{extras}
+</section>''')
+
+    css = MENU_CSS
+    main = f'''{intro(['Our', 'menu'], 'Small menu, big flavour. Flame-grilled chicken, hand-cut chips and coleslaw made fresh every day.', deliver())}
+
+<!-- CATEGORY STRIP — sticky under the header; scroll-spy marks the current category -->
+<nav class="cats" aria-label="Menu categories">
+  <button class="cats__arrow cats__arrow--prev" aria-label="Previous categories">{ARROW}</button>
+  <div class="cats__track">
+{cats}
+  </div>
+  <button class="cats__arrow cats__arrow--next" aria-label="Next categories">{ARROW}</button>
+</nav>
+
+{chr(10).join(secs)}
+
+<p class="price-note">Prices shown in shops are correct — online prices are being updated.</p>
+
+{DRAWER.format(flavours=flavours, deliver=deliver())}
+
+{ORDER_BAND}'''
+    page('menu.html', 'Menu', main, css, MENU_JS)
+
+MENU_CSS = r'''
+  /* Menu (after burritomadre.rs/en/menu): sticky category strip, giant centred heading per category, 4-up grid */
+  .cats { position: sticky; top: var(--below-badge); z-index: 40; background: var(--white); border-bottom: 2px solid var(--black);
+          display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--gutter); }
+  .is-static .cats { position: relative; top: 0; }
+  .cats__arrow { all: unset; flex: none; width: 40px; height: 40px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; transition: opacity .3s var(--ease); }
+  .cats__arrow[disabled] { opacity: .2; cursor: default; }
+  .cats.fits .cats__arrow { visibility: hidden; }
+  .cats__arrow--prev svg { transform: scaleX(-1); }
+  .cats__track { flex: 1; display: flex; justify-content: space-between; gap: var(--space-5); overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+  .cats__track::-webkit-scrollbar { display: none; }
+  .cat { position: relative; flex: none; display: grid; justify-items: center; gap: 10px; padding: 14px var(--space-2) 18px; font-weight: 700; font-size: 13px;
+         letter-spacing: .1em; white-space: nowrap; color: var(--ink-muted); transition: color .3s var(--ease); }
+  .cat img { width: 76px; height: 76px; object-fit: cover; transition: transform .45s var(--ease); }
+  .cat::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: var(--dash-w); height: var(--dash-h); margin-left: calc(var(--dash-w) / -2);
+                background: var(--yellow); outline: 2px solid var(--black); transform: scaleX(0); transition: transform .35s var(--ease); }
+  .cat:hover, .cat.is-active { color: var(--black); }
+  .cat:hover img { transform: translateY(-4px) rotate(-4deg); }
+  .cat.is-active::after { transform: scaleX(1); }
+
+  .cat-sec { padding: var(--space-8) var(--gutter) var(--space-7); }
+  .cat-sec + .cat-sec { padding-top: var(--space-6); }
+  .cat-sec__head { display: grid; justify-items: center; text-align: center; margin-bottom: var(--space-7); }
+  .cat-sec__head .label { margin-bottom: var(--space-4); }
+  .cat-sec__title { font-weight: 900; font-size: 104px; line-height: .9; letter-spacing: .02em; }
+  .cat-sec__head .dash { margin: var(--space-4) auto 0; }
+  .cat-sec__note { margin-top: var(--space-4); font-weight: 700; font-size: 15px; letter-spacing: .12em; color: var(--ink-muted); max-width: 640px; }
+  /* Live menu offers grilled or crispy panko on strips, burgers, wraps & salads — chosen in the product drawer */
+  .choice-chip { margin-top: var(--space-4); display: inline-block; background: var(--black); color: var(--white); padding: 10px var(--space-4);
+                 font-weight: 700; font-size: 13px; letter-spacing: .14em; }
+  .choice-chip b { color: var(--yellow); font-weight: 900; }
+
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-7); }
+  .prod { display: grid; justify-items: center; align-content: start; text-align: center; gap: var(--space-2); cursor: pointer; }
+  .prod__media { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--product-grey); margin-bottom: var(--space-2); }
+  .prod__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+  .prod:hover .prod__media img { transform: scale(1.06) rotate(-1.5deg); }
+  .prod__name { text-wrap: balance; font-weight: 900; font-size: 20px; line-height: 1.1; letter-spacing: .04em; margin-top: var(--space-2); }
+  .prod__name span { background: linear-gradient(var(--yellow), var(--yellow)) left 62% / 0% 55% no-repeat; padding: 0 4px; transition: background-size .45s var(--ease); }
+  .prod:hover .prod__name span { background-size: 100% 55%; }
+  .prod__desc { text-transform: none; font-size: 15px; line-height: 1.35; color: var(--ink-muted); max-width: 30ch; }
+  .prod__meta { font-weight: 900; font-size: 18px; letter-spacing: .08em; }
+  .sticker { position: absolute; top: 16px; right: 16px; width: 92px; height: 92px; border-radius: 50%; background: var(--yellow); color: var(--black);
+             border: 2px solid var(--black); display: grid; place-items: center; text-align: center; font-weight: 900; font-size: 20px; line-height: .95;
+             letter-spacing: .04em; transform: rotate(12deg); }
+  .js .is-in .sticker { animation: bounce 1s var(--ease) .5s both; }
+  @keyframes bounce { 0%, 20%, 53%, 100% { transform: rotate(12deg) translateY(0); } 40%, 43% { transform: rotate(12deg) translateY(-24px); }
+                      70% { transform: rotate(12deg) translateY(-12px); } 90% { transform: rotate(12deg) translateY(-4px); } }
+
+  /* Flavours + extras (live menu "Choose your Afro's flavour" / "Add some more") */
+  .sauces { margin-top: var(--space-7); display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-6); padding: var(--space-6); background: var(--panel); }
+  .sauces .label { margin-bottom: var(--space-4); }
+  .flavours { list-style: none; display: flex; gap: var(--space-4); }
+  .flavours li { display: grid; justify-items: center; gap: var(--space-2); font-weight: 700; font-size: 12px; letter-spacing: .12em; }
+  .flavours img { width: 96px; height: 96px; transition: transform .45s cubic-bezier(.34, 1.8, .64, 1); }
+  .flavours li:hover img { transform: rotate(-10deg) scale(1.08); }
+  .extras { list-style: none; }
+  .extras li { display: flex; justify-content: space-between; padding: 14px 0; border-top: 2px solid var(--black); font-weight: 900; font-size: 20px; letter-spacing: .06em; }
+  .extras li:last-child { border-bottom: 2px solid var(--black); }
+  .price-note { text-align: center; padding: 0 var(--gutter) var(--space-7); text-transform: none; font-size: 15px; color: var(--ink-muted); }
+
+  /* Product drawer (content order after burritomadre.rs product pages) — slides in from the right, URL hash per product */
+  .drawer { position: fixed; inset: 0; z-index: 90; visibility: hidden; transition: visibility 0s linear .6s; }
+  .drawer.is-open { visibility: visible; transition: none; }
+  .drawer__scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity .5s var(--ease); cursor: pointer; }
+  .drawer.is-open .drawer__scrim { opacity: 1; }
+  .drawer__panel { position: absolute; top: 0; right: 0; bottom: 0; width: 600px; background: var(--white); display: flex; flex-direction: column;
+                   transform: translateX(100%); transition: transform .6s var(--ease); }
+  .drawer.is-open .drawer__panel { transform: none; }
+  .drawer__bar { flex: none; height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-6); background: var(--yellow); border-bottom: 2px solid var(--black); }
+  .drawer__crumb { font-weight: 700; font-size: 13px; letter-spacing: .12em; display: flex; gap: var(--space-2); align-items: center; white-space: nowrap; overflow: hidden; }
+  .drawer__crumb span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .drawer__close { all: unset; flex: none; width: 48px; height: 48px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; transition: transform .35s var(--ease); }
+  .drawer__close:hover { transform: rotate(90deg); }
+  .drawer__close:focus-visible, .drawer__nav a:focus-visible, .seg button:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+  .drawer__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5) var(--space-6) var(--space-6); }
+  .drawer__content { transition: opacity .3s var(--ease), transform .3s var(--ease); }
+  .drawer__content.is-swap { opacity: 0; transform: translateX(24px); }
+  .drawer__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--product-grey); }
+  .drawer__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.1s var(--ease); }
+  .drawer.is-open .drawer__media img { transform: none; }
+  .drawer__media .sticker { top: 20px; right: 20px; width: 96px; height: 96px; }
+  .drawer__cat { margin-top: var(--space-5); }
+  .drawer__name { font-weight: 900; font-size: 48px; line-height: .92; letter-spacing: .02em; margin-top: var(--space-3); text-wrap: balance; }
+  .drawer .dash { width: var(--dash-w); margin: var(--space-3) 0; }
+  .drawer__desc { text-transform: none; font-size: 18px; line-height: 1.5; color: var(--ink-muted); max-width: 46ch; }
+  .drawer__opt { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+  .seg { display: inline-flex; border: 2px solid var(--black); justify-self: start; }
+  .seg button { all: unset; cursor: pointer; height: 44px; padding: 0 var(--space-4); font-weight: 700; font-size: 13px; letter-spacing: .14em; transition: background-color .3s var(--ease), color .3s var(--ease); }
+  .seg button + button { border-left: 2px solid var(--black); }
+  .seg button:hover { background: var(--yellow); }
+  .seg button[aria-pressed="true"] { background: var(--black); color: var(--yellow); }
+  .drawer .flavours { gap: var(--space-2); }
+  .drawer .flavours li { all: unset; }
+  .drawer .flavours button { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 4px; font-weight: 700; font-size: 10px; letter-spacing: .1em; padding: 4px; border: 2px solid transparent; }
+  .drawer .flavours button img { width: 64px; height: 64px; }
+  .drawer .flavours button[aria-pressed="true"] { border-color: var(--black); }
+  .drawer__buy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--black); }
+  .drawer__price { font-weight: 900; font-size: 32px; letter-spacing: .04em; }
+  .drawer__nav { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--black); }
+  .drawer__nav a { display: grid; gap: 6px; padding: var(--space-4) var(--space-6); cursor: pointer; transition: background-color .3s var(--ease); }
+  .drawer__nav a + a { border-left: 2px solid var(--black); text-align: right; justify-items: end; }
+  .drawer__nav a:hover { background: var(--yellow); }
+  .drawer__nav .label { color: var(--ink-muted); }
+  .drawer__nav strong { font-weight: 900; font-size: 16px; letter-spacing: .04em; }
+  .is-static .drawer__panel, .is-static .drawer__scrim, .is-static .drawer__media img { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .cats__track { scroll-behavior: auto; } }
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); row-gap: var(--space-6); }
+    .cat-sec { padding: 72px var(--gutter) var(--space-6); }
+    .cat-sec__title { font-size: 72px; }
+    .sauces { grid-template-columns: 1fr; }
+    .flavours { flex-wrap: wrap; }
+  }
+  @media (max-width: 760px) {
+    .cats { gap: 0; }
+    .cats__arrow { display: none; }   /* swipe the strip on touch */
+    .cats__track { gap: var(--space-3); }
+    .cat { padding: 10px 4px 16px; font-size: 11px; gap: 6px; }
+    .cat img { width: 56px; height: 56px; }
+    .cat-sec { padding: 56px var(--gutter) var(--space-5); }
+    .cat-sec__head { margin-bottom: var(--space-5); }
+    .cat-sec__title { font-size: 48px; }
+    .cat-sec__note { font-size: 13px; }
+    .grid { column-gap: var(--space-3); row-gap: var(--space-5); }
+    .prod__name { font-size: 16px; }
+    .prod__desc { font-size: 13px; }
+    .prod__meta { font-size: 15px; }
+    .sticker { top: 8px; right: 8px; width: 60px; height: 60px; font-size: 13px; }
+    .sauces { padding: var(--space-4); margin-top: var(--space-6); }
+    .flavours { gap: var(--space-3); }
+    .flavours img { width: 64px; height: 64px; }
+    .extras li { font-size: 17px; }
+    .drawer__panel { width: 100%; }
+    .drawer__bar { height: 64px; padding: 0 var(--gutter); }
+    .drawer__body { padding: var(--space-4) var(--gutter) var(--space-5); }
+    .drawer__name { font-size: 34px; }
+    .drawer__desc { font-size: 16px; }
+    .drawer__media .sticker { top: 12px; right: 12px; width: 68px; height: 68px; }
+    .drawer .flavours button img { width: 52px; height: 52px; }
+    .drawer__price { font-size: 26px; }
+    .drawer__nav a { padding: var(--space-3) var(--gutter); }
+    .drawer__nav strong { font-size: 13px; }
+  }
+'''
+
+DRAWER = '''<!-- PRODUCT DRAWER — filled from the clicked card's data attributes -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer__scrim" data-close></div>
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerName" data-lenis-prevent>
+    <div class="drawer__bar">
+      <nav class="drawer__crumb label" aria-label="Breadcrumb"><span>Menu</span><span aria-hidden="true">→</span><span id="drawerCrumb"></span></nav>
+      <button class="drawer__close" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer__body">
+      <div class="drawer__content" id="drawerContent">
+        <div class="drawer__media"><img id="drawerImg" alt=""><span class="sticker" id="drawerTag" hidden></span></div>
+        <div class="drawer__cat label" id="drawerCat"></div>
+        <h2 class="drawer__name" id="drawerName"></h2>
+        <div class="dash"></div>
+        <p class="drawer__desc" id="drawerDesc"></p>
+        <div class="drawer__opt" id="drawerChoice"><span class="label">Grilled or crispy panko</span>
+          <div class="seg" role="group" aria-label="Grilled or crispy"><button aria-pressed="true">Grilled</button><button aria-pressed="false">Crispy panko</button></div></div>
+        <div class="drawer__opt" id="drawerSauce"><span class="label">Your Afro's flavour</span><ul class="flavours">{flavours}</ul></div>
+        <div class="drawer__buy"><span class="drawer__price" id="drawerPrice"></span>{deliver}</div>
+      </div>
+    </div>
+    <nav class="drawer__nav" aria-label="More products">
+      <a id="drawerPrev"><span class="label">← Prev</span><strong></strong></a>
+      <a id="drawerNext"><span class="label">Next →</span><strong></strong></a>
+    </nav>
+  </aside>
+</div>'''
+
+MENU_JS = r'''
+// Menu page: category strip + scroll-spy, product drawer (hash per product, Prev/Next, grilled/crispy + flavour pickers)
+(() => {
+  const { isStatic } = window.afros;
+  const root = document.documentElement;
+  const cats = document.querySelector('.cats'), track = cats.querySelector('.cats__track');
+  const links = [...track.querySelectorAll('[data-cat]')];
+  const secs = [...document.querySelectorAll('[data-sec]')];
+  window.afros.scrollOffset = () => -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--below-badge')) + cats.offsetHeight + 8);   // stuck header's hanging badge + category strip
+
+  // Product drawer
+  const drawer = document.getElementById('drawer'), $ = (id) => document.getElementById(id);
+  const cards = [...document.querySelectorAll('[data-product]')];
+  const slugOf = (a) => a.getAttribute('href').slice(1), nameOf = (c) => c.querySelector('.prod__name').textContent;
+  let idx = -1, lastFocus = null, pushed = false;
+  // Flavour icons become toggle buttons inside the drawer
+  $('drawerSauce').querySelectorAll('.flavours li').forEach((li, i) => {
+    li.innerHTML = `<button aria-pressed="${i === 0}">${li.innerHTML}</button>`;
+  });
+  drawer.querySelectorAll('.seg, .flavours').forEach((g) => g.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  const fill = (i) => {
+    const c = cards[i], img = c.querySelector('img'), name = nameOf(c), d = c.dataset;
+    $('drawerImg').src = img.currentSrc || img.src; $('drawerImg').alt = name;
+    $('drawerCrumb').textContent = name; $('drawerName').textContent = name; $('drawerCat').textContent = d.cat;
+    $('drawerDesc').textContent = d.desc; $('drawerDesc').hidden = !d.desc;
+    $('drawerTag').hidden = !d.tag; $('drawerTag').textContent = d.tag; $('drawerPrice').textContent = d.price;
+    $('drawerChoice').hidden = d.choice !== '1'; $('drawerSauce').hidden = d.sauce !== '1';
+    const p = cards[(i - 1 + cards.length) % cards.length], n = cards[(i + 1) % cards.length];
+    $('drawerPrev').href = '#' + slugOf(p); $('drawerPrev').querySelector('strong').textContent = nameOf(p);
+    $('drawerNext').href = '#' + slugOf(n); $('drawerNext').querySelector('strong').textContent = nameOf(n);
+    drawer.querySelector('.drawer__body').scrollTop = 0;
+    idx = i;
+  };
+  const show = (i, swap) => {
+    if (swap && idx !== -1) {   // Prev/Next: cross-fade the content instead of re-opening
+      const box = $('drawerContent'); box.classList.add('is-swap');
+      setTimeout(() => { fill(i); box.classList.remove('is-swap'); }, 300);
+      return;
+    }
+    fill(i);
+    lastFocus = document.activeElement;
+    drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false');
+    root.classList.add('is-locked'); window.afros.lenis?.stop(); root.style.overflow = 'hidden';
+    if (!isStatic) setTimeout(() => drawer.querySelector('.drawer__close').focus({ preventScroll: true }), 50);
+  };
+  const hide = () => {
+    if (idx === -1) return;
+    idx = -1;
+    drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true');
+    root.classList.remove('is-locked'); root.style.overflow = ''; window.afros.lenis?.start();
+    lastFocus?.focus({ preventScroll: true });
+  };
+  const fromHash = () => {
+    const i = cards.findIndex((c) => slugOf(c) === location.hash.slice(1));
+    if (i === -1) { pushed = false; hide(); } else show(i, drawer.classList.contains('is-open'));   // Back closed it: next open pushes afresh
+  };
+  const go = (slug) => {   // one history entry per opening; Prev/Next replace it
+    if (pushed) history.replaceState(null, '', '#' + slug); else { history.pushState(null, '', '#' + slug); pushed = true; }
+    fromHash();
+  };
+  const close = () => {
+    if (pushed) { pushed = false; history.back(); }
+    else { history.replaceState(null, '', location.pathname + location.search); hide(); }
+  };
+  document.addEventListener('click', (ev) => {
+    const card = ev.target.closest('[data-product], #drawerPrev, #drawerNext');
+    if (card) { ev.preventDefault(); ev.stopImmediatePropagation(); go(card.getAttribute('href').slice(1)); return; }
+    if (ev.target.closest('[data-close]')) close();
+  }, true);
+  addEventListener('popstate', fromHash);
+  addEventListener('keydown', (ev) => {
+    if (idx === -1) return;
+    if (ev.key === 'Escape') close();
+    if (ev.key === 'Tab') {   // keep focus inside the drawer
+      const f = [...drawer.querySelectorAll('button, a[href]')].filter((el) => el.offsetParent);
+      const first = f[0], last = f[f.length - 1];
+      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    }
+  });
+  if (location.hash) (isStatic ? Promise.resolve() : window.afrosLoaderDone).then(() => {   // deep links: menu.html#flamed--half-chicken-meal (drawer) or menu.html#flamed (homepage category cards)
+    const sec = document.getElementById(location.hash.slice(1));
+    if (!sec?.classList.contains('cat-sec')) return fromHash();
+    const top = sec.getBoundingClientRect().top + scrollY + window.afros.scrollOffset();
+    if (window.afros.lenis) window.afros.lenis.scrollTo(top, { immediate: true }); else scrollTo(0, top);
+  });
+  if (isStatic) return;
+
+  // Category strip arrows — page the strip; hidden when everything fits
+  const prev = cats.querySelector('.cats__arrow--prev'), next = cats.querySelector('.cats__arrow--next');
+  const arrows = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    prev.disabled = track.scrollLeft <= 2; next.disabled = track.scrollLeft >= max - 2;
+    cats.classList.toggle('fits', max <= 2);
+  };
+  prev.addEventListener('click', () => track.scrollBy({ left: -track.clientWidth * .6 }));
+  next.addEventListener('click', () => track.scrollBy({ left: track.clientWidth * .6 }));
+  track.addEventListener('scroll', arrows, { passive: true });
+  addEventListener('resize', arrows); arrows();
+
+  // Scroll-spy: highlight the category being read and keep it in view in the strip
+  let current = null;
+  window.afros.onScroll(() => {
+    const line = -window.afros.scrollOffset() + innerHeight * .2;
+    let id = secs[0].id;
+    secs.forEach((s) => { if (s.getBoundingClientRect().top <= line) id = s.id; });
+    if (id === current) return;
+    current = id;
+    links.forEach((a) => a.classList.toggle('is-active', a.dataset.cat === id));
+    const a = links.find((l) => l.dataset.cat === id);
+    track.scrollTo({ left: a.offsetLeft - track.clientWidth / 2 + a.offsetWidth / 2 });
+  });
+})();
+'''
+
+# ───────────────────────── About ─────────────────────────
+def build_about():
+    main = f'''{intro(['About', 'us'], "Afro's Chicken Shop was founded in 2012 as a food truck in Durban. We're a proudly local chicken shop that believes in serving fresh, uncomplicated food made well with the best ingredients.")}
+
+<section class="block">
+  <p class="label" style="text-align:center;margin-bottom:24px" data-reveal="up">Our mantra</p>
+  {lines_h(['Keep things simple.', 'Simple, <em>done right.</em>'], 'statement')}
+</section>
+
+<section class="block block--panel">
+  <div class="split">
+    <div class="media media--45" data-reveal="up"><img src="{PORT.format('Half Chicken & Chips')}" alt="Half chicken and hand-cut chips"><span class="media__tag label">Since 2012</span></div>
+    <div>
+      <div class="label">How we cook</div><div class="dash"></div>
+      {lines_h(['No shortcuts.', 'Just proper food.'], 'title title--md')}
+      <div class="prose" data-reveal="up" style="margin-top:32px">
+        <p>At Afro's, we keep things simple — because simple, done right, is our mantra.</p>
+        <p>We use fresh, locally sourced ingredients and a small, focused menu to make sure every meal is consistent, high-quality, and full of flavour. No shortcuts. No unnecessary additives. <strong>Just proper food.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  {head_block('What goes on the plate', ['Made fresh,', 'every day.'])}
+  <div class="tiles">
+    <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Hand-cut chips</h3><p class="prose">Cut from real potatoes, skin on, cooked fresh, and seasoned with nothing but salt.</p></article>
+    <article class="tile" data-reveal="up" style="--d:120ms"><span class="tile__num">02</span><h3 class="tile__title">Daily coleslaw</h3><p class="prose">Made in small batches, every day, so it's always crisp and fresh.</p></article>
+    <article class="tile" data-reveal="up" style="--d:240ms"><span class="tile__num">03</span><h3 class="tile__title">Flame-grilled chicken</h3><p class="prose">Fresh, locally sourced chicken, basted and cooked to order in every shop.</p></article>
+  </div>
+</section>
+
+<section class="block block--yellow">
+  <div class="split">
+    <div>
+      <div class="label">Everything we do is built around one idea</div><div class="dash"></div>
+      {lines_h(['Restaurant-quality', 'food — without', 'the wait.'], 'title title--md')}
+      <p class="prose" data-reveal="up" style="margin-top:32px;color:#000">Because when you're short on time, you shouldn't have to compromise on taste.</p>
+    </div>
+    <div class="media media--43" data-reveal="up"><img src="{LIVE.format('afros-team-section.jpg')}" alt="The Afro's crew"></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="split split--top">
+    <div>
+      <div class="label">Our story</div><div class="dash"></div>
+      {lines_h(['From a food truck', 'to your local', 'chicken shop.'], 'title title--md')}
+    </div>
+    <ol class="rows" data-reveal="up">
+      <li><span>2012</span>Afro's starts as a food truck in Durban</li>
+      <li><span>Today</span>9 shops across KwaZulu-Natal — from Overport to Umdloti</li>
+      <li><span>Next</span>New shops opening at Westville Pavilion &amp; Montana, Pretoria</li>
+    </ol>
+  </div>
+</section>
+
+{ORDER_BAND}'''
+    page('about.html', 'About us', main)
+
+# ───────────────────────── Shops ─────────────────────────
+SHOPS = [  # live afroschicken.co.za/afros-shops (Dec 2026)
+  ('Overport', '236-240 Felix Dlamini Road, Overport, 4091', '24 hours, 7 days a week', '031 207 3496'),
+  ('Shelly Beach', 'The Coffee Shop, Shelly Beach Hospital, Lot 2489 Flaming Road, Shelly Beach 4265', 'Weekdays 7am – 8pm · Weekends 7am – 6pm', '087 158 3252'),
+  ('Umgeni', 'JT Ross Park, The Boiler Room, Lion Match Office Park, 892 Umgeni Rd, Durban, 4001', '7am – 3:30pm', '081 798 1538'),
+  ('Hillcrest', 'The Junction, 5 Inanda Road, Hillcrest 3650', '9am – 9pm', '078 905 7975'),
+  ('Morningside', '159 Gordon Road, Morningside', '10am – 8pm daily', '073 007 0863'),
+  ('Umhlanga', '23 Lagoon Drive, Umhlanga', '10am – 8pm daily', '068 810 7252'),
+  ('Pinetown', '161 Josiah Gumede Rd, Pinetown', '9am – 5:30pm', '031 701 2272'),
+  ('Durban North', 'Shop 8A, 8-12 Mackeurtan Ave, Durban North', '8am – 8pm', '031 020 3747'),
+  ('Umdloti', 'Umdloti Centre, South Beach Road, next to Total Garage', '8am – 8pm', '031 020 2251'),
+]
+SOON = [  # live: careers page "Shops opening soon" + Montana competition rules (opening 11 Nov 2026)
+  ('Westville Pavilion', 'KwaZulu-Natal', 'Opening soon'),
+  ('Montana', 'BP Montana, 369 Serissa Rd, Montana, Pretoria', 'New in Gauteng'),
+]
+def build_shops():
+    from urllib.parse import quote_plus
+    cards = '\n'.join(f'''    <article class="shop" data-shop data-q="{e((n + ' ' + a).lower())}" data-reveal="up" style="--d:{(i % 3) * 90}ms">
+      <header><span class="shop__num">{i + 1:02d}</span>{'<span class="shop__badge">Open 24/7</span>' if '24' in h else ''}</header>
+      <h2 class="shop__name">{e(n)}</h2>
+      <dl>
+        <div><dt class="label">Address</dt><dd>{e(a)}</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>{e(h)}</dd></div>
+        <div><dt class="label">Telephone</dt><dd><a href="tel:{t.replace(' ', '')}">{t}</a></dd></div>
+      </dl>
+      <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query={quote_plus("Afro's Chicken " + a)}" target="_blank" rel="noopener">{ARROW}Directions</a>{deliver()}</footer>
+    </article>''' for i, (n, a, h, t) in enumerate(SHOPS))
+    soon = '\n'.join(f'<li><span class="label">{e(tag)}</span><strong>{e(n)}</strong><span>{e(a)}</span></li>' for n, a, tag in SOON)
+    css = r'''
+  .finder { position: sticky; top: var(--below-badge); z-index: 40; background: var(--white); border-bottom: 2px solid var(--black); padding: var(--space-4) var(--gutter);
+            display: flex; align-items: center; gap: var(--space-4); }
+  .is-static .finder { position: relative; top: 0; }
+  .finder__search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: var(--space-3); height: 56px; padding: 0 var(--space-4); border: 2px solid var(--black); }
+  .finder__search svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.5; flex: none; }
+  .finder__search input { all: unset; flex: 1; font: 400 17px var(--font-brandon); text-transform: none; }
+  .finder__region { height: 56px; display: inline-flex; align-items: center; padding: 0 var(--space-4); background: var(--black); color: var(--yellow); font-weight: 700; font-size: 13px; letter-spacing: .14em; }
+  .finder__count { margin-left: auto; font-weight: 700; font-size: 13px; letter-spacing: .14em; color: var(--ink-muted); }
+  .shops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+  .shop { border: 2px solid var(--black); padding: var(--space-5); display: grid; gap: var(--space-4); align-content: start; transition: background-color .35s var(--ease); }
+  .shop:hover { background: var(--panel); }
+  .shop[hidden] { display: none; }
+  .shop header { display: flex; justify-content: space-between; align-items: center; }
+  .shop__num { font-weight: 900; font-size: 16px; letter-spacing: .1em; color: var(--ink-muted); }
+  .shop__badge { background: var(--yellow); padding: 6px 10px; font-weight: 900; font-size: 12px; letter-spacing: .12em; border: 2px solid var(--black); }
+  .shop__name { font-weight: 900; font-size: 44px; line-height: .95; letter-spacing: .02em; }
+  .shop dl { display: grid; gap: var(--space-3); }
+  .shop dd { text-transform: none; font-size: 17px; line-height: 1.4; margin-top: 4px; }
+  .shop dd a { border-bottom: 3px solid var(--yellow); font-weight: 700; }
+  .shop footer { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .shop footer .btn { height: 48px; padding: 0 var(--space-4); }
+  .shop footer .deliver__btn { height: 48px; padding: 0 12px; font-size: 13px; }
+  .shops__empty { grid-column: 1 / -1; text-align: center; padding: var(--space-7) 0; font-weight: 700; letter-spacing: .1em; color: var(--ink-muted); }
+  .soon { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .soon li { display: grid; gap: var(--space-2); padding: var(--space-5); border: 2px solid var(--black); background: var(--white); }
+  .soon strong { font-weight: 900; font-size: 40px; line-height: 1; }
+  .soon span:last-child { text-transform: none; font-size: 17px; color: var(--ink-muted); }
+  .soon .label { justify-self: start; background: var(--black); color: var(--yellow); padding: 6px 10px; }
+  @media (max-width: 1100px) {
+    .shops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shop__name { font-size: 36px; }
+  }
+  @media (max-width: 760px) {
+    .finder { padding: var(--space-3) var(--gutter); gap: var(--space-3); }
+    .finder__search { height: 48px; padding: 0 var(--space-3); }
+    .finder__region { display: none; }
+    .shops, .soon { grid-template-columns: 1fr; }
+    .shop, .soon li { padding: var(--space-4); }
+    .shop__name { font-size: 32px; }
+    .soon strong { font-size: 28px; }
+  }
+'''
+    js = r'''
+// Shops: live filter by name or address
+(() => {
+  const input = document.getElementById('shopSearch'), shops = [...document.querySelectorAll('[data-shop]')];
+  const count = document.getElementById('shopCount'), empty = document.getElementById('shopsEmpty');
+  window.afros.scrollOffset = () => -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--below-badge')) + document.querySelector('.finder').offsetHeight + 8);   // hanging badge + finder
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    shops.forEach((s) => { s.hidden = !!q && !s.dataset.q.includes(q); if (!s.hidden) { n++; s.classList.add('is-in'); } });
+    count.textContent = `${n} shop${n === 1 ? '' : 's'}`; empty.hidden = n > 0;
+  });
+})();
+'''
+    main = f'''{intro(['Find an', "Afro's"], "Nine shops across KwaZulu-Natal — and growing. Pop in, or get it delivered.")}
+
+<div class="finder">
+  <label class="finder__search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="shopSearch" type="search" placeholder="Search by area, e.g. Umhlanga" aria-label="Search shops"></label>
+  <span class="finder__region">KwaZulu-Natal</span>
+  <span class="finder__count" id="shopCount">9 shops</span>
+</div>
+
+<section class="block">
+  <div class="shops">
+{cards}
+    <p class="shops__empty" id="shopsEmpty" hidden>No shop matches that search — try another area.</p>
+  </div>
+</section>
+
+<section class="block block--panel">
+  {head_block('Coming to a hood near you', ['New shops'])}
+  <ul class="soon" data-reveal="up">{soon}</ul>
+</section>
+
+{ORDER_BAND}'''
+    page('shops.html', 'Shops', main, css, js)
+
+# ───────────────────────── Functions ─────────────────────────
+def build_functions():
+    main = f'''{intro(['We do', 'functions'], "We dig a good jol. If you're planning your gogo's birthday, a wedding or your end of year party then we'll bring the gees!", '<a class="btn btn--secondary" href="#enquire">' + ARROW + 'Book a function</a>')}
+
+<section class="block">
+  <div class="split">
+    <div class="media media--43" data-reveal="up"><img src="{LAND.format('Full Chicken Meal')}" alt="Full chicken meal spread"><span class="media__tag label">Gazebo set-up</span></div>
+    <div>
+      <div class="label">Big or small, home or office</div><div class="dash"></div>
+      {lines_h(['We bring', 'the gees.'], 'title title--md')}
+      <div class="prose" data-reveal="up" style="margin-top:32px">
+        <p>Our gazebo set up is perfect for big &amp; small events or functions at your home or office.</p>
+        <p>See us at the <strong>Shark Tank</strong> and <strong>Kingsmead Cricket Grounds</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block block--panel">
+  {head_block('Perfect for', ['Any excuse', 'for a jol.'])}
+  <div class="tiles tiles--4">
+    <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Birthdays</h3><p class="prose">From your gogo's 80th to the kids' party.</p></article>
+    <article class="tile" data-reveal="up" style="--d:100ms"><span class="tile__num">02</span><h3 class="tile__title">Weddings</h3><p class="prose">Feed the whole family, aunties included.</p></article>
+    <article class="tile" data-reveal="up" style="--d:200ms"><span class="tile__num">03</span><h3 class="tile__title">Year-end parties</h3><p class="prose">At the office or at home — we set up on site.</p></article>
+    <article class="tile" data-reveal="up" style="--d:300ms"><span class="tile__num">04</span><h3 class="tile__title">Sports days</h3><p class="prose">As seen at the Shark Tank &amp; Kingsmead.</p></article>
+  </div>
+</section>
+
+<section class="block block--black">
+  <div class="split">
+    <div class="sharks" data-reveal="up"><img src="{LIVE.format('The-Sharks-Logo.png')}" alt="The Sharks"></div>
+    <div>
+      <div class="label" style="color:var(--yellow)">The Sharks × Afro's</div><div class="dash"></div>
+      {lines_h(['Players', 'First.'], 'title title--md')}
+      <p class="prose" data-reveal="up" style="margin-top:32px">As an innovative brand, The Sharks have launched a Players First Programme — and Afro's is proud to be part of it.</p>
+      <a class="btn btn--quiet" href="#" style="border-color:#fff;margin-top:32px">Learn more {ARROW}</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="enquire">
+  <div class="split split--top">
+    <div>
+      <div class="label">For your next function</div><div class="dash"></div>
+      {lines_h(['Chat to us.'], 'title title--md')}
+      <a class="mail" href="mailto:functions@afroschicken.co.za" style="margin-top:40px"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
+    </div>
+    {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'), ('text', 'phone', 'Phone'), ('text', 'date', 'Event date'),
+           ('select', 'type', 'Type of function', ['Birthday', 'Wedding', 'Year-end party', 'Corporate', 'Other']),
+           ('text', 'guests', 'Number of guests'), ('textarea', 'message', 'Tell us about it')], 'Send enquiry', 'Mockup form — nothing is sent yet.')}
+  </div>
+</section>'''
+    css = '''
+  .sharks { display: grid; place-items: center; padding: var(--space-6); }
+  .sharks img { width: 320px; max-width: 100%; height: auto; }
+'''
+    page('functions.html', 'Functions', main, css)
+
+# ───────────────────────── Franchising ─────────────────────────
+def build_franchising():
+    main = f'''{intro(['Franchise', 'with us'], "Afro's Chicken is a modern, fast-casual chicken brand built on one core principle: fresh food, done right.", '<a class="btn btn--secondary" href="#enquire">' + ARROW + 'Enquire now</a>')}
+
+<section class="block">
+  <p class="label" style="text-align:center;margin-bottom:24px" data-reveal="up">Franchise opportunity</p>
+  {lines_h(["Fresh food,", "<em>done right.</em>"], 'statement')}
+</section>
+
+<section class="block block--panel">
+  <div class="split">
+    <div>
+      <div class="label">The model</div><div class="dash"></div>
+      {lines_h(['Built to scale.', 'Built to last.'], 'title title--md')}
+      <div class="prose" data-reveal="up" style="margin-top:32px">
+        <p>Every Afro's store follows a proven operating model focused on freshly prepared chicken, simple menus, and consistent execution. Our food is cooked to order, our processes are streamlined, and our brand is designed to scale without losing authenticity.</p>
+        <p>What sets Afro's apart is its balance of efficiency and personality — strong operational discipline with a culturally relevant in-store experience, from music and design to local art and community connection.</p>
+        <p>Afro's stores work across multiple dayparts, fitting seamlessly into neighbourhood life — whether it's a quick stop, a sit-down meal, or a family takeaway.</p>
+      </div>
+    </div>
+    <div class="media media--45" data-reveal="up"><img src="{PORT.format('Family Meal')}" alt="Afro's family meal"></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="split split--top">
+    <div>
+      <div class="label">For franchise partners</div><div class="dash"></div>
+      {lines_h(["Afro's isn't about", 'chasing trends.'], 'title title--md')}
+      <p class="prose" data-reveal="up" style="margin-top:32px">It's about building a brand that lasts.</p>
+    </div>
+    <ol class="rows" data-reveal="up">
+      <li><span>01</span>A clear, repeatable business model</li>
+      <li><span>02</span>Strong brand recognition and appeal</li>
+      <li><span>03</span>Flexible store formats</li>
+      <li><span>04</span>A product that resonates across LSM groups</li>
+    </ol>
+  </div>
+</section>
+
+<section class="block block--panel">
+  {head_block('Shop options', ['Pick your', 'format.'])}
+  <div class="tiles">
+    <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Stand-alone shop</h3><p class="prose">Full menu options. Size of 80m² plus outside seating or deck.</p></article>
+    <article class="tile" data-reveal="up" style="--d:120ms"><span class="tile__num">02</span><h3 class="tile__title">Container</h3><p class="prose">Limited menu tailored to the customer. Also needs supplementary storage and prep space.</p></article>
+    <article class="tile" data-reveal="up" style="--d:240ms"><span class="tile__num">03</span><h3 class="tile__title">Shop in shop</h3><p class="prose">Garage or canteen type sites offering a tailored menu.</p></article>
+  </div>
+</section>
+
+<section class="block block--yellow">
+  <div class="invest">
+    <div><div class="label">Investment</div><div class="dash"></div><p class="invest__fig" data-reveal="up">&lt; R1m</p></div>
+    <p class="prose" data-reveal="up" style="color:#000;font-size:24px">A full-service shop can be opened for under R1m, including capex, fees and working capital.</p>
+    <div class="invest__docs" data-reveal="up"><a class="btn btn--secondary" href="#">{ARROW}Letter of intent</a><a class="btn btn--secondary" href="#">{ARROW}Brochure</a></div>
+  </div>
+</section>
+
+<section class="block" id="enquire">
+  <div class="split split--top">
+    <div>
+      <div class="label">More info on our franchise model</div><div class="dash"></div>
+      {lines_h(["Let's talk."], 'title title--md')}
+      <div class="mails" style="margin-top:40px;grid-template-columns:1fr">
+        <a class="mail" href="mailto:franchising@afroschicken.co.za"><span class="label">Franchising</span><strong>franchising@afroschicken.co.za</strong></a>
+        <a class="mail" href="mailto:mike@afroschicken.co.za"><span class="label">Mike</span><strong>mike@afroschicken.co.za</strong></a>
+      </div>
+    </div>
+    {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'), ('text', 'phone', 'Phone'), ('text', 'area', 'Preferred area'),
+           ('select', 'format', 'Shop format', ['Stand-alone shop', 'Container', 'Shop in shop', 'Not sure yet']),
+           ('select', 'budget', 'Available investment', ['Under R500k', 'R500k – R1m', 'Over R1m']), ('textarea', 'message', 'Anything else?')],
+          'Send enquiry', 'Mockup form — nothing is sent yet.')}
+  </div>
+</section>'''
+    css = '''
+  .invest { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: var(--space-7); align-items: end; }
+  .invest__fig { font-weight: 900; font-size: 160px; line-height: .85; letter-spacing: .01em; }
+  .invest__docs { display: grid; gap: var(--space-3); }
+  @media (max-width: 1100px) { .invest { grid-template-columns: 1fr; gap: var(--space-5); } .invest__fig { font-size: 120px; } .invest__docs { justify-items: start; } }
+  @media (max-width: 760px) { .invest__fig { font-size: 88px; } }
+'''
+    page('franchising.html', 'Franchising', main, css)
+
+# ───────────────────────── B2B ─────────────────────────
+def build_b2b():
+    main = f'''{intro(["Afro's", 'for business'], 'Upgrade your catering offering with a brand people will love.', '<a class="btn btn--secondary" href="#pilot">' + ARROW + 'Start with a pilot</a>')}
+
+<section class="block">
+  <div class="split">
+    <div>
+      <div class="label">B2B</div><div class="dash"></div>
+      {lines_h(['A brand people', 'will queue for.'], 'title title--md')}
+      <p class="prose" data-reveal="up" style="margin-top:32px">Afro's partners with food service companies to bring a fresh, branded alternative into existing canteens — helping you <strong>increase engagement, boost spend and strengthen client retention.</strong></p>
+    </div>
+    <div class="media media--43" data-reveal="up"><img src="{LAND.format('Wrap & Chips')}" alt="Afro's wrap and chips"></div>
+  </div>
+</section>
+
+<section class="block block--black">
+  <div class="split split--top">
+    <div>
+      <div class="label" style="color:var(--yellow)">Why it works</div><div class="dash"></div>
+      {lines_h(['More people using', 'the canteen,', 'more often.'], 'title title--md')}
+    </div>
+    <ol class="rows" data-reveal="up">
+      <li><span>01</span>Branded food drives higher participation</li>
+      <li><span>02</span>Fresh, fast menus outperform generic offerings</li>
+      <li><span>03</span>Reduces reliance on external delivery platforms</li>
+      <li><span>04</span>Increases spend per customer</li>
+    </ol>
+  </div>
+</section>
+
+<section class="block">
+  {head_block('How it works', ['Simple to', 'implement.'])}
+  <div class="tiles">
+    <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Afro's counter</h3><p class="prose">A branded station within your existing canteen.</p></article>
+    <article class="tile" data-reveal="up" style="--d:120ms"><span class="tile__num">02</span><h3 class="tile__title">Pop-up pilot</h3><p class="prose">Short-term activation to test demand.</p></article>
+    <article class="tile" data-reveal="up" style="--d:240ms"><span class="tile__num">03</span><h3 class="tile__title">Menu integration</h3><p class="prose">Selected Afro's items added to your menu.</p></article>
+  </div>
+  <p class="label" style="text-align:center;margin-top:48px" data-reveal="up">Built for high-volume environments</p>
+</section>
+
+<section class="block block--panel">
+  <div class="split split--top">
+    <div>
+      <div class="label">Who it's for</div><div class="dash"></div>
+      {lines_h(['Corporate sites,', 'campuses &amp;', 'industrial sites.'], 'title title--md')}
+    </div>
+    <ol class="rows" data-reveal="up">
+      <li><span>01</span>Contract catering companies</li>
+      <li><span>02</span>Facilities management providers</li>
+      <li><span>03</span>Workplace food operators</li>
+    </ol>
+  </div>
+</section>
+
+<section class="block block--yellow" id="pilot">
+  <div class="split">
+    <div>
+      <div class="label">Let's start with a pilot</div><div class="dash"></div>
+      {lines_h(['Measure real demand.', 'Scale with', 'confidence.'], 'title title--md')}
+      <p class="prose" data-reveal="up" style="margin-top:32px;color:#000">Launch Afro's as a short-term activation. Let's partner and bring something new to your clients — without changing your core operation.</p>
+    </div>
+    <div class="mails" style="grid-template-columns:1fr" data-reveal="up">
+      <a class="mail" href="mailto:mike@afroschicken.co.za" style="background:var(--white)"><span class="label">Contact</span><strong>mike@afroschicken.co.za</strong></a>
+    </div>
+  </div>
+</section>'''
+    page('b2b.html', 'B2B', main)
+
+# ───────────────────────── Careers ─────────────────────────
+def build_careers():
+    main = f'''{intro(['Join our', 'team'], 'If you love this land and the colour yellow then you should join our team!', '<a class="btn btn--secondary" href="#apply">' + ARROW + 'Send your CV</a>')}
+
+<section class="block">
+  <div class="split">
+    <div class="media media--43" data-reveal="up"><img src="{LIVE.format('afros-team-section.jpg')}" alt="Afro's team members"></div>
+    <div>
+      <div class="label">Work at Afro's</div><div class="dash"></div>
+      {lines_h(['Good food.', 'Good people.', 'Good gees.'], 'title title--md')}
+      <p class="prose" data-reveal="up" style="margin-top:32px">Send us your CV &amp; we will contact you should a suitable position become available.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block block--panel">
+  {head_block('Shops opening soon', ['Now hiring'])}
+  <table class="jobs" data-reveal="up">
+    <thead><tr><th class="label">Region</th><th class="label">Area</th><th class="label">Roles</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>KwaZulu-Natal</td><td><strong>Westville Pavilion</strong></td><td>Restaurant manager · Kitchen staff · Cashiers</td><td><a class="btn btn--secondary" href="#apply">{ARROW}Apply now</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="block" id="apply">
+  <div class="split split--top">
+    <div>
+      <div class="label">Join the team</div><div class="dash"></div>
+      {lines_h(['Send us', 'your CV.'], 'title title--md')}
+      <p class="prose" data-reveal="up" style="margin-top:32px">Tell us a bit about yourself and which shop you'd like to work at.</p>
+    </div>
+    {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'), ('text', 'phone', 'Phone'),
+           ('select', 'role', 'Role', ['Restaurant manager', 'Kitchen staff', 'Cashier', 'Other']),
+           ('select', 'shop', 'Preferred shop', ['Westville Pavilion (opening soon)'] + [s[0] for s in SHOPS]),
+           ('text', 'cv', 'Upload CV'), ('textarea', 'message', 'Why Afro\'s?')], 'Send application', 'Mockup form — nothing is sent yet.')}
+  </div>
+</section>'''
+    css = '''
+  .jobs { width: 100%; border-collapse: collapse; }
+  .jobs th { text-align: left; padding: 0 0 var(--space-3); }
+  .jobs td { padding: var(--space-4) var(--space-3) var(--space-4) 0; border-top: 2px solid var(--black); border-bottom: 2px solid var(--black); font-weight: 700; font-size: 18px; letter-spacing: .06em; vertical-align: middle; }
+  .jobs td strong { font-weight: 900; font-size: 28px; }
+  .jobs td:last-child { text-align: right; }
+  .field input[type="file"] { padding: 14px var(--space-3); font-size: 15px; }
+  @media (max-width: 760px) {   /* table → stacked rows */
+    .jobs thead { display: none; }
+    .jobs, .jobs tbody, .jobs tr, .jobs td { display: block; }
+    .jobs tr { border-top: 2px solid var(--black); border-bottom: 2px solid var(--black); padding: var(--space-3) 0; }
+    .jobs td { border: 0; padding: 4px 0; font-size: 16px; }
+    .jobs td strong { font-size: 24px; }
+    .jobs td:last-child { text-align: left; padding-top: var(--space-3); }
+  }
+'''
+    page('careers.html', 'Careers', main, css)
+
+# ───────────────────────── Contact ─────────────────────────
+def build_contact():
+    main = f'''{intro(['Talk', 'to us'], "Want to tell us if we're kiff or kak, maybe you just have a suggestion. We want to hear from you!")}
+
+<section class="block">
+  <div class="split split--top">
+    <div>
+      <div class="label">Email us</div><div class="dash"></div>
+      {lines_h(['Howzit.', 'Heita.', 'Hello.'], 'title title--md')}
+      <div class="mails" style="margin-top:40px">
+        <a class="mail" href="mailto:info@afroschicken.co.za"><span class="label">General enquiries</span><strong>info@afroschicken.co.za</strong></a>
+        <a class="mail" href="mailto:franchising@afroschicken.co.za"><span class="label">Franchising</span><strong>franchising@afroschicken.co.za</strong></a>
+        <a class="mail" href="mailto:functions@afroschicken.co.za"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
+        <a class="mail" href="mailto:mike@afroschicken.co.za"><span class="label">B2B</span><strong>mike@afroschicken.co.za</strong></a>
+      </div>
+    </div>
+    {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'),
+           ('select', 'topic', 'Topic', ['Compliment', 'Complaint', 'Suggestion', 'Something else']),
+           ('select', 'shop', 'Which shop?', ['Not shop-specific'] + [s[0] for s in SHOPS]), ('textarea', 'message', 'Your message')],
+          'Send message', 'Mockup form — nothing is sent yet.')}
+  </div>
+</section>
+
+<section class="block block--panel">
+  <div class="split">
+    <div>
+      <div class="label">Rather pop in?</div><div class="dash"></div>
+      {lines_h(['9 shops across', 'KwaZulu-Natal.'], 'title title--md')}
+    </div>
+    <div><a class="btn btn--secondary" href="shops.html">{ARROW}Find your nearest Afro's</a></div>
+  </div>
+</section>'''
+    page('contact.html', 'Contact', main)
+
+if __name__ == '__main__':
+    refresh_index()
+    build_menu(); build_about(); build_shops(); build_functions(); build_franchising(); build_b2b(); build_careers(); build_contact()
