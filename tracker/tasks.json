@@ -1,0 +1,329 @@
+{
+ "snapshot": "2026-12-08",
+ "tasks": [
+  {
+   "id": "a01",
+   "phase": "p0",
+   "owner": "Claude",
+   "due": "2026-12-04",
+   "status": "Done",
+   "title": "Homepage mockup: loader, hero, pinned menu scroll",
+   "note": ""
+  },
+  {
+   "id": "a02",
+   "phase": "p0",
+   "owner": "Claude",
+   "due": "2026-12-07",
+   "status": "Done",
+   "title": "Menu page from the live menu, with product drawer",
+   "note": "10 categories, grilled or crispy choice in the drawer"
+  },
+  {
+   "id": "a03",
+   "phase": "p0",
+   "owner": "Claude",
+   "due": "2026-12-08",
+   "status": "Done",
+   "title": "Core pages: About, Shops, Functions, Franchising, B2B, Careers, Contact",
+   "note": "Copy and images from the live site"
+  },
+  {
+   "id": "a04",
+   "phase": "p0",
+   "owner": "Claude",
+   "due": "2026-12-08",
+   "status": "Done",
+   "title": "Homepage menu scroll shows categories, linking to the menu",
+   "note": ""
+  },
+  {
+   "id": "a05",
+   "phase": "p0",
+   "owner": "Claude",
+   "due": "2026-12-08",
+   "status": "Done",
+   "title": "Shared header and scroll behaviour on every page",
+   "note": "Sticky bars on Menu and Shops fill the gap under the badge"
+  },
+  {
+   "id": "a06",
+   "phase": "p0",
+   "owner": "Claude",
+   "due": "2026-12-08",
+   "status": "Done",
+   "title": "Mobile and tablet layouts for all 9 pages",
+   "note": "Burger nav, fixed Mr D / Uber Eats bar on phones"
+  },
+  {
+   "id": "a07",
+   "phase": "p0",
+   "owner": "Levon",
+   "due": "2026-12-08",
+   "status": "Done",
+   "title": "GitHub repo and Vercel deploy",
+   "note": "afros-chicken.vercel.app, auto-deploys from main"
+  },
+  {
+   "id": "a08",
+   "phase": "p0",
+   "owner": "Claude",
+   "due": "2026-12-10",
+   "status": "To do",
+   "title": "Rename page titles and folder from homepage-v1 mockup",
+   "note": "Before the link goes to the client"
+  },
+  {
+   "id": "a09",
+   "phase": "p1",
+   "owner": "Levon",
+   "due": "2026-12-11",
+   "status": "To do",
+   "title": "Send the mockup link to Afro's for review",
+   "note": "afros-chicken.vercel.app"
+  },
+  {
+   "id": "a10",
+   "phase": "p1",
+   "owner": "Levon",
+   "due": "2026-12-18",
+   "status": "To do",
+   "title": "Collect and action review feedback",
+   "note": ""
+  },
+  {
+   "id": "a11",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-18",
+   "status": "Waiting on content",
+   "title": "Mr D and Uber Eats store URL for each shop",
+   "note": "Buttons link to # until then"
+  },
+  {
+   "id": "a12",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-18",
+   "status": "Waiting on content",
+   "title": "Official Mr D and Uber Eats logo files",
+   "note": "Placeholder wordmarks in use"
+  },
+  {
+   "id": "a13",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-18",
+   "status": "Waiting on content",
+   "title": "Afro's hero video footage",
+   "note": "A borrowed dev clip is in place"
+  },
+  {
+   "id": "a14",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-15",
+   "status": "Waiting on content",
+   "title": "Brandon Grotesque web licence",
+   "note": "Font files are public on the Vercel link"
+  },
+  {
+   "id": "a15",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-18",
+   "status": "Waiting on content",
+   "title": "Rewards programme: keep or drop the homepage block",
+   "note": "No loyalty page on the live site"
+  },
+  {
+   "id": "a16",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-23",
+   "status": "Waiting on content",
+   "title": "Photo for the full large chicken meal",
+   "note": "Reuses the full chicken meal photo"
+  },
+  {
+   "id": "a17",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-23",
+   "status": "Waiting on content",
+   "title": "Crispy panko product photos",
+   "note": "Optional: lets the grilled or crispy toggle swap the image"
+  },
+  {
+   "id": "a18",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-18",
+   "status": "Waiting on content",
+   "title": "Prices for adding a side",
+   "note": ""
+  },
+  {
+   "id": "a19",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-18",
+   "status": "Waiting on content",
+   "title": "Confirm Montana and Westville Pavilion openings",
+   "note": "Listed as coming soon on Shops and Careers"
+  },
+  {
+   "id": "a20",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-18",
+   "status": "Waiting on content",
+   "title": "Approve category taglines on the homepage",
+   "note": "Written as placeholders"
+  },
+  {
+   "id": "a21",
+   "phase": "p1",
+   "owner": "Afro's",
+   "due": "2026-12-23",
+   "status": "To do",
+   "title": "Ask Uber about Consumer Delivery API access",
+   "note": "Optional: only needed for checkout on the site"
+  },
+  {
+   "id": "b01",
+   "phase": "p2",
+   "owner": "Levon",
+   "due": "2027-01-08",
+   "status": "To do",
+   "title": "Choose the production platform and CMS",
+   "note": "Menu, prices and shops must be editable by Afro's"
+  },
+  {
+   "id": "b02",
+   "phase": "p2",
+   "owner": "Claude",
+   "due": "2027-01-22",
+   "status": "To do",
+   "title": "Build page templates from the mockups",
+   "note": ""
+  },
+  {
+   "id": "b03",
+   "phase": "p2",
+   "owner": "Claude",
+   "due": "2027-01-29",
+   "status": "To do",
+   "title": "Menu, product and shop content in the CMS",
+   "note": ""
+  },
+  {
+   "id": "b04",
+   "phase": "p2",
+   "owner": "Claude",
+   "due": "2027-01-29",
+   "status": "To do",
+   "title": "Forms connected: functions, franchising, careers, contact",
+   "note": "Each with a confirmation email"
+  },
+  {
+   "id": "b05",
+   "phase": "p2",
+   "owner": "Claude",
+   "due": "2027-02-03",
+   "status": "To do",
+   "title": "Mr D and Uber Eats deep links per shop",
+   "note": "Needs the store URLs from Afro's"
+  },
+  {
+   "id": "b06",
+   "phase": "p2",
+   "owner": "Claude",
+   "due": "2027-02-05",
+   "status": "To do",
+   "title": "Optimised images and fonts for production",
+   "note": ""
+  },
+  {
+   "id": "c01",
+   "phase": "p3",
+   "owner": "Levon",
+   "due": "2027-02-12",
+   "status": "To do",
+   "title": "Device and browser QA",
+   "note": "iPhone, Android, desktop Chrome, Safari, Firefox"
+  },
+  {
+   "id": "c02",
+   "phase": "p3",
+   "owner": "Claude",
+   "due": "2027-02-12",
+   "status": "To do",
+   "title": "Accessibility pass to WCAG 2.2 AA",
+   "note": ""
+  },
+  {
+   "id": "c03",
+   "phase": "p3",
+   "owner": "Claude",
+   "due": "2027-02-15",
+   "status": "To do",
+   "title": "SEO: titles, descriptions, restaurant schema for 9 shops",
+   "note": ""
+  },
+  {
+   "id": "c04",
+   "phase": "p3",
+   "owner": "Claude",
+   "due": "2027-02-16",
+   "status": "To do",
+   "title": "Redirects from the old site's URLs",
+   "note": ""
+  },
+  {
+   "id": "c05",
+   "phase": "p3",
+   "owner": "Afro's",
+   "due": "2027-02-17",
+   "status": "To do",
+   "title": "Client sign-off",
+   "note": ""
+  },
+  {
+   "id": "c06",
+   "phase": "p3",
+   "owner": "Levon",
+   "due": "2027-02-19",
+   "status": "To do",
+   "title": "Point afroschicken.co.za at the new site",
+   "note": "Launch day"
+  },
+  {
+   "id": "d01",
+   "phase": "p4",
+   "owner": "Levon",
+   "due": "2027-02-26",
+   "status": "To do",
+   "title": "Analytics and Search Console set up",
+   "note": "Track Mr D and Uber Eats clicks"
+  },
+  {
+   "id": "d02",
+   "phase": "p4",
+   "owner": "Afro's",
+   "due": "2027-03-05",
+   "status": "To do",
+   "title": "Google Business Profiles for all 9 shops link to the new pages",
+   "note": ""
+  },
+  {
+   "id": "d03",
+   "phase": "p4",
+   "owner": "Levon",
+   "due": "2027-03-19",
+   "status": "To do",
+   "title": "First-month review: fixes and quick wins",
+   "note": ""
+  }
+ ]
+}

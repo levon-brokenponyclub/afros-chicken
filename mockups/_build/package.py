@@ -2,6 +2,7 @@
 
 Run:  python3 mockups/_build/package.py   → mockups/afros-homepage-v1.zip (folder afros-homepage-v1/)
                                           → site/ at the project root (same files, unzipped) — the folder Vercel serves
+                                          → site/tracker/ copied from tracker/ (project tracker, not in the ZIP)
 """
 import os, re, shutil, unicodedata, zipfile, pathlib, tempfile
 from PIL import Image
@@ -9,6 +10,7 @@ from PIL import Image
 SITE = pathlib.Path(__file__).resolve().parent.parent / 'homepage-v1'
 OUT_ZIP = SITE.parent / 'afros-homepage-v1.zip'
 OUT_DIR = SITE.parent.parent / 'site'   # generated: wiped and rewritten on every run
+TRACKER = SITE.parent.parent / 'tracker'
 PAGES = ['index.html', 'menu.html', 'about.html', 'shops.html', 'functions.html', 'franchising.html', 'b2b.html', 'careers.html', 'contact.html']
 TEXT = PAGES + ['site.css']
 REF = re.compile(r'"(\.\./\.\./Website Assets/[^"]+)"')
@@ -60,4 +62,5 @@ with tempfile.TemporaryDirectory() as tmp:
             if p.is_file(): z.write(p, p.relative_to(tmp))
     if OUT_DIR.exists(): shutil.rmtree(OUT_DIR)
     shutil.copytree(out, OUT_DIR)
+    shutil.copytree(TRACKER, OUT_DIR / 'tracker')
 print(f'{OUT_ZIP} — {OUT_ZIP.stat().st_size / 1e6:.1f} MB, {len(done)} assets · {OUT_DIR}')
