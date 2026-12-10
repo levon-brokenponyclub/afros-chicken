@@ -12,29 +12,19 @@
     scrollOffset: () => -80,            // pages with extra sticky bars override this
   };
 
-  // Loader (after bar-topas.ch): holds at least 2.6s, finishes on window load (max 6s), lifts the stripes, resolves afrosLoaderDone
+  // Loader (homepage only): the CSS sequence in index.html runs ~4.8s; once the page has loaded (max 8s) the panels lift
+  // and afrosLoaderDone resolves. Pages without #loader, ?static and reduced motion resolve at once.
   window.afrosLoaderDone = new Promise((resolve) => {
     const el = document.getElementById('loader');
-    if (!el || isStatic) { el?.remove(); return resolve(); }
-    const msg = document.getElementById('loaderMsg'), bar = document.getElementById('loaderBar');
-    const lines = ['Firing up the grill…', 'Basting the chicken. Lekker.', 'Cutting the chips. With love.',
-                   'Someone tasted the sauce. Starting over.', 'Buttering the rolls…', 'Heita! Nearly there…'];
-    let i = 0, loaded = document.readyState === 'complete';
-    const t0 = performance.now(), MIN = 2600;
-    const swap = setInterval(() => {
-      msg.classList.add('is-swap');
-      setTimeout(() => { i = (i + 1) % lines.length; msg.textContent = lines[i]; msg.classList.remove('is-swap'); }, 250);
-    }, 1300);
-    const tick = setInterval(() => {
-      const t = (performance.now() - t0) / MIN;
-      bar.style.transform = `scaleX(${loaded ? Math.min(1, t) : Math.min(.9, t * .9)})`;
-      if (loaded && t >= 1) {
-        clearInterval(tick); clearInterval(swap);
-        setTimeout(() => { el.classList.add('is-out'); resolve(); setTimeout(() => el.remove(), 1200); }, 250);
-      }
-    }, 50);
+    if (!el || isStatic || reduced) { el?.remove(); return resolve(); }
+    const SEQ = 4800, MAX = 8000, t0 = performance.now();
+    let loaded = document.readyState === 'complete';
     addEventListener('load', () => { loaded = true; });
-    setTimeout(() => { loaded = true; }, 6000);
+    const finish = () => {
+      if (!loaded && performance.now() - t0 < MAX) return setTimeout(finish, 100);
+      el.classList.add('is-out'); resolve(); setTimeout(() => el.remove(), 1400);
+    };
+    setTimeout(finish, SEQ);
   });
 
   if (isStatic) { root.classList.add('is-static'); return; }

@@ -1,11 +1,12 @@
 """Afro's Chicken 2026 mockup site — page builder.
 
 Writes every inner page of ../homepage-v1/ from the shared partials below, and refreshes the
-loader / header / footer partials inside the hand-authored index.html (between <!-- @partial x --> markers).
+loader (homepage only) / header / footer partials inside the hand-authored index.html (between <!-- @partial x --> markers).
 Shared styles: homepage-v1/site.css · shared behaviour: homepage-v1/site.js.
 
 Run:  python3 mockups/_build/build.py
-Content source: afroschicken.co.za (copy, menu, prices, shops) — Dec 2026. Gaps are marked PLACEHOLDER.
+Content source: afroschicken.co.za (copy, menu, prices, shops) — Dec 2026, updated to the Figma 2026 design
+(file XOMQmkaVFIiR0KEDTRBZd9). Gaps are marked PLACEHOLDER.
 """
 import html, pathlib, re
 
@@ -17,18 +18,25 @@ LAND = A + '/03 Images/Product Images/5 Landscape (3x2)/{} – Landscape 3x2.jpg
 PORT = A + '/03 Images/Product Images/4 Portrait (4x5)/{} – Portrait 4x5.jpg'
 LIVE = A + '/03 Images/Current site (afroschicken.co.za)/{}'
 e = lambda s: html.escape(s, quote=True)
+FIG = A + '/03 Images/Figma 2026/{}.jpg'  # photos cropped from the Figma 2026 page exports
 ARROW = '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
-BAG = '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'
 
 # ───────────────────────── Partials ─────────────────────────
 NAV_L = [('menu.html', 'Menu'), ('shops.html', 'Shops'), ('functions.html', 'Functions'), ('franchising.html', 'Franchising')]
 NAV_R = [('about.html', 'About'), ('b2b.html', 'B2B'), ('careers.html', 'Careers')]
 
+def partner_icon(name):
+    """Mr D / Uber Eats app icons (supplied Dec 2026, _build/icons/). The clip group only repeats the 24×24 bounds, so it is dropped
+    to keep ids unique when the icon appears several times on a page."""
+    svg = (pathlib.Path(__file__).resolve().parent / 'icons' / f'{name}.svg').read_text()
+    paths = ''.join(re.findall(r'<path [^>]*/>', svg))
+    return f'<svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{paths}</svg>'
+
 def deliver(extra=''):
-    """Delivery partner buttons. PLACEHOLDER wordmarks + # links until official logos/URLs are supplied."""
+    """Delivery partner buttons with the partners' app icons. Links stay # until the order URLs are supplied."""
     return (f'<span class="{('deliver ' + extra).strip()}">'
-            f'<a class="deliver__btn" href="#" aria-label="Order on Mr D">{BAG}Mr D</a>'
-            f'<a class="deliver__btn" href="#" aria-label="Order on Uber Eats">{BAG}Uber Eats</a></span>')
+            f'<a class="deliver__btn" href="#" aria-label="Order on Mr D">{partner_icon("mrd")}Mr D</a>'
+            f'<a class="deliver__btn" href="#" aria-label="Order on Uber Eats">{partner_icon("ubereats")}Uber Eats</a></span>')
 
 def header(current):
     link = lambda h, t: f'<a href="{h}" class="is-current" aria-current="page">{t}</a>' if h == current else f'<a href="{h}">{t}</a>'
@@ -48,42 +56,54 @@ def header(current):
 </div>
 <div class="mbar">{deliver('deliver--onblack')}</div>'''
 
-LOADER = '''<!-- LOADING SCREEN (after bar-topas.ch) — behaviour in site.js -->
-<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
-  <div class="loader__stripe" style="--i:0"></div><div class="loader__stripe" style="--i:1"></div><div class="loader__stripe" style="--i:2"></div><div class="loader__stripe" style="--i:3"></div><div class="loader__stripe" style="--i:4"></div>
-  <div class="loader__center">
-    <svg class="loader__icon" viewBox="0 0 64 64" aria-hidden="true">
-      <path class="steam" d="M18 6c-3 4 3 6 0 10M26 2c-3 4 3 6 0 10"/>
-      <g transform="rotate(40 32 34)">
-        <path d="M32 6c10 0 15 9 13 18-1 6-5 9-8 11v6h-10v-6c-3-2-7-5-8-11-2-9 3-18 13-18z"/>
-        <path d="M30 41v10M34 41v10"/>
-        <circle cx="28.5" cy="54" r="3.5"/><circle cx="35.5" cy="54" r="3.5"/>
-        <path d="M26 16c1-3 3-5 6-5"/>
-      </g>
-    </svg>
-    <div class="loader__msg" id="loaderMsg">Firing up the grill…</div>
-    <div class="loader__bar"><span id="loaderBar"></span></div>
+# Homepage loader (Figma "Loader / 00–10"): colour panels drop in, sauce bottle hops, kitchen messages tick up,
+# bar fills, centre clears, AFRO'S letters drop in pairs, "Heita! Let's eat." sticker, panels lift away.
+# Letter + bottle SVGs exported from Figma into _build/loader/; positions are Figma frame-10 px on a 1920×1080 stage.
+LOADER_DIR = pathlib.Path(__file__).resolve().parent / 'loader'
+LETTERS = [('a', 354, 412, 1), ('f', 630, 413, 1), ('r', 823, 412, 2), ('o', 1042, 411, 2),
+           ('apostrophe', 1272, 392, 3), ('s', 1320, 410, 3), ('t', 1506, 411, 3), ('m', 1528, 411, 3)]
+
+def loader_svg(name, cls):
+    svg = (LOADER_DIR / f'{name}.svg').read_text().strip()
+    return svg.replace('<svg ', f'<svg class="{cls}" aria-hidden="true" focusable="false" ', 1)
+
+def loader():
+    width = lambda n: re.search(r'width="(\d+)"', (LOADER_DIR / f'{n}.svg').read_text())[1]
+    letters = ''.join(f'<span class="loader__letter" style="--x:{x};--y:{y};--w:{width(n)};--g:{g}">{loader_svg(n, "loader__glyph")}</span>'
+                      for n, x, y, g in LETTERS)
+    msgs = ['Firing up the grill…', 'Basting the chicken. Lekker.', 'Someone tasted the sauce. Starting over.']
+    return f'''<!-- LOADING SCREEN (homepage only, Figma "Loader / 00–10") — styles in index.html, timing in site.js -->
+<div class="loader" id="loader" role="status" aria-label="Loading Afro's Chicken">
+  <div class="loader__panels" aria-hidden="true">{''.join(f'<i style="--i:{i}"></i>' for i in range(5))}</div>
+  <div class="loader__stage">
+    <div class="loader__ui">
+      {loader_svg('bottle', 'loader__bottle')}
+      <div class="loader__msgs">{''.join(f'<span class="loader__msg" style="--i:{i}">{e(m)}</span>' for i, m in enumerate(msgs))}</div>
+      <div class="loader__bar"><span></span></div>
+    </div>
+    <div class="loader__mark" aria-hidden="true">{letters}</div>
+    <div class="loader__done">Heita! Let&#39;s eat.</div>
   </div>
   <div class="loader__shout">Howzit!</div>
 </div>'''
 
+LOADER = loader()
+
 FOOTER = f'''<!-- FOOTER -->
 <footer class="footer">
   <div class="footer__top">
-    <div class="footer__news">
-      <div class="label">Stay in the loop</div>
-      <p class="body">Specials, new shops &amp; the odd lekker surprise. No spam, promise.</p>
-      <div class="footer__field"><div>Your email</div><a class="btn btn--primary">Sign up</a></div>
+    <div>
+      <div class="label">Let's get social</div>
       <div class="footer__social">
-        <span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span>
-        <span><svg class="i" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></span>
-        <span><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></span>
+        <a href="#" aria-label="Afro's on Facebook"><svg viewBox="0 0 24 24"><path class="fill" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg></a>
+        <a href="#" aria-label="Afro's on Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="fill" cx="17.2" cy="6.8" r="1.1"/></svg></a>
+        <a href="#" aria-label="Afro's on TikTok"><svg viewBox="0 0 24 24"><path class="fill" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg></a>
       </div>
     </div>
     <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
     <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
-      <a class="btn btn--quiet" href="shops.html" style="border-color:#fff;margin-top:16px">All 9 shops {ARROW}</a></div>
+      <a class="btn btn--quiet footer__shops" href="shops.html">View all shops {ARROW}</a></div>
   </div>
   <div class="footer__mark" data-reveal="up"><img src="{LOGO}/afros-secondary-white.svg" alt=""></div>
   <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span>Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; PAIA</span><span class="chip">Lekker by die see</span></div>
@@ -147,8 +167,6 @@ def page(slug, title, main, css='', js='', current=None):
 </style>
 </head>
 <body>
-
-{LOADER}
 
 {header(current or slug)}
 
@@ -293,7 +311,7 @@ MENU_CSS = r'''
   .cats { position: sticky; top: var(--below-badge); z-index: 40; background: var(--white); border-bottom: 2px solid var(--black);
           display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--gutter); }
   .is-static .cats { position: relative; top: 0; }
-  .cats__arrow { all: unset; flex: none; width: 40px; height: 40px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; transition: opacity .3s var(--ease); }
+  .cats__arrow { all: unset; flex: none; width: 40px; height: 40px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; transition: opacity .3s var(--ease); border-radius: var(--radius); }
   .cats__arrow[disabled] { opacity: .2; cursor: default; }
   .cats.fits .cats__arrow { visibility: hidden; }
   .cats__arrow--prev svg { transform: scaleX(-1); }
@@ -301,9 +319,9 @@ MENU_CSS = r'''
   .cats__track::-webkit-scrollbar { display: none; }
   .cat { position: relative; flex: none; display: grid; justify-items: center; gap: 10px; padding: 14px var(--space-2) 18px; font-weight: 700; font-size: 13px;
          letter-spacing: .1em; white-space: nowrap; color: var(--ink-muted); transition: color .3s var(--ease); }
-  .cat img { width: 76px; height: 76px; object-fit: cover; transition: transform .45s var(--ease); }
-  .cat::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: var(--dash-w); height: var(--dash-h); margin-left: calc(var(--dash-w) / -2);
-                background: var(--yellow); outline: 2px solid var(--black); transform: scaleX(0); transition: transform .35s var(--ease); }
+  .cat img { width: 76px; height: 76px; object-fit: cover; border-radius: var(--radius); transition: transform .45s var(--ease); }
+  .cat::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 32px; height: 8px; margin-left: -16px;
+                background: var(--yellow); outline: 2px solid var(--black); border-radius: 2px; transform: scaleX(0); transition: transform .35s var(--ease); }
   .cat:hover, .cat.is-active { color: var(--black); }
   .cat:hover img { transform: translateY(-4px) rotate(-4deg); }
   .cat.is-active::after { transform: scaleX(1); }
@@ -322,7 +340,7 @@ MENU_CSS = r'''
 
   .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-6); row-gap: var(--space-7); }
   .prod { display: grid; justify-items: center; align-content: start; text-align: center; gap: var(--space-2); cursor: pointer; }
-  .prod__media { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--product-grey); margin-bottom: var(--space-2); }
+  .prod__media { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--product-grey); margin-bottom: var(--space-2); border-radius: var(--radius); }
   .prod__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
   .prod:hover .prod__media img { transform: scale(1.06) rotate(-1.5deg); }
   .prod__name { text-wrap: balance; font-weight: 900; font-size: 20px; line-height: 1.1; letter-spacing: .04em; margin-top: var(--space-2); }
@@ -586,18 +604,18 @@ def build_about():
 
 <section class="block">
   <p class="label" style="text-align:center;margin-bottom:24px" data-reveal="up">Our mantra</p>
-  {lines_h(['Keep things simple.', 'Simple, <em>done right.</em>'], 'statement')}
+  {lines_h(['Fresh <em>simple</em> tasty'], 'statement')}
 </section>
 
 <section class="block block--panel">
   <div class="split">
-    <div class="media media--45" data-reveal="up"><img src="{PORT.format('Half Chicken & Chips')}" alt="Half chicken and hand-cut chips"><span class="media__tag label">Since 2012</span></div>
+    <div class="media media--45" data-reveal="up"><img src="{FIG.format('about-burger')}" alt="A flame-grilled chicken burger held up in an Afro's shop"></div>
     <div>
       <div class="label">How we cook</div><div class="dash"></div>
       {lines_h(['No shortcuts.', 'Just proper food.'], 'title title--md')}
       <div class="prose" data-reveal="up" style="margin-top:32px">
         <p>At Afro's, we keep things simple — because simple, done right, is our mantra.</p>
-        <p>We use fresh, locally sourced ingredients and a small, focused menu to make sure every meal is consistent, high-quality, and full of flavour. No shortcuts. No unnecessary additives. <strong>Just proper food.</strong></p>
+        <p>We use fresh, locally sourced ingredients &amp; a small, focused menu to make sure every meal is consistent, high-quality, &amp; full of flavour. No shortcuts. No unnecessary additives. <strong>Just proper food.</strong></p>
       </div>
     </div>
   </div>
@@ -606,9 +624,9 @@ def build_about():
 <section class="block">
   {head_block('What goes on the plate', ['Made fresh,', 'every day.'])}
   <div class="tiles">
-    <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Hand-cut chips</h3><p class="prose">Cut from real potatoes, skin on, cooked fresh, and seasoned with nothing but salt.</p></article>
-    <article class="tile" data-reveal="up" style="--d:120ms"><span class="tile__num">02</span><h3 class="tile__title">Daily coleslaw</h3><p class="prose">Made in small batches, every day, so it's always crisp and fresh.</p></article>
-    <article class="tile" data-reveal="up" style="--d:240ms"><span class="tile__num">03</span><h3 class="tile__title">Flame-grilled chicken</h3><p class="prose">Fresh, locally sourced chicken, basted and cooked to order in every shop.</p></article>
+    <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Hand-cut chips</h3><p class="prose">Hand-cut from real potatoes, skin on, cooked fresh, &amp; seasoned with nothing but salt.</p></article>
+    <article class="tile" data-reveal="up" style="--d:120ms"><span class="tile__num">02</span><h3 class="tile__title">Fresh coleslaw daily</h3><p class="prose">We make our coleslaw in small batches, every day, so it's always crisp &amp; fresh.</p></article>
+    <article class="tile" data-reveal="up" style="--d:240ms"><span class="tile__num">03</span><h3 class="tile__title">Flame-grilled chicken</h3><p class="prose">Fresh, locally sourced chicken, basted &amp; cooked to order in every shop.</p></article>
   </div>
 </section>
 
@@ -619,7 +637,7 @@ def build_about():
       {lines_h(['Restaurant-quality', 'food — without', 'the wait.'], 'title title--md')}
       <p class="prose" data-reveal="up" style="margin-top:32px;color:#000">Because when you're short on time, you shouldn't have to compromise on taste.</p>
     </div>
-    <div class="media media--43" data-reveal="up"><img src="{LIVE.format('afros-team-section.jpg')}" alt="The Afro's crew"></div>
+    <div class="media media--43" data-reveal="up"><img src="{FIG.format('about-staff')}" alt="A smiling Afro's team member serving a customer"></div>
   </div>
 </section>
 
@@ -631,8 +649,8 @@ def build_about():
     </div>
     <ol class="rows" data-reveal="up">
       <li><span>2012</span>Afro's starts as a food truck in Durban</li>
-      <li><span>Today</span>9 shops across KwaZulu-Natal — from Overport to Umdloti</li>
-      <li><span>Next</span>New shops opening at Westville Pavilion &amp; Montana, Pretoria</li>
+      <li><span>Today</span>10 shops across KwaZulu-Natal — from Overport to Umdloti. We also have a shop in Pretoria!</li>
+      <li><span>Next</span>New shops opening soon at Salt Rock &amp; Durban CBD</li>
     </ol>
   </div>
 </section>
@@ -651,10 +669,11 @@ SHOPS = [  # live afroschicken.co.za/afros-shops (Dec 2026)
   ('Pinetown', '161 Josiah Gumede Rd, Pinetown', '9am – 5:30pm', '031 701 2272'),
   ('Durban North', 'Shop 8A, 8-12 Mackeurtan Ave, Durban North', '8am – 8pm', '031 020 3747'),
   ('Umdloti', 'Umdloti Centre, South Beach Road, next to Total Garage', '8am – 8pm', '031 020 2251'),
+  ('Montana', 'BP Montana, 369 Serissa Rd, Montana, Pretoria', 'TBC', 'TBC'),   # Figma 2026: hours & phone still TBC
 ]
-SOON = [  # live: careers page "Shops opening soon" + Montana competition rules (opening 11 Nov 2026)
-  ('Westville Pavilion', 'KwaZulu-Natal', 'Opening soon'),
-  ('Montana', 'BP Montana, 369 Serissa Rd, Montana, Pretoria', 'New in Gauteng'),
+SOON = [  # Figma 2026
+  ('Salt Rock', 'KwaZulu-Natal', 'Coming soon'),
+  ('Durban CBD', 'KwaZulu-Natal', 'Coming soon'),
 ]
 def build_shops():
     from urllib.parse import quote_plus
@@ -664,7 +683,7 @@ def build_shops():
       <dl>
         <div><dt class="label">Address</dt><dd>{e(a)}</dd></div>
         <div><dt class="label">Trading hours</dt><dd>{e(h)}</dd></div>
-        <div><dt class="label">Telephone</dt><dd><a href="tel:{t.replace(' ', '')}">{t}</a></dd></div>
+        <div><dt class="label">Telephone</dt><dd>{f'<a href="tel:{t.replace(" ", "")}">{t}</a>' if t[0].isdigit() else f'<a>{t}</a>'}</dd></div>
       </dl>
       <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query={quote_plus("Afro's Chicken " + a)}" target="_blank" rel="noopener">{ARROW}Directions</a>{deliver()}</footer>
     </article>''' for i, (n, a, h, t) in enumerate(SHOPS))
@@ -673,18 +692,18 @@ def build_shops():
   .finder { position: sticky; top: var(--below-badge); z-index: 40; background: var(--white); border-bottom: 2px solid var(--black); padding: var(--space-4) var(--gutter);
             display: flex; align-items: center; gap: var(--space-4); }
   .is-static .finder { position: relative; top: 0; }
-  .finder__search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: var(--space-3); height: 56px; padding: 0 var(--space-4); border: 2px solid var(--black); }
+  .finder__search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: var(--space-3); height: 56px; padding: 0 var(--space-4); border: 2px solid var(--black); border-radius: var(--radius); }
   .finder__search svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.5; flex: none; }
   .finder__search input { all: unset; flex: 1; font: 400 17px var(--font-brandon); text-transform: none; }
-  .finder__region { height: 56px; display: inline-flex; align-items: center; padding: 0 var(--space-4); background: var(--black); color: var(--yellow); font-weight: 700; font-size: 13px; letter-spacing: .14em; }
+  .finder__region { height: 56px; display: inline-flex; align-items: center; padding: 0 var(--space-4); background: var(--black); color: var(--yellow); font-weight: 700; font-size: 13px; letter-spacing: .14em; border-radius: var(--radius); }
   .finder__count { margin-left: auto; font-weight: 700; font-size: 13px; letter-spacing: .14em; color: var(--ink-muted); }
   .shops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
-  .shop { border: 2px solid var(--black); padding: var(--space-5); display: grid; gap: var(--space-4); align-content: start; transition: background-color .35s var(--ease); }
+  .shop { border: 2px solid var(--black); border-radius: var(--radius); padding: var(--space-5); display: grid; gap: var(--space-4); align-content: start; transition: background-color .35s var(--ease); }
   .shop:hover { background: var(--panel); }
   .shop[hidden] { display: none; }
   .shop header { display: flex; justify-content: space-between; align-items: center; }
   .shop__num { font-weight: 900; font-size: 16px; letter-spacing: .1em; color: var(--ink-muted); }
-  .shop__badge { background: var(--yellow); padding: 6px 10px; font-weight: 900; font-size: 12px; letter-spacing: .12em; border: 2px solid var(--black); }
+  .shop__badge { background: var(--yellow); padding: 6px 10px; font-weight: 900; font-size: 12px; letter-spacing: .12em; border: 2px solid var(--black); border-radius: var(--radius); }
   .shop__name { font-weight: 900; font-size: 44px; line-height: .95; letter-spacing: .02em; }
   .shop dl { display: grid; gap: var(--space-3); }
   .shop dd { text-transform: none; font-size: 17px; line-height: 1.4; margin-top: 4px; }
@@ -694,7 +713,7 @@ def build_shops():
   .shop footer .deliver__btn { height: 48px; padding: 0 12px; font-size: 13px; }
   .shops__empty { grid-column: 1 / -1; text-align: center; padding: var(--space-7) 0; font-weight: 700; letter-spacing: .1em; color: var(--ink-muted); }
   .soon { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-  .soon li { display: grid; gap: var(--space-2); padding: var(--space-5); border: 2px solid var(--black); background: var(--white); }
+  .soon li { display: grid; gap: var(--space-2); padding: var(--space-5); border: 2px solid var(--black); border-radius: var(--radius); background: var(--white); }
   .soon strong { font-weight: 900; font-size: 40px; line-height: 1; }
   .soon span:last-child { text-transform: none; font-size: 17px; color: var(--ink-muted); }
   .soon .label { justify-self: start; background: var(--black); color: var(--yellow); padding: 6px 10px; }
@@ -726,12 +745,12 @@ def build_shops():
   });
 })();
 '''
-    main = f'''{intro(['Find an', "Afro's"], "Nine shops across KwaZulu-Natal — and growing. Pop in, or get it delivered.")}
+    main = f'''{intro(['Find an', "Afro's"], f"{len(SHOPS)} shops across KwaZulu-Natal &amp; Pretoria. We're growing so pop in, or get it delivered.")}
 
 <div class="finder" data-sticky-bar>
   <label class="finder__search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="shopSearch" type="search" placeholder="Search by area, e.g. Umhlanga" aria-label="Search shops"></label>
   <span class="finder__region">KwaZulu-Natal</span>
-  <span class="finder__count" id="shopCount">9 shops</span>
+  <span class="finder__count" id="shopCount">{len(SHOPS)} shops</span>
 </div>
 
 <section class="block">
@@ -755,7 +774,7 @@ def build_functions():
 
 <section class="block">
   <div class="split">
-    <div class="media media--43" data-reveal="up"><img src="{LAND.format('Full Chicken Meal')}" alt="Full chicken meal spread"><span class="media__tag label">Gazebo set-up</span></div>
+    <div class="media media--43" data-reveal="up"><img src="{FIG.format('functions-gazebo')}" alt="The Afro's gazebo set up at an outdoor event"><span class="media__tag label">Gazebo set-up</span></div>
     <div>
       <div class="label">Big or small, home or office</div><div class="dash"></div>
       {lines_h(['We bring', 'the gees.'], 'title title--md')}
@@ -768,7 +787,7 @@ def build_functions():
 </section>
 
 <section class="block block--panel">
-  {head_block('Perfect for', ['Any excuse', 'for a jol.'])}
+  {head_block('We bring the gees', ['Any excuse', 'for a jol'])}
   <div class="tiles tiles--4">
     <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Birthdays</h3><p class="prose">From your gogo's 80th to the kids' party.</p></article>
     <article class="tile" data-reveal="up" style="--d:100ms"><span class="tile__num">02</span><h3 class="tile__title">Weddings</h3><p class="prose">Feed the whole family, aunties included.</p></article>
@@ -777,22 +796,10 @@ def build_functions():
   </div>
 </section>
 
-<section class="block block--black">
-  <div class="split">
-    <div class="sharks" data-reveal="up"><img src="{LIVE.format('The-Sharks-Logo.png')}" alt="The Sharks"></div>
-    <div>
-      <div class="label" style="color:var(--yellow)">The Sharks × Afro's</div><div class="dash"></div>
-      {lines_h(['Players', 'First.'], 'title title--md')}
-      <p class="prose" data-reveal="up" style="margin-top:32px">As an innovative brand, The Sharks have launched a Players First Programme — and Afro's is proud to be part of it.</p>
-      <a class="btn btn--quiet" href="#" style="border-color:#fff;margin-top:32px">Learn more {ARROW}</a>
-    </div>
-  </div>
-</section>
-
 <section class="block" id="enquire">
   <div class="split split--top">
     <div>
-      <div class="label">For your next function</div><div class="dash"></div>
+      <div class="label">Want us at your next function?</div><div class="dash"></div>
       {lines_h(['Chat to us.'], 'title title--md')}
       <a class="mail" href="mailto:functions@afroschicken.co.za" style="margin-top:40px"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
     </div>
@@ -801,11 +808,7 @@ def build_functions():
            ('text', 'guests', 'Number of guests'), ('textarea', 'message', 'Tell us about it')], 'Send enquiry', 'Mockup form — nothing is sent yet.')}
   </div>
 </section>'''
-    css = '''
-  .sharks { display: grid; place-items: center; padding: var(--space-6); }
-  .sharks img { width: 320px; max-width: 100%; height: auto; }
-'''
-    page('functions.html', 'Functions', main, css)
+    page('functions.html', 'Functions', main)
 
 # ───────────────────────── Franchising ─────────────────────────
 def build_franchising():
@@ -827,7 +830,7 @@ def build_franchising():
         <p>Afro's stores work across multiple dayparts, fitting seamlessly into neighbourhood life — whether it's a quick stop, a sit-down meal, or a family takeaway.</p>
       </div>
     </div>
-    <div class="media media--45" data-reveal="up"><img src="{PORT.format('Family Meal')}" alt="Afro's family meal"></div>
+    <div class="media media--45" data-reveal="up"><img src="{FIG.format('franchising-store')}" alt="An Afro's container shop on the Durban beachfront"></div>
   </div>
 </section>
 
@@ -848,9 +851,9 @@ def build_franchising():
 </section>
 
 <section class="block block--panel">
-  {head_block('Shop options', ['Pick your', 'format.'])}
+  {head_block('Shop options', ['Pick your', 'format'])}
   <div class="tiles">
-    <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Stand-alone shop</h3><p class="prose">Full menu options. Size of 80m² plus outside seating or deck.</p></article>
+    <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Stand-alone shop</h3><p class="prose">Full menu options. Size of 80m² plus outside seating or deck.</p><p class="prose">Cost R1.1–R1.3m. Ideal for strip malls on commuter routes with a blend of business &amp; residential traffic.</p></article>
     <article class="tile" data-reveal="up" style="--d:120ms"><span class="tile__num">02</span><h3 class="tile__title">Container</h3><p class="prose">Limited menu tailored to the customer. Also needs supplementary storage and prep space.</p></article>
     <article class="tile" data-reveal="up" style="--d:240ms"><span class="tile__num">03</span><h3 class="tile__title">Shop in shop</h3><p class="prose">Garage or canteen type sites offering a tailored menu.</p></article>
   </div>
@@ -858,9 +861,9 @@ def build_franchising():
 
 <section class="block block--yellow">
   <div class="invest">
-    <div><div class="label">Investment</div><div class="dash"></div><p class="invest__fig" data-reveal="up">&lt; R1m</p></div>
-    <p class="prose" data-reveal="up" style="color:#000;font-size:24px">A full-service shop can be opened for under R1m, including capex, fees and working capital.</p>
-    <div class="invest__docs" data-reveal="up"><a class="btn btn--secondary" href="#">{ARROW}Letter of intent</a><a class="btn btn--secondary" href="#">{ARROW}Brochure</a></div>
+    <div><div class="label">Investment</div><div class="dash"></div><p class="invest__fig" data-reveal="up"><small>Up to</small> R1.3m</p></div>
+    <p class="prose" data-reveal="up" style="color:#000;font-size:24px">A full-service shop can be opened for under R1m, including capex, fees &amp; working capital.</p>
+    <div class="invest__docs" data-reveal="up"><a class="btn btn--secondary" href="#">{ARROW}Brochure</a></div>
   </div>
 </section>
 
@@ -874,15 +877,16 @@ def build_franchising():
         <a class="mail" href="mailto:mike@afroschicken.co.za"><span class="label">Mike</span><strong>mike@afroschicken.co.za</strong></a>
       </div>
     </div>
-    {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'), ('text', 'phone', 'Phone'), ('text', 'area', 'Preferred area'),
+    {form([('text', 'name', 'Your name'), ('text', 'phone', 'Phone'), ('full', 'email', 'Email'),
            ('select', 'format', 'Shop format', ['Stand-alone shop', 'Container', 'Shop in shop', 'Not sure yet']),
-           ('select', 'budget', 'Available investment', ['Under R500k', 'R500k – R1m', 'Over R1m']), ('textarea', 'message', 'Anything else?')],
+           ('text', 'area', 'Preferred area'), ('textarea', 'message', 'Anything else?')],
           'Send enquiry', 'Mockup form — nothing is sent yet.')}
   </div>
 </section>'''
     css = '''
-  .invest { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: var(--space-7); align-items: end; }
-  .invest__fig { font-weight: 900; font-size: 160px; line-height: .85; letter-spacing: .01em; }
+  .invest { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-7); align-items: end; }
+  .invest__fig { font-weight: 900; font-size: 160px; line-height: .85; letter-spacing: .01em; white-space: nowrap; }
+  .invest__fig small { font-size: .25em; letter-spacing: .04em; margin-right: .2em; }
   .invest__docs { display: grid; gap: var(--space-3); }
   @media (max-width: 1100px) { .invest { grid-template-columns: 1fr; gap: var(--space-5); } .invest__fig { font-size: 120px; } .invest__docs { justify-items: start; } }
   @media (max-width: 760px) { .invest__fig { font-size: 88px; } }
@@ -900,7 +904,7 @@ def build_b2b():
       {lines_h(['A brand people', 'will queue for.'], 'title title--md')}
       <p class="prose" data-reveal="up" style="margin-top:32px">Afro's partners with food service companies to bring a fresh, branded alternative into existing canteens — helping you <strong>increase engagement, boost spend and strengthen client retention.</strong></p>
     </div>
-    <div class="media media--43" data-reveal="up"><img src="{LAND.format('Wrap & Chips')}" alt="Afro's wrap and chips"></div>
+    <div class="media media--43" data-reveal="up"><img src="{FIG.format('b2b-people')}" alt="Friends sharing a meal in an Afro's shop"></div>
   </div>
 </section>
 
@@ -920,7 +924,7 @@ def build_b2b():
 </section>
 
 <section class="block">
-  {head_block('How it works', ['Simple to', 'implement.'])}
+  {head_block('How it works', ['Simple to', 'implement'])}
   <div class="tiles">
     <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Afro's counter</h3><p class="prose">A branded station within your existing canteen.</p></article>
     <article class="tile" data-reveal="up" style="--d:120ms"><span class="tile__num">02</span><h3 class="tile__title">Pop-up pilot</h3><p class="prose">Short-term activation to test demand.</p></article>
@@ -977,7 +981,8 @@ def build_careers():
   <table class="jobs" data-reveal="up">
     <thead><tr><th class="label">Region</th><th class="label">Area</th><th class="label">Roles</th><th></th></tr></thead>
     <tbody>
-      <tr><td>KwaZulu-Natal</td><td><strong>Westville Pavilion</strong></td><td>Restaurant manager · Kitchen staff · Cashiers</td><td><a class="btn btn--secondary" href="#apply">{ARROW}Apply now</a></td></tr>
+      <tr><td>KwaZulu-Natal</td><td><strong>Salt Rock</strong></td><td>Restaurant manager · Kitchen staff · Cashiers</td><td><a class="btn btn--secondary" href="#apply">{ARROW}Apply now</a></td></tr>
+      <tr><td>KwaZulu-Natal</td><td><strong>Durban CBD</strong></td><td>Restaurant manager · Kitchen staff · Cashiers</td><td><a class="btn btn--secondary" href="#apply">{ARROW}Apply now</a></td></tr>
     </tbody>
   </table>
 </section>
@@ -989,9 +994,8 @@ def build_careers():
       {lines_h(['Send us', 'your CV.'], 'title title--md')}
       <p class="prose" data-reveal="up" style="margin-top:32px">Tell us a bit about yourself and which shop you'd like to work at.</p>
     </div>
-    {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'), ('text', 'phone', 'Phone'),
+    {form([('text', 'name', 'Your name'), ('text', 'phone', 'Phone'), ('full', 'email', 'Email'),
            ('select', 'role', 'Role', ['Restaurant manager', 'Kitchen staff', 'Cashier', 'Other']),
-           ('select', 'shop', 'Preferred shop', ['Westville Pavilion (opening soon)'] + [s[0] for s in SHOPS]),
            ('text', 'cv', 'Upload CV'), ('textarea', 'message', 'Why Afro\'s?')], 'Send application', 'Mockup form — nothing is sent yet.')}
   </div>
 </section>'''
@@ -1026,7 +1030,7 @@ def build_contact():
         <a class="mail" href="mailto:info@afroschicken.co.za"><span class="label">General enquiries</span><strong>info@afroschicken.co.za</strong></a>
         <a class="mail" href="mailto:franchising@afroschicken.co.za"><span class="label">Franchising</span><strong>franchising@afroschicken.co.za</strong></a>
         <a class="mail" href="mailto:functions@afroschicken.co.za"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
-        <a class="mail" href="mailto:mike@afroschicken.co.za"><span class="label">B2B</span><strong>mike@afroschicken.co.za</strong></a>
+        <a class="mail" href="mailto:mike@afroschicken.co.za"><span class="label">B2B</span><strong>mike@afroschicken.co.za</strong><span class="label">Retail</span></a>
       </div>
     </div>
     {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'),
@@ -1037,15 +1041,19 @@ def build_contact():
 </section>
 
 <section class="block block--panel">
-  <div class="split">
+  <div class="split popin">
     <div>
       <div class="label">Rather pop in?</div><div class="dash"></div>
-      {lines_h(['9 shops across', 'KwaZulu-Natal.'], 'title title--md')}
+      {lines_h(['Check out our shops', 'page &amp; find your local'], 'title title--md')}
     </div>
     <div><a class="btn btn--secondary" href="shops.html">{ARROW}Find your nearest Afro's</a></div>
   </div>
 </section>'''
-    page('contact.html', 'Contact', main)
+    css = '''
+  .popin { grid-template-columns: 1fr auto; }
+  @media (max-width: 1100px) { .popin { grid-template-columns: 1fr; } }
+'''
+    page('contact.html', 'Contact', main, css)
 
 if __name__ == '__main__':
     refresh_index()

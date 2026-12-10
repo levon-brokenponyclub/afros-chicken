@@ -43,7 +43,7 @@
   .mcard { position: relative; flex: none; width: clamp(180px, min(19vw, calc((94vh - 516px) * .8)), 360px); cursor: pointer; will-change: transform; container-type: inline-size;
            transform: translateY(var(--low, 0px)) rotate(var(--rot, 0deg)) scale(var(--sc, 1)); }
   .mcard--low { --low: 6vh; }
-  .mcard__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--black); }
+  .mcard__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--black); border-radius: var(--radius); }
   .mcard__media img { position: absolute; top: 0; left: -9%; width: 118%; height: 100%; object-fit: cover; max-width: none;
                       transform: translateX(var(--pan, 0%)); will-change: transform; }
   .mcard__num { position: absolute; z-index: 2; top: -.55em; right: -.15em; font-weight: 900; font-size: 26cqi; line-height: 1; color: var(--black); }
@@ -67,30 +67,34 @@
   .story__intro .heading { font-size: 64px; line-height: .92; }
   .story__intro .body { max-width: 560px; }
   .cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-  .card { position: relative; }
+  .card { position: relative; border-radius: var(--radius); overflow: hidden; }
   .card img { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
-  .card__label { position: absolute; left: 0; top: var(--space-5); background: var(--black); color: var(--yellow); padding: 10px var(--space-4); }
+  .card__label { position: absolute; left: 0; top: var(--space-5); background: var(--black); color: var(--yellow); padding: 10px var(--space-4); border-radius: 0 var(--radius) var(--radius) 0; }
   .card__body { background: var(--black); color: var(--white); padding: var(--space-5); display: flex; justify-content: space-between; align-items: flex-end; }
   .card__body .heading { font-size: 36px; }
   .card__body .body { color: #b3b3b3; margin-top: var(--space-2); font-size: 15px; }
-  .card__arrow { width: 52px; height: 52px; background: var(--yellow); color: var(--black); display: grid; place-items: center; flex: none; }
+  .card__arrow { width: 52px; height: 52px; background: var(--yellow); color: var(--black); display: grid; place-items: center; flex: none; border-radius: var(--radius); }
 
   /* Rewards — yellow inset block with label bar running off the edge (manual §7) */
   .rewards { padding: 0 var(--gutter) var(--space-8); }
   .rewards__block { position: relative; background: var(--yellow); padding: 120px var(--space-7) var(--space-7); display: grid;
                     grid-template-columns: 1.25fr 1fr; gap: var(--space-7); overflow: visible; }
   .rewards__bar { position: absolute; left: calc(-1 * var(--gutter)); top: var(--space-6); background: var(--black); color: var(--yellow);
-                  padding: 14px var(--space-5) 14px var(--gutter); }
+                  padding: 14px var(--space-5) 14px var(--gutter); border-radius: 0 var(--radius) var(--radius) 0; }
   .greet { font-weight: 900; font-size: 150px; line-height: .86; letter-spacing: .02em; }
   .greet span { display: block; }
   .greet .alt { -webkit-text-stroke: 3px var(--black); color: transparent; }
-  .rewards__copy { align-self: end; }
-  .rewards__copy .chip { display: inline-block; background: var(--black); color: var(--yellow); padding: 8px 14px; margin-bottom: var(--space-4); }
-  .rewards__copy .heading { font-size: 40px; }
-  .rewards__copy .body { margin: var(--space-4) 0 var(--space-5); }
-  .rewards__copy ul { list-style: none; margin-bottom: var(--space-5); }
-  .rewards__copy li { font-weight: 700; font-size: 15px; letter-spacing: .08em; padding: 12px 0; border-top: 1px solid var(--black); display: flex; gap: 12px; }
-  .rewards__copy li:last-child { border-bottom: 1px solid var(--black); }
+  .rewards__copy { align-self: start; }
+  .rewards__copy .heading { font-size: 40px; margin-bottom: var(--space-5); }
+  .rewards .field textarea { height: 120px; }
+  .rate { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .rate legend { font-weight: 700; font-size: 12px; letter-spacing: .2em; padding: 0; margin-bottom: var(--space-2); }
+  .rate__stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 6px; height: 56px; align-items: center; }
+  .rate__stars input { position: absolute; opacity: 0; pointer-events: none; }
+  .rate__stars label { cursor: pointer; }
+  .rate__stars svg { width: 30px; height: 30px; fill: none; stroke: var(--black); stroke-width: 1.8; stroke-linejoin: round; transition: fill .2s var(--ease); }
+  .rate__stars label:hover svg, .rate__stars label:hover ~ label svg, .rate__stars input:checked ~ label svg { fill: var(--black); }
+  .rate__stars input:focus-visible + label { outline: 3px solid var(--black); outline-offset: 2px; }
   .rewards__pattern { height: 64px; margin-top: var(--space-7); grid-column: 1 / -1;
                       background: url("../../Website Assets/02 Design System/Afros Design System/assets/Patterns/afros-pattern-01.jpg") 0 0 / auto 64px repeat-x;
                       mix-blend-mode: multiply; }
@@ -159,26 +163,127 @@
     .js .menu__pin { position: relative; overflow-x: auto; }
     .js .mcard__name { opacity: 1; transform: rotate(-4deg); }
   }
+
+  /* ───── Loading screen (homepage only — Figma "Loader / 00–10"). Stage = 1920×1080 Figma frame scaled by --u.
+     Timeline (s): panels drop .2–1.0 · bottle/messages/bar .85–2.9 · centre clears 2.9 · letters 3.0 / 3.28 / 3.56 ·
+     sticker 4.15 · site.js lifts the panels from 4.8s once the page has loaded (max 8s). ───── */
+  .loader { --u: min(calc(100vw / 1920), calc(100vh / 1080)); position: fixed; inset: 0; z-index: 100; background: var(--black);
+            overflow: hidden; pointer-events: all; }
+  .loader__panels { position: absolute; inset: 0; display: flex; }
+  .loader__panels i { flex: 1; animation: ldDrop .8s cubic-bezier(0, 0, .2, 1) .2s both; }
+  .loader__panels i:nth-child(1) { background: #cd1015; } .loader__panels i:nth-child(2) { background: #ec6739; }
+  .loader__panels i:nth-child(3) { background: #f39200; } .loader__panels i:nth-child(4) { background: #ffed00; }
+  .loader__panels i:nth-child(5) { background: #98c21d; }
+  @keyframes ldDrop { from { transform: translateY(calc(-100% - var(--i) * 16.67%)); } }
+
+  .loader__stage { position: absolute; left: 50%; top: 50%; width: calc(1920 * var(--u)); height: calc(1080 * var(--u)); transform: translate(-50%, -50%); }
+  .loader__ui { position: absolute; inset: 0; animation: ldFadeIn .3s var(--ease) .85s both, ldClear .35s var(--ease) 2.9s forwards; }
+  .loader__bottle { position: absolute; left: calc(859 * var(--u)); top: calc(316 * var(--u)); width: calc(202 * var(--u)); height: auto;
+                    transform-origin: 50% 85%; animation: ldHop .65s var(--ease) .85s 3 both; }
+  .loader__msgs { position: absolute; left: 0; right: 0; top: calc(535 * var(--u)); }
+  .loader__msg { position: absolute; left: 50%; top: 0; translate: -50% -50%; white-space: nowrap; background: var(--black); color: var(--yellow);
+                 border-radius: 999px; padding: max(8px, calc(16 * var(--u))) max(14px, calc(32 * var(--u)));
+                 font-weight: 900; font-size: max(12px, calc(24 * var(--u))); line-height: 1.2; letter-spacing: .1em; opacity: 0;
+                 animation: ldMsg .8s linear calc(.85s + var(--i) * .65s) both; }
+  .loader__msg:last-child { animation-name: ldMsgLast; }
+  .loader__bar { position: absolute; left: calc(750 * var(--u)); top: calc(610 * var(--u)); width: calc(420 * var(--u)); min-width: 160px;
+                 height: max(4px, calc(8 * var(--u))); border-radius: 99px; background: rgb(255 255 255 / .3); overflow: hidden; }
+  @media (max-width: 760px) { .loader__bar { left: 50%; translate: -50% 0; } }
+  .loader__bar span { display: block; height: 100%; border-radius: inherit; background: var(--white); transform-origin: left;
+                      animation: ldBar 2s linear .85s both; }
+
+  .loader__letter { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u));
+                    animation: ldLetter .6s cubic-bezier(.34, 1.3, .64, 1) calc(3s + (var(--g) - 1) * .28s) both; }
+  .loader__glyph { display: block; width: 100%; height: auto; }
+  .loader__done { position: absolute; left: calc(962 * var(--u)); top: calc(778 * var(--u)); white-space: nowrap;
+                  background: var(--black); color: var(--yellow); border-radius: 999px; font-weight: 900; letter-spacing: .1em;
+                  font-size: max(13px, calc(30 * var(--u))); line-height: 1.2; padding: max(10px, calc(20 * var(--u))) max(18px, calc(36 * var(--u)));
+                  animation: ldPop .45s cubic-bezier(.34, 1.56, .64, 1) 4.15s both; }
+  .loader__shout { position: absolute; left: max(20px, calc(85 * var(--u))); bottom: max(24px, calc(94 * var(--u))); color: var(--white);
+                   font-weight: 900; font-size: max(14px, calc(24 * var(--u))); letter-spacing: .12em; animation: ldFadeIn .3s var(--ease) .85s both; }
+
+  @keyframes ldFadeIn { from { opacity: 0; } }
+  @keyframes ldClear { to { opacity: 0; transform: translateY(calc(-40 * var(--u))); } }
+  @keyframes ldHop { 0%, 100% { transform: none; } 45% { transform: translateY(calc(-92 * var(--u))) rotate(12deg); } }
+  @keyframes ldMsg { 0% { opacity: 0; transform: translateY(calc(50 * var(--u))); } 15%, 82% { opacity: 1; transform: none; }
+                     100% { opacity: 0; transform: translateY(calc(-50 * var(--u))); } }
+  @keyframes ldMsgLast { 0% { opacity: 0; transform: translateY(calc(50 * var(--u))); } 15%, 100% { opacity: 1; transform: none; } }
+  @keyframes ldBar { 0% { transform: scaleX(.04); } 12% { transform: scaleX(.12); } 35% { transform: scaleX(.3); }
+                     60% { transform: scaleX(.5); } 80% { transform: scaleX(.7); } 100% { transform: scaleX(1); } }
+  @keyframes ldLetter { from { transform: translateY(-100vh) rotate(-14deg); } }
+  @keyframes ldPop { from { opacity: 0; transform: translate(-50%, -50%) rotate(-3deg) scale(.4); } }
+  .loader__done { transform: translate(-50%, -50%) rotate(-3deg); }
+
+  /* Exit — page shows through as the panels lift away in the order they arrived */
+  .loader.is-out { background: transparent; pointer-events: none; }
+  .loader.is-out .loader__panels i { animation: none; transform: translateY(-100%); transition: transform .8s var(--ease) calc(var(--i) * 70ms); }
+  .loader.is-out .loader__stage, .loader.is-out .loader__shout { opacity: 0; transform: translate(-50%, calc(-50% - 60px)); transition: opacity .35s var(--ease), transform .5s var(--ease); }
+  .loader.is-out .loader__shout { transform: none; }
+  @media (max-width: 760px) { .loader { --u: min(calc(100vw / 1300), calc(100vh / 1080)); } }
+  .is-static .loader { display: none; }
 </style>
 </head>
 <body>
 
 <!-- @partial loader -->
-<!-- LOADING SCREEN (after bar-topas.ch) — behaviour in site.js -->
-<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Loading">
-  <div class="loader__stripe" style="--i:0"></div><div class="loader__stripe" style="--i:1"></div><div class="loader__stripe" style="--i:2"></div><div class="loader__stripe" style="--i:3"></div><div class="loader__stripe" style="--i:4"></div>
-  <div class="loader__center">
-    <svg class="loader__icon" viewBox="0 0 64 64" aria-hidden="true">
-      <path class="steam" d="M18 6c-3 4 3 6 0 10M26 2c-3 4 3 6 0 10"/>
-      <g transform="rotate(40 32 34)">
-        <path d="M32 6c10 0 15 9 13 18-1 6-5 9-8 11v6h-10v-6c-3-2-7-5-8-11-2-9 3-18 13-18z"/>
-        <path d="M30 41v10M34 41v10"/>
-        <circle cx="28.5" cy="54" r="3.5"/><circle cx="35.5" cy="54" r="3.5"/>
-        <path d="M26 16c1-3 3-5 6-5"/>
-      </g>
-    </svg>
-    <div class="loader__msg" id="loaderMsg">Firing up the grill…</div>
-    <div class="loader__bar"><span id="loaderBar"></span></div>
+<!-- LOADING SCREEN (homepage only, Figma "Loader / 00–10") — styles in index.html, timing in site.js -->
+<div class="loader" id="loader" role="status" aria-label="Loading Afro's Chicken">
+  <div class="loader__panels" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div>
+  <div class="loader__stage">
+    <div class="loader__ui">
+      <svg class="loader__bottle" aria-hidden="true" focusable="false" width="202" height="155" viewBox="0 0 202 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M135.089 56.3963V124.138C135.089 132.476 127.364 139.785 116.723 141.514L115.702 141.68L114.783 141.301C113.161 140.632 111.84 139.644 110.843 138.355C109.586 139.982 107.821 141.125 105.575 141.764L105.096 141.9H96.4998L96.0198 141.764C93.7756 141.125 92.0105 139.981 90.7536 138.354C89.7563 139.644 88.437 140.632 86.8158 141.301L85.897 141.679L84.8756 141.514C74.2356 139.785 66.512 132.477 66.512 124.138V56.3963C66.512 55.8199 66.5522 55.2233 66.6307 54.6206L66.8873 52.6486H67.0212C68.8356 44.6734 75.4221 37.7057 84.787 33.8993V32.2936H90.493V36.6595L88.8365 37.2467C79.6346 40.5092 73.3188 47.33 72.3517 55.0487L72.2229 56.0787C72.2189 56.1862 72.2179 56.2912 72.2179 56.3963V124.138C72.2179 130.118 77.4931 135.394 84.9189 137.012C85.4039 136.678 85.9292 136.152 86.378 135.278C87.6289 132.838 89.389 132.305 90.7566 132.339C92.1242 132.305 93.8833 132.839 95.1332 135.28C95.8366 136.652 96.7644 137.222 97.5786 137.519H104.018C104.832 137.222 105.76 136.653 106.465 135.279C107.716 132.839 109.474 132.305 110.843 132.339C112.212 132.305 113.971 132.839 115.22 135.28C115.668 136.154 116.194 136.678 116.68 137.013C124.107 135.395 129.383 130.118 129.383 124.138V56.3963C129.383 56.2287 129.379 56.0587 129.369 55.8863L129.245 55.0487C128.28 47.33 121.965 40.5092 112.762 37.2467L111.106 36.6595V32.2936H116.812V33.8993C126.177 37.7057 132.763 44.6741 134.576 52.6486H134.666L134.969 54.6206C135.048 55.2233 135.089 55.8199 135.089 56.3963Z" fill="white"/>
+<path d="M85.9409 19.0881L85.9556 30.2482C88.188 30.9012 94.5585 31.7131 100.801 31.7131C107.044 31.7131 113.417 30.9012 115.648 30.2482L115.665 19.0881L121.369 19.092L121.352 31.1897C121.351 35.7399 105.621 36.0939 100.801 36.0939C95.9805 36.0939 80.2515 35.7393 80.2515 31.1857L80.2349 19.092L85.9409 19.0881Z" fill="white"/>
+<path d="M87.3469 18.6127C89.6988 19.2563 94.2917 19.9448 100.799 19.9448C107.306 19.9448 111.899 19.2563 114.251 18.6127C111.899 17.969 107.306 17.2805 100.799 17.2805C94.2917 17.2805 89.6988 17.969 87.3469 18.6127ZM121.367 18.6127C121.367 19.9526 119.883 24.3254 100.799 24.3254C81.7155 24.3254 80.2332 19.9526 80.2332 18.6127C80.2332 17.2728 81.7155 12.8999 100.799 12.8999C119.883 12.8999 121.367 17.2728 121.367 18.6127Z" fill="white"/>
+<path d="M117.462 61.4661C117.462 59.9539 115.874 58.7315 113.905 58.7315C111.938 58.7315 110.35 59.9539 110.35 61.4661C110.35 62.9768 111.938 64.2023 113.905 64.2023C115.874 64.2023 117.462 62.9768 117.462 61.4661Z" fill="white"/>
+<path d="M120.485 78.9634C120.485 77.452 118.897 76.2264 116.928 76.2264C114.96 76.2264 113.368 77.452 113.368 78.9634C113.368 80.4749 114.96 81.7004 116.928 81.7004C118.897 81.7004 120.485 80.4749 120.485 78.9634Z" fill="white"/>
+<path d="M92.0091 85.4763C92.0091 83.9648 90.42 82.7393 88.4517 82.7393C86.4843 82.7393 84.8953 83.9648 84.8953 85.4763C84.8953 86.9877 86.4843 88.2102 88.4517 88.2102C90.42 88.2102 92.0091 86.9877 92.0091 85.4763Z" fill="white"/>
+<path d="M86.2704 97.5074C86.2704 95.9959 84.6824 94.7735 82.714 94.7735C80.7456 94.7735 79.1536 95.9959 79.1536 97.5074C79.1536 99.0188 80.7456 100.244 82.714 100.244C84.6824 100.244 86.2704 99.0188 86.2704 97.5074Z" fill="white"/>
+<path d="M83.2513 88.7505C83.2513 87.2391 81.6633 86.0166 79.6949 86.0166C77.7265 86.0166 76.1345 87.2391 76.1345 88.7505C76.1345 90.262 77.7265 91.4875 79.6949 91.4875C81.6633 91.4875 83.2513 90.262 83.2513 88.7505Z" fill="white"/>
+<path d="M107.401 87.8177C107.401 86.3063 105.813 85.0838 103.844 85.0838C101.876 85.0838 100.284 86.3063 100.284 87.8177C100.284 89.3291 101.876 90.5539 103.844 90.5539C105.813 90.5539 107.401 89.3291 107.401 87.8177Z" fill="white"/>
+<path d="M101.365 102.918C101.365 101.406 99.7733 100.181 97.8049 100.181C95.8365 100.181 94.2485 101.406 94.2485 102.918C94.2485 104.429 95.8365 105.654 97.8049 105.654C99.7733 105.654 101.365 104.429 101.365 102.918Z" fill="white"/>
+<path d="M85.7304 74.3275C85.7304 72.8152 84.1383 71.5897 82.1699 71.5897C80.2016 71.5897 78.6125 72.8152 78.6125 74.3275C78.6125 75.8381 80.2016 77.0637 82.1699 77.0637C84.1383 77.0637 85.7304 75.8381 85.7304 74.3275Z" fill="white"/>
+<path d="M111.428 109.873C111.428 108.361 109.836 107.136 107.868 107.136C105.899 107.136 104.311 108.361 104.311 109.873C104.311 111.384 105.899 112.61 107.868 112.61C109.836 112.61 111.428 111.384 111.428 109.873Z" fill="white"/>
+<path d="M86.6059 107.813C86.6059 106.301 85.0138 105.075 83.0444 105.075C81.077 105.075 79.488 106.301 79.488 107.813C79.488 109.323 81.077 110.549 83.0444 110.549C85.0138 110.549 86.6059 109.323 86.6059 107.813Z" fill="white"/>
+<path d="M124.511 89.7825C124.511 88.2703 122.919 87.0448 120.95 87.0448C118.982 87.0448 117.394 88.2703 117.394 89.7825C117.394 91.2932 118.982 92.5188 120.95 92.5188C122.919 92.5188 124.511 91.2932 124.511 89.7825Z" fill="white"/>
+<path d="M125.051 103.691C125.051 102.179 123.459 100.953 121.49 100.953C119.523 100.953 117.934 102.179 117.934 103.691C117.934 105.201 119.523 106.427 121.49 106.427C123.459 106.427 125.051 105.201 125.051 103.691Z" fill="white"/>
+<path d="M123.504 111.934C123.504 110.422 121.912 109.196 119.945 109.196C117.975 109.196 116.387 110.422 116.387 111.934C116.387 113.445 117.975 114.67 119.945 114.67C121.912 114.67 123.504 113.445 123.504 111.934Z" fill="white"/>
+<path d="M105.39 77.4193C105.39 75.907 103.798 74.6815 101.83 74.6815C99.8612 74.6815 98.2732 75.907 98.2732 77.4193C98.2732 78.9299 99.8612 80.1555 101.83 80.1555C103.798 80.1555 105.39 78.9299 105.39 77.4193Z" fill="white"/>
+<path d="M124.511 70.4642C124.511 68.952 122.919 67.7264 120.95 67.7264C118.982 67.7264 117.394 68.952 117.394 70.4642C117.394 71.9749 118.982 73.2004 120.95 73.2004C122.919 73.2004 124.511 71.9749 124.511 70.4642Z" fill="white"/>
+<path d="M97.3409 113.382C97.3409 111.87 95.7489 110.644 93.7805 110.644C91.8121 110.644 90.2241 111.87 90.2241 113.382C90.2241 114.893 91.8121 116.118 93.7805 116.118C95.7489 116.118 97.3409 114.893 97.3409 113.382Z" fill="white"/>
+<path d="M114.914 99.054C114.914 97.5426 113.322 96.317 111.353 96.317C109.385 96.317 107.796 97.5426 107.796 99.054C107.796 100.565 109.385 101.79 111.353 101.79C113.322 101.79 114.914 100.565 114.914 99.054Z" fill="white"/>
+<path d="M98.8131 93.9036C98.8131 92.3922 97.2211 91.1667 95.2527 91.1667C93.2843 91.1667 91.6953 92.3922 91.6953 93.9036C91.6953 95.4151 93.2843 96.6398 95.2527 96.6398C97.2211 96.6398 98.8131 95.4151 98.8131 93.9036Z" fill="white"/>
+<path d="M87.276 64.2818C87.276 62.7703 85.684 61.5448 83.7156 61.5448C81.7472 61.5448 80.1592 62.7703 80.1592 64.2818C80.1592 65.7932 81.7472 67.0188 83.7156 67.0188C85.684 67.0188 87.276 65.7932 87.276 64.2818Z" fill="white"/>
+<path d="M103.918 67.3724C103.918 65.8602 102.329 64.6377 100.361 64.6377C98.3936 64.6377 96.8005 65.8602 96.8005 67.3724C96.8005 68.8831 98.3936 70.1086 100.361 70.1086C102.329 70.1086 103.918 68.8831 103.918 67.3724Z" fill="white"/>
+<path d="M102.707 56.2972C102.707 54.785 101.119 53.5625 99.151 53.5625C97.1826 53.5625 95.5906 54.785 95.5906 56.2972C95.5906 57.8079 97.1826 59.0334 99.151 59.0334C101.119 59.0334 102.707 57.8079 102.707 56.2972Z" fill="white"/>
+<path d="M85.9347 120.174C85.9347 118.662 84.3457 117.439 82.3783 117.439C80.4099 117.439 78.8169 118.662 78.8169 120.174C78.8169 121.685 80.4099 122.91 82.3783 122.91C84.3457 122.91 85.9347 121.685 85.9347 120.174Z" fill="white"/>
+<path d="M97.3397 121.205C97.3397 119.693 95.7517 118.471 93.7833 118.471C91.8149 118.471 90.2229 119.693 90.2229 121.205C90.2229 122.716 91.8149 123.942 93.7833 123.942C95.7517 123.942 97.3397 122.716 97.3397 121.205Z" fill="white"/>
+<path d="M109.416 117.083C109.416 115.571 107.828 114.349 105.859 114.349C103.891 114.349 102.299 115.571 102.299 117.083C102.299 118.594 103.891 119.82 105.859 119.82C107.828 119.82 109.416 118.594 109.416 117.083Z" fill="white"/>
+<path d="M107.403 124.811C107.403 123.299 105.815 122.076 103.847 122.076C101.879 122.076 100.287 123.299 100.287 124.811C100.287 126.322 101.879 127.547 103.847 127.547C105.815 127.547 107.403 126.322 107.403 124.811Z" fill="white"/>
+<path d="M123.504 124.296C123.504 122.784 121.916 121.562 119.948 121.562C117.979 121.562 116.387 122.784 116.387 124.296C116.387 125.807 117.979 127.032 119.948 127.032C121.916 127.032 123.504 125.807 123.504 124.296Z" fill="white"/>
+<path d="M87.9474 127.902C87.9474 126.389 86.3584 125.167 84.391 125.167C82.4226 125.167 80.8296 126.389 80.8296 127.902C80.8296 129.412 82.4226 130.638 84.391 130.638C86.3584 130.638 87.9474 129.412 87.9474 127.902Z" fill="white"/>
+</svg>
+      <div class="loader__msgs"><span class="loader__msg" style="--i:0">Firing up the grill…</span><span class="loader__msg" style="--i:1">Basting the chicken. Lekker.</span><span class="loader__msg" style="--i:2">Someone tasted the sauce. Starting over.</span></div>
+      <div class="loader__bar"><span></span></div>
+    </div>
+    <div class="loader__mark" aria-hidden="true"><span class="loader__letter" style="--x:354;--y:412;--w:259;--g:1"><svg class="loader__glyph" aria-hidden="true" focusable="false" width="259" height="279" viewBox="0 0 259 279" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M162.691 181.694L136.887 116.946L136.519 116.926L104.474 178.643L162.691 181.694ZM0.953898 255.422L134.378 3.88132C135.64 1.64044 138.427 -0.132904 141.114 0.00792586L144.924 0.207597C147.611 0.348427 150.198 2.40343 151.237 4.76489L257.619 268.873C259.659 273.963 256.342 278.791 250.581 278.489L208.065 276.26C201.163 275.899 198.228 273.438 195.167 265.987L182.949 235.005L78.7551 229.545L63.3449 259.466C61.1896 263.968 56.7529 268.331 49.0778 267.928L6.94761 265.72C1.18668 265.418 -1.60723 260.27 0.953898 255.422Z" fill="black"/>
+</svg></span><span class="loader__letter" style="--x:630;--y:413;--w:175;--g:1"><svg class="loader__glyph" aria-hidden="true" focusable="false" width="175" height="274" viewBox="0 0 175 274" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0.00471708 13.0959C-0.129074 9.26463 2.82607 5.69434 7.04414 5.54704L165.765 0.00437147C169.984 -0.142927 173.181 3.21253 173.314 7.0438L174.773 48.8193C174.908 52.669 171.952 56.2209 167.734 56.3682L61.545 60.0764L63.4727 115.28L150.874 112.228C154.705 112.094 158.288 115.417 158.422 119.267L159.881 161.043C160.016 164.892 156.673 168.458 152.842 168.592L65.441 171.644L68.6944 264.81C68.8282 268.641 65.4856 272.206 61.6544 272.34L16.4159 273.92C12.1979 274.067 9.0015 270.73 8.86771 266.899L0.00471708 13.0959Z" fill="black"/>
+</svg></span><span class="loader__letter" style="--x:823;--y:412;--w:212;--g:2"><svg class="loader__glyph" aria-hidden="true" focusable="false" width="212" height="275" viewBox="0 0 212 275" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M122.046 118.476C137.776 119.026 151.694 104.924 152.257 88.8255C152.819 72.7268 139.865 59.1991 124.135 58.6498L67.4029 56.6686L65.3137 116.495L122.046 118.476ZM8.86735 7.04414C9.00114 3.21288 12.1981 -0.142581 16.4162 0.00471703L131.041 4.0075C177.053 5.61428 213.33 44.1155 211.737 89.7408C210.505 125.014 186.122 152.563 152.295 164.826L201.409 264.026C203.924 269.112 201.021 275.151 194.519 274.924L143.515 273.143C140.457 273.036 138.222 271.04 137.501 269.485L90.0642 166.102L63.6137 165.178L60.1994 262.949C60.0657 266.78 56.4825 270.104 52.6512 269.97L7.04442 268.378C2.82635 268.23 -0.129434 264.678 0.00435664 260.847L8.86735 7.04414Z" fill="black"/>
+</svg></span><span class="loader__letter" style="--x:1042;--y:411;--w:276;--g:2"><svg class="loader__glyph" aria-hidden="true" focusable="false" width="276" height="277" viewBox="0 0 276 277" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M141.719 214.73C183.867 212.521 216.534 176.241 214.345 134.478C212.137 92.3482 175.837 59.2948 133.688 61.5037C91.9446 63.6914 59.298 100.358 61.506 142.488C63.6946 184.25 99.9748 216.917 141.719 214.73ZM130.475 0.194909C207.097 -3.82069 271.639 54.6432 275.654 131.265C279.67 207.888 221.554 272.023 144.932 276.038C68.3278 280.053 4.21276 222.324 0.197166 145.701C-3.81843 69.0792 53.8715 4.20954 130.475 0.194909Z" fill="black"/>
+</svg></span><span class="loader__letter" style="--x:1272;--y:392;--w:69;--g:3"><svg class="loader__glyph" aria-hidden="true" focusable="false" width="69" height="62" viewBox="0 0 69 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M58.8872 0C67.1811 0 70.5539 5.87942 66.4254 13.049L41.6176 56.0111C37.4706 63.1807 30.7065 63.1807 26.5596 56.0111L1.77022 13.049C-2.3767 5.87942 1.01456 0 9.30841 0H58.8872Z" fill="black"/>
+</svg></span><span class="loader__letter" style="--x:1320;--y:410;--w:182;--g:3"><svg class="loader__glyph" aria-hidden="true" focusable="false" width="182" height="277" viewBox="0 0 182 277" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M1.92488 232.845L21.0507 201.645C24.3004 196.779 31.5498 197.788 34.1721 199.798C35.6739 200.625 62.5754 221.906 87.8838 222.79C103.209 223.325 114.669 214.135 115.138 200.707C115.7 184.609 102.7 171.872 76.9982 160.61C44.482 146.436 3.97215 119.295 5.57828 73.3015C6.90397 35.3388 37.7697 -1.97965 96.8044 0.0818835C136.683 1.47447 166.642 22.8622 177.859 31.7004C182.352 34.5498 181.356 41.4307 179.715 44.0476L159.141 72.8916C156.304 77.0158 149.295 80.2197 145.926 77.4095C142.548 75.392 115.287 53.3239 91.9123 52.5077C78.0976 52.0253 67.4248 60.8551 67.0633 71.2069C66.5681 85.39 77.7053 96.5306 107.559 109.855C137.057 122.781 183.763 147.833 181.942 199.979C180.563 239.47 145.058 278.139 88.6938 276.171C38.8505 274.43 11.9804 252.781 3.46551 243.65C-0.231967 239.685 -1.31995 238.098 1.92488 232.845Z" fill="black"/>
+</svg></span><span class="loader__letter" style="--x:1506;--y:411;--w:20;--g:3"><svg class="loader__glyph" aria-hidden="true" focusable="false" width="20" height="30" viewBox="0 0 20 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7.74184 3.99995H0.81105C0.331796 3.99995 0 3.61286 0 3.1889V0.792617C0 0.368663 0.331796 0 0.81105 0H19.115C19.5574 0 19.9076 0.368663 19.9076 0.792617V3.1889C19.9076 3.61286 19.5574 3.99995 19.115 3.99995H12.1657V28.9582C12.1657 29.3821 11.7787 29.7692 11.3547 29.7692H8.55289C8.12893 29.7692 7.74184 29.3821 7.74184 28.9582V3.99995Z" fill="black"/>
+</svg></span><span class="loader__letter" style="--x:1528;--y:411;--w:33;--g:3"><svg class="loader__glyph" aria-hidden="true" focusable="false" width="33" height="31" viewBox="0 0 33 31" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5.30139 0.62672C5.37512 0.29493 5.72535 0 6.05714 0H6.73916C6.99723 0 7.38432 0.202765 7.45805 0.460824L16.3612 22.1933H16.5271L25.3749 0.460824C25.4486 0.202765 25.7988 0 26.0938 0H26.7942C27.1076 0 27.4578 0.29493 27.5315 0.62672L32.7849 29.2162C32.914 29.8061 32.6006 30.1932 32.0107 30.1932H29.2458C28.8587 30.1932 28.5085 29.8983 28.4532 29.6033L25.3011 10.5805H25.1721L17.504 30.1563C17.4118 30.4144 17.1722 30.6171 16.7851 30.6171H16.0294C15.6791 30.6171 15.3842 30.4144 15.2921 30.1563L7.60551 10.5805H7.42118L4.36131 29.6033C4.32445 29.8983 3.93735 30.1932 3.58713 30.1932H0.822185C0.23233 30.1932 -0.0625972 29.8061 0.0111346 29.2162L5.30139 0.62672Z" fill="black"/>
+</svg></span></div>
+    <div class="loader__done">Heita! Let&#39;s eat.</div>
   </div>
   <div class="loader__shout">Howzit!</div>
 </div>
@@ -192,14 +297,14 @@
   <a class="header__badge" href="index.html"><img src="../../Website Assets/02 Design System/Afros Design System/assets/Logos/afros-enclosed-round.svg" alt="Afro's Chicken Shop"></a>
   <nav class="nav nav--right">
     <span class="nav__links"><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a></span>
-    <span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span>
+    <span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.7826 0H5.2174C2.33591 0 0 2.33591 0 5.2174V18.7826C0 21.6641 2.33591 24 5.2174 24H18.7826C21.6641 24 24 21.6641 24 18.7826V5.2174C24 2.33591 21.6641 0 18.7826 0Z" fill="#6ECFF5"/><path d="M12.2239 14.3496L11.5878 15.8457L7.92434 14.6795C7.85364 14.6559 7.79474 14.6913 7.75939 14.7502L6.68744 17.1061C6.55789 17.3652 6.88774 17.6244 7.11154 17.4241L8.40729 16.1284L11.6349 17.5419C12.0943 17.7304 12.4948 17.6479 12.7775 17.2474L14.8507 14.3614C14.8507 14.3614 14.8507 14.3496 14.8389 14.3496H12.2239Z" fill="#121212"/><path d="M19.0216 15.0219L17.9143 13.6201C17.0897 14.2209 16.3476 14.2798 15.2992 14.3622C15.2992 14.3622 15.2874 14.374 15.2992 14.374L17.6433 16.0703L16.0178 19.8633C15.9706 19.9576 16.0178 20.0989 16.112 20.0989H18.9862C19.3043 20.0989 19.3514 19.7691 19.1158 19.6866L17.5962 19.0505L18.9862 16.5297C19.3985 15.8347 19.3632 15.4931 19.0216 15.0219Z" fill="#121212"/><path d="M15.3454 4.27734H11.5405C11.1754 4.27734 10.8691 4.58362 10.8691 4.94878V12.9942C10.8691 13.3712 11.1636 13.6657 11.5405 13.6657H15.3454C17.9133 13.6657 19.9983 11.5571 19.9983 8.96565C19.9983 6.3741 17.9015 4.27734 15.3454 4.27734ZM17.2301 9.0481C17.2301 10.014 16.4527 10.8032 15.4867 10.8032H14.0732C13.8729 10.8032 13.708 10.6383 13.708 10.4263V7.5874C13.708 7.3754 13.8729 7.21045 14.0732 7.21045H15.4867C16.4527 7.21045 17.2301 7.9997 17.2301 8.96565V9.0481Z" fill="#121212"/><path d="M6.72267 7.54305C6.72267 7.4253 6.62842 7.33105 6.52242 7.33105H5.92167C5.83922 7.33105 5.75672 7.37815 5.70962 7.44885L4.9675 8.65035C4.94394 8.6857 4.89682 8.6857 4.88504 8.65035L4.14293 7.44885C4.09581 7.37815 4.01335 7.33105 3.93089 7.33105H3.33013C3.22412 7.33105 3.12988 7.4253 3.12988 7.54305V10.4644C3.12988 10.5822 3.22412 10.6765 3.33013 10.6765H3.78954C3.89556 10.6765 3.98979 10.5822 3.98979 10.4644V8.82705C4.00157 8.82705 4.00157 8.82705 4.00157 8.82705L4.74369 9.9461C4.82615 10.0757 5.00282 10.0757 5.08532 9.9461L5.81562 8.81525C5.82742 8.81525 5.82742 8.81525 5.82742 8.81525V10.4644C5.82742 10.5822 5.92167 10.6765 6.02767 10.6765H6.51062C6.61667 10.6765 6.71087 10.5822 6.71087 10.4644V7.54305H6.72267Z" fill="#121212"/><path d="M7.48833 10.6744H7.97128C8.07728 10.6744 8.17153 10.5802 8.17153 10.4624V9.72027C8.17153 9.68497 8.19508 9.66137 8.23043 9.66137H8.65448L9.32593 10.5566C9.37303 10.6273 9.44373 10.6744 9.52618 10.6744H10.1976C10.2919 10.6744 10.339 10.5566 10.2919 10.486L9.56153 9.54357C9.96203 9.36692 10.233 9.00172 10.233 8.49522V8.48342C10.233 8.15362 10.1387 7.89447 9.95023 7.70597C9.73823 7.48217 9.39663 7.34082 8.90188 7.34082H7.50008C7.39408 7.34082 7.29983 7.43502 7.29983 7.55282V10.4742C7.28803 10.5802 7.38228 10.6744 7.48833 10.6744ZM8.17153 8.22427C8.17153 8.17717 8.20688 8.13002 8.25398 8.13002H8.84298C9.13743 8.13002 9.32593 8.25962 9.32593 8.53057V8.54232C9.32593 8.78972 9.14923 8.94282 8.85473 8.94282H8.26578C8.21863 8.94282 8.18333 8.90747 8.18333 8.84862V8.22427H8.17153Z" fill="#121212"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.08 0H1.92C0.859613 0 0 0.859613 0 1.92V22.08C0 23.1404 0.859613 24 1.92 24H22.08C23.1404 24 24 23.1404 24 22.08V1.92C24 0.859613 23.1404 0 22.08 0Z" fill="#06C167"/><path d="M11.4398 16.6C11.4398 15.84 10.8398 15.2 10.0798 15.2C9.31984 15.2 8.67984 15.8 8.67984 16.56C8.67984 17.32 9.27984 17.96 10.0398 17.96C10.7998 18 11.4398 17.36 11.4398 16.6ZM12.5598 14.36V18.84H11.3998V18.44C10.9998 18.76 10.4798 18.96 9.91984 18.96C8.55984 18.96 7.47984 17.92 7.47984 16.6C7.47984 15.28 8.55984 14.24 9.91984 14.24C10.4398 14.24 10.9598 14.44 11.3998 14.76V14.36C11.4398 14.36 12.5598 14.36 12.5598 14.36ZM16.4398 17.84H15.5598C15.2798 17.84 15.1198 17.72 15.1198 17.48V15.36H16.4398V14.32H15.1198V13.04H13.9598V14.32H13.0798V15.36H13.9598V17.76C13.9598 18.36 14.3998 18.84 15.1598 18.84H16.3998C16.4398 18.84 16.4398 17.84 16.4398 17.84ZM19.0398 18.96C20.3598 18.96 21.1198 18.32 21.1198 17.48C21.1198 16.88 20.6798 16.4 19.7598 16.2L18.7998 16C18.2398 15.88 18.0398 15.8 18.0398 15.6C18.0398 15.32 18.3198 15.16 18.8398 15.16C19.3998 15.16 19.7998 15.32 19.9198 15.8H21.0798C20.9998 14.88 20.3198 14.24 18.9198 14.24C17.7198 14.24 16.8798 14.72 16.8798 15.68C16.8798 16.32 17.3598 16.76 18.3598 16.96L19.4798 17.2C19.9198 17.28 20.0398 17.4 20.0398 17.56C20.0398 17.84 19.7198 18 19.1598 18C18.4798 18 18.1198 17.84 17.9598 17.36H16.7998C16.9198 18.32 17.5998 18.96 19.0398 18.96ZM2.83984 12.76H7.19984V13.8H3.99984V15.28H7.07984V16.28H3.99984V17.8H7.19984V18.84H2.83984V12.76ZM21.0398 7.48004V6.68004H20.7198C20.2398 6.68004 19.8398 6.92004 19.6398 7.28004V6.72004H18.7598V11.16H19.6398V8.64004C19.6398 7.96004 20.0798 7.52004 20.6398 7.52004C20.6798 7.48004 21.0398 7.48004 21.0398 7.48004ZM14.5998 8.52004C14.7598 7.84004 15.3198 7.40004 15.9998 7.40004C16.6798 7.40004 17.2398 7.84004 17.3598 8.52004H14.5998ZM15.9998 6.60004C14.7198 6.60004 13.6798 7.60004 13.6798 8.88004V8.92004C13.6798 10.24 14.7198 11.24 16.0798 11.24C16.9198 11.24 17.5598 10.88 18.0398 10.28L17.3998 9.80004C17.0798 10.24 16.6398 10.44 16.0798 10.44C15.3198 10.44 14.7198 9.92004 14.5998 9.16004H18.2798V8.88004C18.2798 7.60004 17.3198 6.60004 15.9998 6.60004ZM10.8798 10.48C10.0398 10.48 9.35984 9.76004 9.35984 8.92004C9.35984 8.08004 10.0798 7.40004 10.9198 7.40004C11.7598 7.40004 12.4398 8.08004 12.4398 8.92004C12.4398 9.76004 11.7598 10.48 10.8798 10.48ZM8.43984 11.12H9.31984V10.56C9.75984 11 10.3198 11.24 10.9198 11.24C12.2398 11.24 13.2798 10.2 13.2798 8.92004C13.2798 7.64004 12.2398 6.60004 10.9198 6.60004C10.3198 6.60004 9.75984 6.84004 9.31984 7.28004V5.08004H8.43984V11.12ZM5.31984 10.4C6.19984 10.4 6.83984 9.76004 6.83984 8.80004V5.04004H7.75984V11.12H6.83984V10.56C6.43984 11 5.83984 11.24 5.19984 11.24C3.87984 11.24 2.83984 10.28 2.83984 8.84004V5.04004H3.75984V8.80004C3.79984 9.80004 4.43984 10.4 5.31984 10.4Z" fill="black"/></svg>Uber Eats</a></span>
   </nav>
 </header>
 <div class="mnav" id="mnav" inert>
   <nav class="mnav__links" aria-label="Main"><a href="menu.html">Menu</a><a href="shops.html">Shops</a><a href="functions.html">Functions</a><a href="franchising.html">Franchising</a><a href="about.html">About</a><a href="b2b.html">B2B</a><a href="careers.html">Careers</a><a href="contact.html">Contact</a></nav>
-  <div class="mnav__order"><p class="label">Order online</p><span class="deliver deliver--lg"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+  <div class="mnav__order"><p class="label">Order online</p><span class="deliver deliver--lg"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.7826 0H5.2174C2.33591 0 0 2.33591 0 5.2174V18.7826C0 21.6641 2.33591 24 5.2174 24H18.7826C21.6641 24 24 21.6641 24 18.7826V5.2174C24 2.33591 21.6641 0 18.7826 0Z" fill="#6ECFF5"/><path d="M12.2239 14.3496L11.5878 15.8457L7.92434 14.6795C7.85364 14.6559 7.79474 14.6913 7.75939 14.7502L6.68744 17.1061C6.55789 17.3652 6.88774 17.6244 7.11154 17.4241L8.40729 16.1284L11.6349 17.5419C12.0943 17.7304 12.4948 17.6479 12.7775 17.2474L14.8507 14.3614C14.8507 14.3614 14.8507 14.3496 14.8389 14.3496H12.2239Z" fill="#121212"/><path d="M19.0216 15.0219L17.9143 13.6201C17.0897 14.2209 16.3476 14.2798 15.2992 14.3622C15.2992 14.3622 15.2874 14.374 15.2992 14.374L17.6433 16.0703L16.0178 19.8633C15.9706 19.9576 16.0178 20.0989 16.112 20.0989H18.9862C19.3043 20.0989 19.3514 19.7691 19.1158 19.6866L17.5962 19.0505L18.9862 16.5297C19.3985 15.8347 19.3632 15.4931 19.0216 15.0219Z" fill="#121212"/><path d="M15.3454 4.27734H11.5405C11.1754 4.27734 10.8691 4.58362 10.8691 4.94878V12.9942C10.8691 13.3712 11.1636 13.6657 11.5405 13.6657H15.3454C17.9133 13.6657 19.9983 11.5571 19.9983 8.96565C19.9983 6.3741 17.9015 4.27734 15.3454 4.27734ZM17.2301 9.0481C17.2301 10.014 16.4527 10.8032 15.4867 10.8032H14.0732C13.8729 10.8032 13.708 10.6383 13.708 10.4263V7.5874C13.708 7.3754 13.8729 7.21045 14.0732 7.21045H15.4867C16.4527 7.21045 17.2301 7.9997 17.2301 8.96565V9.0481Z" fill="#121212"/><path d="M6.72267 7.54305C6.72267 7.4253 6.62842 7.33105 6.52242 7.33105H5.92167C5.83922 7.33105 5.75672 7.37815 5.70962 7.44885L4.9675 8.65035C4.94394 8.6857 4.89682 8.6857 4.88504 8.65035L4.14293 7.44885C4.09581 7.37815 4.01335 7.33105 3.93089 7.33105H3.33013C3.22412 7.33105 3.12988 7.4253 3.12988 7.54305V10.4644C3.12988 10.5822 3.22412 10.6765 3.33013 10.6765H3.78954C3.89556 10.6765 3.98979 10.5822 3.98979 10.4644V8.82705C4.00157 8.82705 4.00157 8.82705 4.00157 8.82705L4.74369 9.9461C4.82615 10.0757 5.00282 10.0757 5.08532 9.9461L5.81562 8.81525C5.82742 8.81525 5.82742 8.81525 5.82742 8.81525V10.4644C5.82742 10.5822 5.92167 10.6765 6.02767 10.6765H6.51062C6.61667 10.6765 6.71087 10.5822 6.71087 10.4644V7.54305H6.72267Z" fill="#121212"/><path d="M7.48833 10.6744H7.97128C8.07728 10.6744 8.17153 10.5802 8.17153 10.4624V9.72027C8.17153 9.68497 8.19508 9.66137 8.23043 9.66137H8.65448L9.32593 10.5566C9.37303 10.6273 9.44373 10.6744 9.52618 10.6744H10.1976C10.2919 10.6744 10.339 10.5566 10.2919 10.486L9.56153 9.54357C9.96203 9.36692 10.233 9.00172 10.233 8.49522V8.48342C10.233 8.15362 10.1387 7.89447 9.95023 7.70597C9.73823 7.48217 9.39663 7.34082 8.90188 7.34082H7.50008C7.39408 7.34082 7.29983 7.43502 7.29983 7.55282V10.4742C7.28803 10.5802 7.38228 10.6744 7.48833 10.6744ZM8.17153 8.22427C8.17153 8.17717 8.20688 8.13002 8.25398 8.13002H8.84298C9.13743 8.13002 9.32593 8.25962 9.32593 8.53057V8.54232C9.32593 8.78972 9.14923 8.94282 8.85473 8.94282H8.26578C8.21863 8.94282 8.18333 8.90747 8.18333 8.84862V8.22427H8.17153Z" fill="#121212"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.08 0H1.92C0.859613 0 0 0.859613 0 1.92V22.08C0 23.1404 0.859613 24 1.92 24H22.08C23.1404 24 24 23.1404 24 22.08V1.92C24 0.859613 23.1404 0 22.08 0Z" fill="#06C167"/><path d="M11.4398 16.6C11.4398 15.84 10.8398 15.2 10.0798 15.2C9.31984 15.2 8.67984 15.8 8.67984 16.56C8.67984 17.32 9.27984 17.96 10.0398 17.96C10.7998 18 11.4398 17.36 11.4398 16.6ZM12.5598 14.36V18.84H11.3998V18.44C10.9998 18.76 10.4798 18.96 9.91984 18.96C8.55984 18.96 7.47984 17.92 7.47984 16.6C7.47984 15.28 8.55984 14.24 9.91984 14.24C10.4398 14.24 10.9598 14.44 11.3998 14.76V14.36C11.4398 14.36 12.5598 14.36 12.5598 14.36ZM16.4398 17.84H15.5598C15.2798 17.84 15.1198 17.72 15.1198 17.48V15.36H16.4398V14.32H15.1198V13.04H13.9598V14.32H13.0798V15.36H13.9598V17.76C13.9598 18.36 14.3998 18.84 15.1598 18.84H16.3998C16.4398 18.84 16.4398 17.84 16.4398 17.84ZM19.0398 18.96C20.3598 18.96 21.1198 18.32 21.1198 17.48C21.1198 16.88 20.6798 16.4 19.7598 16.2L18.7998 16C18.2398 15.88 18.0398 15.8 18.0398 15.6C18.0398 15.32 18.3198 15.16 18.8398 15.16C19.3998 15.16 19.7998 15.32 19.9198 15.8H21.0798C20.9998 14.88 20.3198 14.24 18.9198 14.24C17.7198 14.24 16.8798 14.72 16.8798 15.68C16.8798 16.32 17.3598 16.76 18.3598 16.96L19.4798 17.2C19.9198 17.28 20.0398 17.4 20.0398 17.56C20.0398 17.84 19.7198 18 19.1598 18C18.4798 18 18.1198 17.84 17.9598 17.36H16.7998C16.9198 18.32 17.5998 18.96 19.0398 18.96ZM2.83984 12.76H7.19984V13.8H3.99984V15.28H7.07984V16.28H3.99984V17.8H7.19984V18.84H2.83984V12.76ZM21.0398 7.48004V6.68004H20.7198C20.2398 6.68004 19.8398 6.92004 19.6398 7.28004V6.72004H18.7598V11.16H19.6398V8.64004C19.6398 7.96004 20.0798 7.52004 20.6398 7.52004C20.6798 7.48004 21.0398 7.48004 21.0398 7.48004ZM14.5998 8.52004C14.7598 7.84004 15.3198 7.40004 15.9998 7.40004C16.6798 7.40004 17.2398 7.84004 17.3598 8.52004H14.5998ZM15.9998 6.60004C14.7198 6.60004 13.6798 7.60004 13.6798 8.88004V8.92004C13.6798 10.24 14.7198 11.24 16.0798 11.24C16.9198 11.24 17.5598 10.88 18.0398 10.28L17.3998 9.80004C17.0798 10.24 16.6398 10.44 16.0798 10.44C15.3198 10.44 14.7198 9.92004 14.5998 9.16004H18.2798V8.88004C18.2798 7.60004 17.3198 6.60004 15.9998 6.60004ZM10.8798 10.48C10.0398 10.48 9.35984 9.76004 9.35984 8.92004C9.35984 8.08004 10.0798 7.40004 10.9198 7.40004C11.7598 7.40004 12.4398 8.08004 12.4398 8.92004C12.4398 9.76004 11.7598 10.48 10.8798 10.48ZM8.43984 11.12H9.31984V10.56C9.75984 11 10.3198 11.24 10.9198 11.24C12.2398 11.24 13.2798 10.2 13.2798 8.92004C13.2798 7.64004 12.2398 6.60004 10.9198 6.60004C10.3198 6.60004 9.75984 6.84004 9.31984 7.28004V5.08004H8.43984V11.12ZM5.31984 10.4C6.19984 10.4 6.83984 9.76004 6.83984 8.80004V5.04004H7.75984V11.12H6.83984V10.56C6.43984 11 5.83984 11.24 5.19984 11.24C3.87984 11.24 2.83984 10.28 2.83984 8.84004V5.04004H3.75984V8.80004C3.79984 9.80004 4.43984 10.4 5.31984 10.4Z" fill="black"/></svg>Uber Eats</a></span></div>
 </div>
-<div class="mbar"><span class="deliver deliver--onblack"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Uber Eats</a></span></div>
+<div class="mbar"><span class="deliver deliver--onblack"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.7826 0H5.2174C2.33591 0 0 2.33591 0 5.2174V18.7826C0 21.6641 2.33591 24 5.2174 24H18.7826C21.6641 24 24 21.6641 24 18.7826V5.2174C24 2.33591 21.6641 0 18.7826 0Z" fill="#6ECFF5"/><path d="M12.2239 14.3496L11.5878 15.8457L7.92434 14.6795C7.85364 14.6559 7.79474 14.6913 7.75939 14.7502L6.68744 17.1061C6.55789 17.3652 6.88774 17.6244 7.11154 17.4241L8.40729 16.1284L11.6349 17.5419C12.0943 17.7304 12.4948 17.6479 12.7775 17.2474L14.8507 14.3614C14.8507 14.3614 14.8507 14.3496 14.8389 14.3496H12.2239Z" fill="#121212"/><path d="M19.0216 15.0219L17.9143 13.6201C17.0897 14.2209 16.3476 14.2798 15.2992 14.3622C15.2992 14.3622 15.2874 14.374 15.2992 14.374L17.6433 16.0703L16.0178 19.8633C15.9706 19.9576 16.0178 20.0989 16.112 20.0989H18.9862C19.3043 20.0989 19.3514 19.7691 19.1158 19.6866L17.5962 19.0505L18.9862 16.5297C19.3985 15.8347 19.3632 15.4931 19.0216 15.0219Z" fill="#121212"/><path d="M15.3454 4.27734H11.5405C11.1754 4.27734 10.8691 4.58362 10.8691 4.94878V12.9942C10.8691 13.3712 11.1636 13.6657 11.5405 13.6657H15.3454C17.9133 13.6657 19.9983 11.5571 19.9983 8.96565C19.9983 6.3741 17.9015 4.27734 15.3454 4.27734ZM17.2301 9.0481C17.2301 10.014 16.4527 10.8032 15.4867 10.8032H14.0732C13.8729 10.8032 13.708 10.6383 13.708 10.4263V7.5874C13.708 7.3754 13.8729 7.21045 14.0732 7.21045H15.4867C16.4527 7.21045 17.2301 7.9997 17.2301 8.96565V9.0481Z" fill="#121212"/><path d="M6.72267 7.54305C6.72267 7.4253 6.62842 7.33105 6.52242 7.33105H5.92167C5.83922 7.33105 5.75672 7.37815 5.70962 7.44885L4.9675 8.65035C4.94394 8.6857 4.89682 8.6857 4.88504 8.65035L4.14293 7.44885C4.09581 7.37815 4.01335 7.33105 3.93089 7.33105H3.33013C3.22412 7.33105 3.12988 7.4253 3.12988 7.54305V10.4644C3.12988 10.5822 3.22412 10.6765 3.33013 10.6765H3.78954C3.89556 10.6765 3.98979 10.5822 3.98979 10.4644V8.82705C4.00157 8.82705 4.00157 8.82705 4.00157 8.82705L4.74369 9.9461C4.82615 10.0757 5.00282 10.0757 5.08532 9.9461L5.81562 8.81525C5.82742 8.81525 5.82742 8.81525 5.82742 8.81525V10.4644C5.82742 10.5822 5.92167 10.6765 6.02767 10.6765H6.51062C6.61667 10.6765 6.71087 10.5822 6.71087 10.4644V7.54305H6.72267Z" fill="#121212"/><path d="M7.48833 10.6744H7.97128C8.07728 10.6744 8.17153 10.5802 8.17153 10.4624V9.72027C8.17153 9.68497 8.19508 9.66137 8.23043 9.66137H8.65448L9.32593 10.5566C9.37303 10.6273 9.44373 10.6744 9.52618 10.6744H10.1976C10.2919 10.6744 10.339 10.5566 10.2919 10.486L9.56153 9.54357C9.96203 9.36692 10.233 9.00172 10.233 8.49522V8.48342C10.233 8.15362 10.1387 7.89447 9.95023 7.70597C9.73823 7.48217 9.39663 7.34082 8.90188 7.34082H7.50008C7.39408 7.34082 7.29983 7.43502 7.29983 7.55282V10.4742C7.28803 10.5802 7.38228 10.6744 7.48833 10.6744ZM8.17153 8.22427C8.17153 8.17717 8.20688 8.13002 8.25398 8.13002H8.84298C9.13743 8.13002 9.32593 8.25962 9.32593 8.53057V8.54232C9.32593 8.78972 9.14923 8.94282 8.85473 8.94282H8.26578C8.21863 8.94282 8.18333 8.90747 8.18333 8.84862V8.22427H8.17153Z" fill="#121212"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.08 0H1.92C0.859613 0 0 0.859613 0 1.92V22.08C0 23.1404 0.859613 24 1.92 24H22.08C23.1404 24 24 23.1404 24 22.08V1.92C24 0.859613 23.1404 0 22.08 0Z" fill="#06C167"/><path d="M11.4398 16.6C11.4398 15.84 10.8398 15.2 10.0798 15.2C9.31984 15.2 8.67984 15.8 8.67984 16.56C8.67984 17.32 9.27984 17.96 10.0398 17.96C10.7998 18 11.4398 17.36 11.4398 16.6ZM12.5598 14.36V18.84H11.3998V18.44C10.9998 18.76 10.4798 18.96 9.91984 18.96C8.55984 18.96 7.47984 17.92 7.47984 16.6C7.47984 15.28 8.55984 14.24 9.91984 14.24C10.4398 14.24 10.9598 14.44 11.3998 14.76V14.36C11.4398 14.36 12.5598 14.36 12.5598 14.36ZM16.4398 17.84H15.5598C15.2798 17.84 15.1198 17.72 15.1198 17.48V15.36H16.4398V14.32H15.1198V13.04H13.9598V14.32H13.0798V15.36H13.9598V17.76C13.9598 18.36 14.3998 18.84 15.1598 18.84H16.3998C16.4398 18.84 16.4398 17.84 16.4398 17.84ZM19.0398 18.96C20.3598 18.96 21.1198 18.32 21.1198 17.48C21.1198 16.88 20.6798 16.4 19.7598 16.2L18.7998 16C18.2398 15.88 18.0398 15.8 18.0398 15.6C18.0398 15.32 18.3198 15.16 18.8398 15.16C19.3998 15.16 19.7998 15.32 19.9198 15.8H21.0798C20.9998 14.88 20.3198 14.24 18.9198 14.24C17.7198 14.24 16.8798 14.72 16.8798 15.68C16.8798 16.32 17.3598 16.76 18.3598 16.96L19.4798 17.2C19.9198 17.28 20.0398 17.4 20.0398 17.56C20.0398 17.84 19.7198 18 19.1598 18C18.4798 18 18.1198 17.84 17.9598 17.36H16.7998C16.9198 18.32 17.5998 18.96 19.0398 18.96ZM2.83984 12.76H7.19984V13.8H3.99984V15.28H7.07984V16.28H3.99984V17.8H7.19984V18.84H2.83984V12.76ZM21.0398 7.48004V6.68004H20.7198C20.2398 6.68004 19.8398 6.92004 19.6398 7.28004V6.72004H18.7598V11.16H19.6398V8.64004C19.6398 7.96004 20.0798 7.52004 20.6398 7.52004C20.6798 7.48004 21.0398 7.48004 21.0398 7.48004ZM14.5998 8.52004C14.7598 7.84004 15.3198 7.40004 15.9998 7.40004C16.6798 7.40004 17.2398 7.84004 17.3598 8.52004H14.5998ZM15.9998 6.60004C14.7198 6.60004 13.6798 7.60004 13.6798 8.88004V8.92004C13.6798 10.24 14.7198 11.24 16.0798 11.24C16.9198 11.24 17.5598 10.88 18.0398 10.28L17.3998 9.80004C17.0798 10.24 16.6398 10.44 16.0798 10.44C15.3198 10.44 14.7198 9.92004 14.5998 9.16004H18.2798V8.88004C18.2798 7.60004 17.3198 6.60004 15.9998 6.60004ZM10.8798 10.48C10.0398 10.48 9.35984 9.76004 9.35984 8.92004C9.35984 8.08004 10.0798 7.40004 10.9198 7.40004C11.7598 7.40004 12.4398 8.08004 12.4398 8.92004C12.4398 9.76004 11.7598 10.48 10.8798 10.48ZM8.43984 11.12H9.31984V10.56C9.75984 11 10.3198 11.24 10.9198 11.24C12.2398 11.24 13.2798 10.2 13.2798 8.92004C13.2798 7.64004 12.2398 6.60004 10.9198 6.60004C10.3198 6.60004 9.75984 6.84004 9.31984 7.28004V5.08004H8.43984V11.12ZM5.31984 10.4C6.19984 10.4 6.83984 9.76004 6.83984 8.80004V5.04004H7.75984V11.12H6.83984V10.56C6.43984 11 5.83984 11.24 5.19984 11.24C3.87984 11.24 2.83984 10.28 2.83984 8.84004V5.04004H3.75984V8.80004C3.79984 9.80004 4.43984 10.4 5.31984 10.4Z" fill="black"/></svg>Uber Eats</a></span></div>
 <!-- /@partial -->
 
 <!-- HERO (dev: full-bleed video; still shown in mockup) -->
@@ -208,7 +313,7 @@
   <img class="hero__poster" src="../../Website Assets/03 Images/Product Images/5 Landscape (3x2)/Half Chicken & Chips – Landscape 3x2.jpg" alt="">
   <iframe class="hero__video" id="heroVideo" title="Hero video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"
           src="https://www.youtube.com/embed/jkRU8XRIJL8?autoplay=1&mute=1&loop=1&playlist=jkRU8XRIJL8&controls=0&rel=0&playsinline=1&modestbranding=1&enablejsapi=1"></iframe>
-  <div class="hero__tag label" data-reveal="left" style="--d:400ms">Flame-grilled since 2012</div>
+  <div class="hero__tag label" data-reveal="left" style="--d:400ms">Grilling lekker since 2012</div>
   <div class="hero__ctrl" data-reveal="up" style="--d:700ms">
     <button id="heroPlay" aria-label="Pause video"><span><svg class="i" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></span></button>
     <button id="heroMute" aria-label="Unmute video"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></span></button>
@@ -220,47 +325,47 @@
   <div class="menu__pin">
     <p class="menu__giant" aria-hidden="true" data-hscroll-giant>Lekker chicken · Lekker chicken</p>
     <header class="menu__head">
-      <div class="label">The menu</div>
+      <div class="label">Our food</div>
       <div class="dash"></div>
       <h2 class="heading" data-lines><span class="ln"><span style="--i:0">Keep it simple.</span></span><span class="ln"><span style="--i:1">Just look at</span></span><span class="ln"><span style="--i:2">our menu.</span></span></h2>
     </header>
     <p class="body menu__intro" data-reveal="up" style="--d:300ms">Proper chicken, proper chips, proper prices. Small menu, big flavour — made fresh in every shop.</p>
     <div class="menu__track" data-hscroll-track>
+      <a class="mcard" href="menu.html#breakfast" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Babalas Wrap – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Breakfast</span>
+        <span class="mcard__num" aria-hidden="true">01</span>
+        <p class="mcard__meta">Babalas? We got you</p>
+      </a>
+      <a class="mcard mcard--low" href="menu.html#flamed" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Half Chicken Meal – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Flame grilled</span>
+        <span class="mcard__num" aria-hidden="true">02</span>
+        <p class="mcard__meta">Five flavours, flamed</p>
+      </a>
       <a class="mcard" href="menu.html#strips" data-mcard>
         <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Strips & Side (Large) – Portrait 4x5.jpg" alt="" data-mcard-img></div>
         <span class="mcard__name">Strips</span>
-        <span class="mcard__num" aria-hidden="true">01</span>
+        <span class="mcard__num" aria-hidden="true">03</span>
         <p class="mcard__meta">Grilled or crispy panko</p>
       </a>
       <a class="mcard mcard--low" href="menu.html#burgers" data-mcard>
         <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Burger & Chips – Portrait 4x5.jpg" alt="" data-mcard-img></div>
         <span class="mcard__name">Burgers</span>
-        <span class="mcard__num" aria-hidden="true">02</span>
+        <span class="mcard__num" aria-hidden="true">04</span>
         <p class="mcard__meta">Grilled or crispy, stacked</p>
       </a>
       <a class="mcard" href="menu.html#wraps" data-mcard>
         <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Hunga Wrap – Portrait 4x5.jpg" alt="" data-mcard-img></div>
         <span class="mcard__name">Wraps</span>
-        <span class="mcard__num" aria-hidden="true">03</span>
+        <span class="mcard__num" aria-hidden="true">05</span>
         <p class="mcard__meta">Huge 30cm wraps</p>
       </a>
       <a class="mcard mcard--low" href="menu.html#salads" data-mcard>
         <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Chicken Salad – Portrait 4x5.jpg" alt="" data-mcard-img></div>
         <span class="mcard__name">Salads</span>
-        <span class="mcard__num" aria-hidden="true">04</span>
-        <p class="mcard__meta">With Afro's dressing</p>
-      </a>
-      <a class="mcard" href="menu.html#flamed" data-mcard>
-        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Half Chicken Meal – Portrait 4x5.jpg" alt="" data-mcard-img></div>
-        <span class="mcard__name">Flamed</span>
-        <span class="mcard__num" aria-hidden="true">05</span>
-        <p class="mcard__meta">Five flavours, flamed</p>
-      </a>
-      <a class="mcard mcard--low" href="menu.html#schnitzel" data-mcard>
-        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Double Schnitzel & Side – Portrait 4x5.jpg" alt="" data-mcard-img></div>
-        <span class="mcard__name">Schnitzel</span>
         <span class="mcard__num" aria-hidden="true">06</span>
-        <p class="mcard__meta">Golden, with a side</p>
+        <p class="mcard__meta">With Afro's dressing</p>
       </a>
       <a class="mcard" href="menu.html#pops" data-mcard>
         <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Pops (Large) – Portrait 4x5.jpg" alt="" data-mcard-img></div>
@@ -268,23 +373,17 @@
         <span class="mcard__num" aria-hidden="true">07</span>
         <p class="mcard__meta">Sauced or dusted</p>
       </a>
-      <a class="mcard mcard--low" href="menu.html#livers" data-mcard>
-        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Livers & Roll – Portrait 4x5.jpg" alt="" data-mcard-img></div>
-        <span class="mcard__name">Livers</span>
+      <a class="mcard mcard--low" href="menu.html#schnitzel" data-mcard>
+        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Double Schnitzel & Side – Portrait 4x5.jpg" alt="" data-mcard-img></div>
+        <span class="mcard__name">Schnitzel</span>
         <span class="mcard__num" aria-hidden="true">08</span>
-        <p class="mcard__meta">With rice or a roll</p>
+        <p class="mcard__meta">Golden, with a side</p>
       </a>
       <a class="mcard" href="menu.html#quick-bites" data-mcard>
         <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Loaded Chips – Portrait 4x5.jpg" alt="" data-mcard-img></div>
         <span class="mcard__name">Quick bites</span>
         <span class="mcard__num" aria-hidden="true">09</span>
         <p class="mcard__meta">Small hunger, sorted</p>
-      </a>
-      <a class="mcard mcard--low" href="menu.html#breakfast" data-mcard>
-        <div class="mcard__media"><img src="../../Website Assets/03 Images/Product Images/4 Portrait (4x5)/Babalas Wrap – Portrait 4x5.jpg" alt="" data-mcard-img></div>
-        <span class="mcard__name">Breakfast</span>
-        <span class="mcard__num" aria-hidden="true">10</span>
-        <p class="mcard__meta">Babalas? We got you</p>
       </a>
       <a class="mend" href="menu.html"><span>See the<br>whole menu</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
@@ -299,43 +398,44 @@
       <div class="dash"></div>
       <h2 class="heading" data-lines><span class="ln"><span style="--i:0">We are your</span></span><span class="ln"><span style="--i:1">neighbour,</span></span><span class="ln"><span style="--i:2">your local</span></span><span class="ln"><span style="--i:3">chicken shop.</span></span></h2>
     </div>
-    <p class="body" data-reveal="up" style="--d:200ms">Afro's Chicken Shop was founded in 2012 as a food truck in <em>Durban</em>. We're a proudly local chicken shop that believes in serving fresh, uncomplicated food made well with the best ingredients. Today there are 9 of us across <em>KwaZulu-Natal</em>.</p>
+    <p class="body" data-reveal="up" style="--d:200ms">Afro's Chicken Shop was founded in 2012 as a food truck in <em>Durban</em>. We're a proudly local chicken shop that believes in serving fresh, uncomplicated food made well with the best ingredients. Today there are 10 of us across <em>KwaZulu-Natal</em>.</p>
   </div>
   <div class="cards">
     <article class="card" data-reveal="right" style="--d:0ms">
-      <div class="card__media"><img data-speed="0.1" src="../../Website Assets/03 Images/Product Images/5 Landscape (3x2)/Half Meal - Chips, Roll & Buddy – Landscape 3x2.jpg" alt=""></div>
-      <div class="card__label label" data-reveal="left" style="--d:500ms">Meal deals</div>
-      <div class="card__body">
-        <div><h3 class="heading">A meal for one or ten.</h3><p class="body">Great food, great value — whatever the size of the crew.</p></div>
-        <span class="card__arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </div>
-    </article>
-    <article class="card" data-reveal="right" style="--d:250ms">
-      <div class="card__media"><img data-speed="0.1" src="../../Website Assets/03 Images/Product Images/5 Landscape (3x2)/Babalas Wrap – Landscape 3x2.jpg" alt=""></div>
+      <div class="card__media"><img data-speed="0.1" src="../../Website Assets/03 Images/Figma 2026/home-burger-combo.jpg" alt=""></div>
       <div class="card__label label" data-reveal="left" style="--d:500ms">Breakfast</div>
       <div class="card__body">
         <div><h3 class="heading">Babalas? We got you.</h3><p class="body">The Babalas Wrap, Regmaaker &amp; Bacon &amp; Egg Roll.</p></div>
         <span class="card__arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </div>
     </article>
+    <article class="card" data-reveal="right" style="--d:250ms">
+      <div class="card__media"><img data-speed="0.1" src="../../Website Assets/03 Images/Product Images/5 Landscape (3x2)/Full Chicken Meal – Landscape 3x2.jpg" alt=""></div>
+      <div class="card__label label" data-reveal="left" style="--d:500ms">Meal deals</div>
+      <div class="card__body">
+        <div><h3 class="heading">A meal for one or ten.</h3><p class="body">Great food, great value — whatever the size of the crew.</p></div>
+        <span class="card__arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+    </article>
   </div>
 </section>
 
-<!-- REWARDS -->
-<section class="rewards">
+<!-- FEEDBACK — yellow inset block with label bar running off the edge (Figma 2026, replaces rewards) -->
+<section class="rewards" id="feedback">
   <div class="rewards__block">
-    <div class="rewards__bar label" data-reveal="left">Afro's rewards</div>
+    <div class="rewards__bar label" data-reveal="left">We want to hear from you!</div>
     <div class="greet" data-speed="-0.08"><span data-reveal="down" style="--d:100ms">Hello</span><span class="alt" data-reveal="right" style="--d:300ms">Howzit</span><span data-reveal="up" style="--d:500ms">Heita</span></div>
     <div class="rewards__copy" data-reveal="up" style="--d:300ms">
-      <span class="chip label">New</span>
-      <h2 class="heading" data-lines><span class="ln"><span style="--i:0">Regulars get rewarded.</span></span></h2>
-      <p class="body">Loyalty should be measured in quarter chickens. Download the Afro's app, earn on every order &amp; eat free sooner.</p>
-      <ul>
-        <li>01 &nbsp; Free quarter on sign-up</li>
-        <li>02 &nbsp; Points on every order</li>
-        <li>03 &nbsp; Birthday chicken on us</li>
-      </ul>
-      <a class="btn btn--secondary">Join the crew <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <h2 class="heading" data-lines><span class="ln"><span style="--i:0">Kiff or kak? Rate</span></span><span class="ln"><span style="--i:1">your experience.</span></span></h2>
+      <form class="form" data-mock-form>
+        <div class="field"><label for="f-visit">Date of visit</label><input id="f-visit" name="visit" type="date"></div>
+        <fieldset class="field rate"><legend>Rate us</legend><div class="rate__stars"><input type="radio" name="rating" id="r5" value="5"><label for="r5" aria-label="5 stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label><input type="radio" name="rating" id="r4" value="4"><label for="r4" aria-label="4 stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label><input type="radio" name="rating" id="r3" value="3"><label for="r3" aria-label="3 stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label><input type="radio" name="rating" id="r2" value="2"><label for="r2" aria-label="2 stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label><input type="radio" name="rating" id="r1" value="1"><label for="r1" aria-label="1 star"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label></div></fieldset>
+        <div class="field"><label for="f-fb-name">Name</label><input id="f-fb-name" name="name" type="text"></div>
+        <div class="field"><label for="f-fb-email">Email</label><input id="f-fb-email" name="email" type="email"></div>
+        <div class="field field--full"><label for="f-fb-msg">Feedback</label><textarea id="f-fb-msg" name="feedback"></textarea></div>
+        <div class="form__foot"><span></span><button class="btn btn--secondary" type="submit">Send message <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <div class="form__done" tabindex="-1" data-form-done>Lekker — thanks for the feedback.</div>
+      </form>
     </div>
     <div class="rewards__pattern"></div>
   </div>
@@ -345,20 +445,18 @@
 <!-- FOOTER -->
 <footer class="footer">
   <div class="footer__top">
-    <div class="footer__news">
-      <div class="label">Stay in the loop</div>
-      <p class="body">Specials, new shops &amp; the odd lekker surprise. No spam, promise.</p>
-      <div class="footer__field"><div>Your email</div><a class="btn btn--primary">Sign up</a></div>
+    <div>
+      <div class="label">Let's get social</div>
       <div class="footer__social">
-        <span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span>
-        <span><svg class="i" viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></span>
-        <span><svg class="i" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></span>
+        <a href="#" aria-label="Afro's on Facebook"><svg viewBox="0 0 24 24"><path class="fill" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg></a>
+        <a href="#" aria-label="Afro's on Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="fill" cx="17.2" cy="6.8" r="1.1"/></svg></a>
+        <a href="#" aria-label="Afro's on TikTok"><svg viewBox="0 0 24 24"><path class="fill" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg></a>
       </div>
     </div>
     <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
     <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
-      <a class="btn btn--quiet" href="shops.html" style="border-color:#fff;margin-top:16px">All 9 shops <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <a class="btn btn--quiet footer__shops" href="shops.html">View all shops <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
   <div class="footer__mark" data-reveal="up"><img src="../../Website Assets/02 Design System/Afros Design System/assets/Logos/afros-secondary-white.svg" alt=""></div>
   <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span>Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; PAIA</span><span class="chip">Lekker by die see</span></div>

@@ -6,3 +6,5 @@ mockups/renders/
 .claude/
 .vercel/
 .DS_Store
+# Figma page/loader exports (reference only, ~40 MB)
+Figma Export/
