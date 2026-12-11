@@ -38,23 +38,35 @@ def deliver(extra=''):
             f'<a class="deliver__btn" href="#" aria-label="Order on Mr D">{partner_icon("mrd")}Mr D</a>'
             f'<a class="deliver__btn" href="#" aria-label="Order on Uber Eats">{partner_icon("ubereats")}Uber Eats</a></span>')
 
+MBAR_ICONS = {   # phone bottom bar: stroke icons in the svg.i style
+    'menu': '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1-4 3.5-4 7v3h4"/></svg>',
+    'shops': '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    'order': '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 13H6.2zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+}
+
 def header(current):
     link = lambda h, t: f'<a href="{h}" class="is-current" aria-current="page">{t}</a>' if h == current else f'<a href="{h}">{t}</a>'
+    tab = lambda h, t, icon: (f'<a class="mbar__tab" href="{h}"' + (' aria-current="page"' if h == current else '') + f'>{icon}{t}</a>')
     return f'''<!-- HEADER -->
 <header class="header">
-  <button class="header__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span><span></span></button>
   <nav class="nav nav--left">{''.join(link(h, t) for h, t in NAV_L)}</nav>
   <a class="header__badge" href="index.html"><img src="{LOGO}/afros-enclosed-round.svg" alt="Afro's Chicken Shop"></a>
   <nav class="nav nav--right">
     <span class="nav__links">{''.join(link(h, t) for h, t in NAV_R)}</span>
     {deliver()}
+    <button class="header__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span><span></span></button>
   </nav>
 </header>
 <div class="mnav" id="mnav" inert>
   <nav class="mnav__links" aria-label="Main">{''.join(link(h, t) for h, t in NAV_L + NAV_R + [('contact.html', 'Contact')])}</nav>
   <div class="mnav__order"><p class="label">Order online</p>{deliver('deliver--lg')}</div>
 </div>
-<div class="mbar">{deliver('deliver--onblack')}</div>'''
+<nav class="mbar" aria-label="Quick links">
+  {tab('menu.html', 'Menu', MBAR_ICONS['menu'])}
+  {tab('shops.html', 'Shops', MBAR_ICONS['shops'])}
+  <button class="mbar__tab mbar__tab--order" type="button" aria-expanded="false" aria-controls="morder">{MBAR_ICONS['order']}Order</button>
+</nav>
+<div class="morder" id="morder" inert><p class="label">Order online</p>{deliver('deliver--lg')}</div>'''
 
 # Homepage loader (Figma "Loader / 00–10"): colour panels drop in, sauce bottle hops, kitchen messages tick up,
 # bar fills, centre clears, AFRO'S letters drop in pairs, "Heita! Let's eat." sticker, panels lift away.
@@ -301,7 +313,7 @@ def build_menu():
 
 <p class="price-note">Prices shown in shops are correct — online prices are being updated.</p>
 
-{DRAWER.format(flavours=flavours, deliver=deliver())}
+{DRAWER.format(flavours=flavours, mrd=partner_icon("mrd"), uber=partner_icon("ubereats"))}
 
 {ORDER_BAND}'''
     page('menu.html', 'Menu', main, css, MENU_JS)
@@ -380,7 +392,12 @@ MENU_CSS = r'''
   .drawer__crumb span:last-child { overflow: hidden; text-overflow: ellipsis; }
   .drawer__close { all: unset; flex: none; width: 48px; height: 48px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; transition: transform .35s var(--ease); }
   .drawer__close:hover { transform: rotate(90deg); }
-  .drawer__close:focus-visible, .drawer__nav a:focus-visible, .seg button:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+  .drawer__tools { flex: none; display: flex; gap: var(--space-2); }
+  .drawer__step { flex: none; width: 48px; height: 48px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; }
+  .drawer__step svg { transition: transform .35s var(--ease); }
+  #drawerPrev:hover svg { transform: translateX(-4px); }
+  #drawerNext:hover svg { transform: translateX(4px); }
+  .drawer__close:focus-visible, .drawer__step:focus-visible, .drawer__nav a:focus-visible, .seg button:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
   .drawer__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5) var(--space-6) var(--space-6); }
   .drawer__content { transition: opacity .3s var(--ease), transform .3s var(--ease); }
   .drawer__content.is-swap { opacity: 0; transform: translateX(24px); }
@@ -403,14 +420,17 @@ MENU_CSS = r'''
   .drawer .flavours button { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 4px; font-weight: 700; font-size: 10px; letter-spacing: .1em; padding: 4px; border: 2px solid transparent; }
   .drawer .flavours button img { width: 64px; height: 64px; }
   .drawer .flavours button[aria-pressed="true"] { border-color: var(--black); }
-  .drawer__buy { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--black); }
+  .drawer__buy { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--black); }
   .drawer__price { font-weight: 900; font-size: 32px; letter-spacing: .04em; }
   .drawer__nav { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--black); }
-  .drawer__nav a { display: grid; gap: 6px; padding: var(--space-4) var(--space-6); cursor: pointer; transition: background-color .3s var(--ease); }
-  .drawer__nav a + a { border-left: 2px solid var(--black); text-align: right; justify-items: end; }
+  .drawer__nav a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-6); transition: background-color .3s var(--ease); }
+  .drawer__nav a + a { border-left: 2px solid var(--black); }
   .drawer__nav a:hover { background: var(--yellow); }
+  .drawer__nav a > span { display: grid; gap: 6px; }
+  .drawer__nav .deliver__logo { width: 40px; height: 40px; flex: none; border-radius: var(--radius); }
   .drawer__nav .label { color: var(--ink-muted); }
-  .drawer__nav strong { font-weight: 900; font-size: 16px; letter-spacing: .04em; }
+  .drawer__nav a:hover .label { color: var(--black); }
+  .drawer__nav strong { font-weight: 900; font-size: 18px; letter-spacing: .06em; text-transform: uppercase; }
   .is-static .drawer__panel, .is-static .drawer__scrim, .is-static .drawer__media img { transition: none; }
   @media (prefers-reduced-motion: reduce) { .cats__track { scroll-behavior: auto; } }
   @media (max-width: 1100px) {
@@ -448,7 +468,11 @@ MENU_CSS = r'''
     .drawer .flavours button img { width: 52px; height: 52px; }
     .drawer__price { font-size: 26px; }
     .drawer__nav a { padding: var(--space-3) var(--gutter); }
-    .drawer__nav strong { font-size: 13px; }
+    .drawer__nav strong { font-size: 14px; }
+    .drawer__nav a { gap: var(--space-2); }
+    .drawer__nav .deliver__logo { width: 32px; height: 32px; }
+    .drawer__nav .label { font-size: 10px; letter-spacing: .06em; white-space: nowrap; }
+    .drawer__step, .drawer__close { width: 40px; height: 40px; }
   }
 '''
 
@@ -458,7 +482,11 @@ DRAWER = '''<!-- PRODUCT DRAWER — filled from the clicked card's data attribut
   <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerName" data-lenis-prevent>
     <div class="drawer__bar">
       <nav class="drawer__crumb label" aria-label="Breadcrumb"><span>Menu</span><span aria-hidden="true">→</span><span id="drawerCrumb"></span></nav>
-      <button class="drawer__close" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="drawer__tools">
+        <a class="drawer__step" id="drawerPrev"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+        <a class="drawer__step" id="drawerNext"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+        <button class="drawer__close" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
     </div>
     <div class="drawer__body">
       <div class="drawer__content" id="drawerContent">
@@ -470,18 +498,18 @@ DRAWER = '''<!-- PRODUCT DRAWER — filled from the clicked card's data attribut
         <div class="drawer__opt" id="drawerChoice"><span class="label">Grilled or crispy panko</span>
           <div class="seg" role="group" aria-label="Grilled or crispy"><button aria-pressed="true">Grilled</button><button aria-pressed="false">Crispy panko</button></div></div>
         <div class="drawer__opt" id="drawerSauce"><span class="label">Your Afro's flavour</span><ul class="flavours">{flavours}</ul></div>
-        <div class="drawer__buy"><span class="drawer__price" id="drawerPrice"></span>{deliver}</div>
+        <div class="drawer__buy"><span class="drawer__price" id="drawerPrice"></span></div>
       </div>
     </div>
-    <nav class="drawer__nav" aria-label="More products">
-      <a id="drawerPrev"><span class="label">← Prev</span><strong></strong></a>
-      <a id="drawerNext"><span class="label">Next →</span><strong></strong></a>
+    <nav class="drawer__nav" aria-label="Order this product">
+      <a href="#" aria-label="Order now on Mr D">{mrd}<span><span class="label">Order now on</span><strong>Mr D</strong></span></a>
+      <a href="#" aria-label="Order now on Uber Eats">{uber}<span><span class="label">Order now on</span><strong>Uber Eats</strong></span></a>
     </nav>
   </aside>
 </div>'''
 
 MENU_JS = r'''
-// Menu page: category strip + scroll-spy, product drawer (hash per product, Prev/Next, grilled/crispy + flavour pickers)
+// Menu page: category strip + scroll-spy, product drawer (hash per product, Prev/Next arrows, grilled/crispy + flavour pickers, order bar)
 (() => {
   const { isStatic } = window.afros;
   const root = document.documentElement;
@@ -511,8 +539,9 @@ MENU_JS = r'''
     $('drawerTag').hidden = !d.tag; $('drawerTag').textContent = d.tag; $('drawerPrice').textContent = d.price;
     $('drawerChoice').hidden = d.choice !== '1'; $('drawerSauce').hidden = d.sauce !== '1';
     const p = cards[(i - 1 + cards.length) % cards.length], n = cards[(i + 1) % cards.length];
-    $('drawerPrev').href = '#' + slugOf(p); $('drawerPrev').querySelector('strong').textContent = nameOf(p);
-    $('drawerNext').href = '#' + slugOf(n); $('drawerNext').querySelector('strong').textContent = nameOf(n);
+    [[$('drawerPrev'), p, 'Previous'], [$('drawerNext'), n, 'Next']].forEach(([a, c, dir]) => {
+      a.href = '#' + slugOf(c); a.title = `${dir}: ${nameOf(c)}`; a.setAttribute('aria-label', a.title);
+    });
     drawer.querySelector('.drawer__body').scrollTop = 0;
     idx = i;
   };

@@ -53,7 +53,7 @@
       burger.setAttribute('aria-expanded', String(open));
       burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       mnav.classList.toggle('is-open', open); mnav.inert = !open;
-      [...document.body.children].forEach((el) => { if (el !== mnav && !el.classList.contains('header') && el.tagName !== 'SCRIPT') el.inert = open; });
+      [...document.body.children].forEach((el) => { if (el !== mnav && el.id !== 'morder' && !el.classList.contains('header') && el.tagName !== 'SCRIPT') el.inert = open; });
       root.classList.toggle('is-locked', open); root.style.overflow = open ? 'hidden' : '';
       if (open) afros.lenis?.stop(); else afros.lenis?.start();
     };
@@ -61,6 +61,19 @@
     mnav.addEventListener('click', (e) => { if (e.target.closest('a')) setNav(false); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && mnav.classList.contains('is-open')) { setNav(false); burger.focus(); } });
     matchMedia('(min-width: 1281px)').addEventListener('change', (e) => { if (e.matches) setNav(false); });
+  }
+
+  // Phone bottom bar: Order tab slides the Mr D / Uber Eats sheet up from behind the bar
+  const orderTab = document.querySelector('.mbar__tab--order'), morder = document.getElementById('morder');
+  if (orderTab && morder) {
+    const setOrder = (open) => {
+      orderTab.setAttribute('aria-expanded', String(open));
+      morder.classList.toggle('is-open', open); morder.inert = !open;
+    };
+    orderTab.addEventListener('click', () => setOrder(orderTab.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', (e) => { if (!e.target.closest('.mbar, .morder')) setOrder(false); });
+    morder.addEventListener('click', (e) => { if (e.target.closest('a')) setOrder(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && morder.classList.contains('is-open')) { setOrder(false); orderTab.focus(); } });
   }
 
   // Entrance reveals + dash draw + heading line masks (start once the loader lifts)

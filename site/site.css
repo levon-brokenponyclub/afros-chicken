@@ -53,9 +53,9 @@
   .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 3px; background: currentColor;
                   transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
   .nav a:hover::after { transform: scaleX(1); }
-  .nav--right { gap: var(--space-3); justify-content: flex-end; }
+  .nav--right { grid-column: 3; gap: var(--space-3); justify-content: flex-end; }
   .nav--right .nav__links { display: flex; align-items: center; gap: 44px; margin-right: var(--space-3); }
-  .header__badge { justify-self: center; align-self: start; margin-top: 12px; width: 152px; height: 152px; border-radius: 50%;
+  .header__badge { grid-column: 2; justify-self: center; align-self: start; margin-top: 12px; width: 152px; height: 152px; border-radius: 50%;
                    background: var(--yellow); display: grid; place-items: center; transition: all .35s var(--ease); }
   .header__badge img { width: 132px; height: 132px; transition: all .35s var(--ease); }
   .header .btn { height: 48px; padding: 0 var(--space-4); transition: color .35s var(--ease), background-color .35s var(--ease), border-color .35s var(--ease); }
@@ -68,17 +68,17 @@
   .header.is-stuck .header__badge img { width: 100px; height: 100px; }
   .header.is-stuck .btn--secondary { background: var(--yellow); color: var(--black); border-color: var(--yellow) !important; }
   .header.is-stuck .btn--secondary::before { background: var(--white); }
-  /* Burger + full-screen nav (≤1280px, where the split nav no longer fits) */
-  .header__burger { all: unset; display: none; justify-self: start; width: 48px; height: 48px; place-content: center; gap: 6px; cursor: pointer;
-                    background: var(--black); color: var(--yellow); transition: background-color .35s var(--ease), color .35s var(--ease); }
-  .header__burger span { display: block; width: 22px; height: 3px; background: currentColor; transition: transform .35s var(--ease), opacity .2s var(--ease); }
-  .header__burger:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-  .header.is-stuck .header__burger { background: var(--yellow); color: var(--black); }
+  /* Burger + full-screen nav (≤1280px, where the split nav no longer fits) — bare lines at the far right, after the order buttons */
+  .header__burger { all: unset; display: none; flex: none; width: 48px; height: 48px; margin-right: -11px; place-content: center; gap: 6px; cursor: pointer;
+                    color: var(--black); transition: color .35s var(--ease); }
+  .header__burger span { display: block; width: 26px; height: 3px; background: currentColor; transition: transform .35s var(--ease), opacity .2s var(--ease); }
+  .header__burger:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+  .header.is-stuck .header__burger { color: var(--yellow); }
   .header__burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
   .header__burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
   .header__burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
   .mnav { display: none; }
-  .mbar { display: none; }
+  .mbar, .morder { display: none; }
   /* Footer */
   .footer { background: var(--black); color: var(--white); padding: var(--space-8) var(--gutter) var(--space-6); }
   .footer__top { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.2fr; gap: var(--space-6); padding-bottom: var(--space-7); }
@@ -283,10 +283,25 @@
     .header .deliver { display: none; }
     .mnav { padding-top: 136px; }
     .mnav__links { font-size: 36px; }
-    .mbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--black);
-            padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom)); }
-    .mbar .deliver { display: grid; grid-template-columns: 1fr 1fr; }
-    .mbar .deliver__btn { justify-content: center; }
+    /* Phone bottom bar: Menu · Shops · Order (Order slides up the Mr D / Uber Eats sheet from behind the bar) */
+    .mbar { display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--black);
+            padding-bottom: env(safe-area-inset-bottom); }
+    .mbar__tab { all: unset; position: relative; height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+                 color: var(--white); font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; transition: color .3s var(--ease), background-color .3s var(--ease); }
+    .mbar__tab + .mbar__tab { border-left: 1px solid rgba(255,255,255,.18); }
+    .mbar__tab svg.i { color: var(--yellow); }
+    .mbar__tab[aria-current="page"] { color: var(--yellow); }
+    .mbar__tab[aria-current="page"]::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--yellow); }
+    .mbar__tab:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+    .mbar__tab--order { background: var(--yellow); color: var(--black); border-left: 0 !important; }
+    .mbar__tab--order svg.i { color: var(--black); }
+    .mbar__tab--order[aria-expanded="true"] { background: var(--white); }
+    .morder { display: grid; gap: var(--space-3); position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 44;
+              background: var(--yellow); color: var(--black); padding: var(--space-4) var(--gutter); border-top: 2px solid var(--black);
+              visibility: hidden; transform: translateY(calc(100% + 64px)); transition: transform .45s var(--ease), visibility 0s linear .45s; }
+    .morder.is-open { visibility: visible; transform: none; transition: transform .45s var(--ease); }
+    .morder .deliver { display: grid; grid-template-columns: 1fr 1fr; }
+    .morder .deliver__btn { justify-content: center; padding: 0 12px; }
     .deliver--lg { flex-wrap: wrap; }
     .label { font-size: 11px; }
     .heading { font-size: 32px; }
