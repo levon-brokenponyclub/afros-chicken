@@ -8,3 +8,4 @@ mockups/renders/
 .DS_Store
 # Figma page/loader exports (reference only, ~40 MB)
 Figma Export/
+mockups/_build/.video-cache/

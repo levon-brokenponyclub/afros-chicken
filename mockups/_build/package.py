@@ -4,13 +4,14 @@ Run:  python3 mockups/_build/package.py   → mockups/afros-homepage-v1.zip (fol
                                           → site/ at the project root (same files, unzipped) — the folder Vercel serves
                                           → site/tracker/ copied from tracker/ (project tracker, not in the ZIP)
 """
-import os, re, shutil, unicodedata, zipfile, pathlib, tempfile
+import os, re, shutil, subprocess, unicodedata, zipfile, pathlib, tempfile
 from PIL import Image
 
 SITE = pathlib.Path(__file__).resolve().parent.parent / 'homepage-v1'
 OUT_ZIP = SITE.parent / 'afros-homepage-v1.zip'
 OUT_DIR = SITE.parent.parent / 'site'   # generated: wiped and rewritten on every run
 TRACKER = SITE.parent.parent / 'tracker'
+VIDEO_CACHE = SITE.parent / '_build' / '.video-cache'   # web encodes, reused while the source is unchanged
 PAGES = ['index.html', 'menu.html', 'about.html', 'shops.html', 'functions.html', 'franchising.html', 'b2b.html', 'careers.html', 'contact.html']
 TEXT = PAGES + ['site.css']
 REF = re.compile(r'"(\.\./\.\./Website Assets/[^"]+)"')
@@ -25,12 +26,25 @@ def dest_for(ref):
     if '/font/' in ref: return f'assets/fonts/{name}'
     if '/Logos/' in ref: return f'assets/logos/{name}'
     if '/Patterns/' in ref: return f'assets/patterns/{name}'
+    if '/06 Videos/' in ref: return f'assets/video/{slug(name)}'
     if 'Current site' in ref: return f'assets/images/site/{slug(name)}'
     kind = 'products' if 'Delivery grey' in ref else 'menu' if 'Portrait' in ref else 'feature'
     return f'assets/images/{kind}/' + re.sub(r'-(delivery-grey|landscape-3x2|portrait-4x5)(?=\.)', '', slug(name))
 
+def encode_video(src, d):
+    """Hero videos → 1080p H.264, capped bitrate, moov first (fast start). Cached by source mtime."""
+    VIDEO_CACHE.mkdir(exist_ok=True)
+    cached = VIDEO_CACHE / f'{int(os.path.getmtime(src))}-{os.path.basename(d)}'
+    if not cached.exists():
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', "scale=-2:'min(1080,ih)'",
+                        '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-maxrate', '3M', '-bufsize', '6M',
+                        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(cached)], check=True)
+    shutil.copy2(cached, d)
+
 def copy_asset(src, d):
     os.makedirs(os.path.dirname(d), exist_ok=True)
+    if '/assets/video/' in d:
+        return encode_video(src, d)
     if not d.split('/assets/')[1].startswith('images/'):
         return shutil.copy2(src, d)
     im = Image.open(src)
