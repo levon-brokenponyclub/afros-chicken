@@ -697,7 +697,7 @@ SHOPS = [  # live afroschicken.co.za/afros-shops (Dec 2026)
   ('Pinetown', '161 Josiah Gumede Rd, Pinetown', '9am – 5:30pm', '031 701 2272'),
   ('Durban North', 'Shop 8A, 8-12 Mackeurtan Ave, Durban North', '8am – 8pm', '031 020 3747'),
   ('Umdloti', 'Umdloti Centre, South Beach Road, next to Total Garage', '8am – 8pm', '031 020 2251'),
-  ('Montana', 'BP Montana, 369 Serissa Rd, Montana, Pretoria', 'TBC', 'TBC'),   # Figma 2026: hours & phone still TBC
+  ('Montana', 'BP Montana, 369 Serissa Rd, Sinoville, Pretoria, 0129', 'Wed, Fri & Sat 8am – 9pm\nMon, Tue, Thu & Sun 8am – 8pm', '012 002 6757'),
 ]
 SOON = [  # Figma 2026
   ('Salt Rock', 'KwaZulu-Natal', 'Coming soon'),
@@ -712,7 +712,7 @@ def build_shops():
       <h2 class="shop__name">{e(n)}</h2>
       <dl>
         <div><dt class="label">Address</dt><dd>{e(a)}</dd></div>
-        <div><dt class="label">Trading hours</dt><dd>{e(h)}</dd></div>
+        <div><dt class="label">Trading hours</dt><dd>{'<br>'.join(e(x) for x in h.split(chr(10)))}</dd></div>
         <div><dt class="label">Telephone</dt><dd>{f'<a href="tel:{t.replace(" ", "")}">{t}</a>' if t[0].isdigit() else f'<a>{t}</a>'}</dd></div>
       </dl>
       <footer><a class="btn btn--secondary" href="https://www.google.com/maps/search/?api=1&amp;query={quote_plus("Afro's Chicken " + a)}" target="_blank" rel="noopener">{ARROW}Directions</a>{deliver()}</footer>
