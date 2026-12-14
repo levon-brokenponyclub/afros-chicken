@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="site.css">
 <style>
 
-  /* Hero — full-bleed looping video (06 Videos / 04-hero-option) over a still poster; fades in once it plays */
+  /* Hero — full-bleed looping video (06 Videos / 01-afros-hero-rough-cut) over a still poster; fades in once it plays */
   .hero { --hero-h: 780px; position: relative; height: var(--hero-h); overflow: hidden; background: #222; }
   .hero__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
@@ -315,11 +315,10 @@
 <!-- HERO (full-bleed video; poster still shown in ?static) -->
 <section class="hero">
   <img class="hero__poster" src="assets/images/feature/half-chicken-and-chips.jpg" alt="">
-  <video class="hero__video" src="assets/video/04-hero-option.mp4" autoplay loop muted playsinline preload="auto" aria-hidden="true"></video>
+  <video class="hero__video" src="assets/video/01-afros-hero-rough-cut.mp4" autoplay loop muted playsinline preload="auto" aria-hidden="true"></video>
   <div class="hero__tag label" data-reveal="left" style="--d:400ms">Grilling lekker since 2012</div>
   <div class="hero__ctrl" data-reveal="up" style="--d:700ms">
     <button id="heroPlay" aria-label="Pause video"><span><svg class="i" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></span></button>
-    <button id="heroMute" aria-label="Unmute video"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></span></button>
   </div>
 </section>
 
@@ -521,19 +520,12 @@
   addEventListener('load', () => { hsLayout(); hsUpdate(); });
   onScroll(hsUpdate);
 
-  // Hero video controls — pause/play and mute
-  let playing = true, muted = true;
+  // Hero video control — pause/play (always muted)
+  let playing = true;
   document.getElementById('heroPlay').addEventListener('click', (e) => {
     playing = !playing; playing ? vid.play() : vid.pause();
     e.currentTarget.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
     e.currentTarget.querySelector('svg').innerHTML = playing ? '<path d="M9 6v12M15 6v12"/>' : '<path d="M8 5l11 7-11 7z"/>';
-  });
-  document.getElementById('heroMute').addEventListener('click', (e) => {
-    muted = !muted; vid.muted = muted;
-    e.currentTarget.setAttribute('aria-label', muted ? 'Unmute video' : 'Mute video');
-    e.currentTarget.querySelector('svg').innerHTML = muted
-      ? '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/>'
-      : '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>';
   });
 })();
 </script>

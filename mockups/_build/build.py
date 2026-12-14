@@ -912,9 +912,15 @@ def build_franchising():
 
 <section class="block block--yellow">
   <div class="invest">
-    <div><div class="label">Investment</div><div class="dash"></div><p class="invest__fig" data-reveal="up"><small>Up to</small> R1.3m</p></div>
-    <p class="prose" data-reveal="up" style="color:#000;font-size:24px">A full-service shop can be opened for under R1m, including capex, fees &amp; working capital.</p>
-    <div class="invest__docs" data-reveal="up"><a class="btn btn--secondary" href="#">{ARROW}Brochure</a></div>
+    <div><div class="label">Investment</div><div class="dash"></div><p class="invest__fig" data-reveal="up"><small>Up to</small>R1.3m</p></div>
+    <div class="invest__body" data-reveal="up">
+    <div class="prose invest__copy">
+      <p class="invest__lead">This is for a full-service shop and includes all CapEx fees, working capital, and VAT.</p>
+      <p>We provide full training and ongoing support.</p>
+      <p>Previous experience in the QSR industry is advantageous, but not a deal breaker.</p>
+    </div>
+    <a class="btn btn--secondary" href="#">{ARROW}Landlord brochure</a>
+    </div>
   </div>
 </section>
 
@@ -925,7 +931,6 @@ def build_franchising():
       {lines_h(["Let's talk."], 'title title--md')}
       <div class="mails" style="margin-top:40px;grid-template-columns:1fr">
         <a class="mail" href="mailto:franchising@afroschicken.co.za"><span class="label">Franchising</span><strong>franchising@afroschicken.co.za</strong></a>
-        <a class="mail" href="mailto:mike@afroschicken.co.za"><span class="label">Mike</span><strong>mike@afroschicken.co.za</strong></a>
       </div>
     </div>
     {form([('text', 'name', 'Your name'), ('text', 'phone', 'Phone'), ('full', 'email', 'Email'),
@@ -935,12 +940,15 @@ def build_franchising():
   </div>
 </section>'''
     css = '''
-  .invest { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-7); align-items: end; }
+  .invest { display: grid; grid-template-columns: auto minmax(0, 560px); justify-content: space-between; gap: var(--space-7); align-items: end; }
   .invest__fig { font-weight: 900; font-size: 160px; line-height: .85; letter-spacing: .01em; white-space: nowrap; }
-  .invest__fig small { font-size: .25em; letter-spacing: .04em; margin-right: .2em; }
-  .invest__docs { display: grid; gap: var(--space-3); }
-  @media (max-width: 1100px) { .invest { grid-template-columns: 1fr; gap: var(--space-5); } .invest__fig { font-size: 120px; } .invest__docs { justify-items: start; } }
-  @media (max-width: 760px) { .invest__fig { font-size: 88px; } }
+  .invest__fig small { display: block; font-size: 28px; line-height: 1; letter-spacing: .12em; font-weight: 700; margin-bottom: var(--space-3); }
+  .invest__body { display: grid; gap: var(--space-5); justify-items: start; }
+  .invest__copy { color: var(--black); }
+  .invest__copy p + p { margin-top: var(--space-3); }
+  .invest__copy .invest__lead { font-weight: 900; font-size: 24px; line-height: 1.05; letter-spacing: .04em; }
+  @media (max-width: 1100px) { .invest { grid-template-columns: 1fr; gap: var(--space-5); } .invest__fig { font-size: 120px; } }
+  @media (max-width: 760px) { .invest__fig { font-size: 88px; } .invest__fig small { font-size: 20px; } }
 '''
     page('franchising.html', 'Franchising', main, css)
 
