@@ -200,6 +200,7 @@
   /* Numbered tiles (3-up) */
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
   .tiles--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tiles--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .tile { border: 2px solid var(--black); border-radius: var(--radius); padding: var(--space-5); display: grid; align-content: start; gap: var(--space-3); background: var(--white);
           transition: background-color .35s var(--ease), transform .35s var(--ease); }
   .tile:hover { background: var(--yellow); transform: translateY(-6px); }
@@ -265,7 +266,8 @@
     .title { font-size: 64px; } .title--md { font-size: 44px; }
     .statement { font-size: 64px; }
     .split { grid-template-columns: 1fr; gap: var(--space-6); }
-    .tiles, .tiles--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles, .tiles--4, .tiles--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles--5 > :last-child { grid-column: 1 / -1; }
     .order-band { flex-direction: column; align-items: flex-start; }
     .order-band .heading { font-size: 44px; }
     .footer { padding-top: 72px; }
@@ -314,7 +316,7 @@
     .statement { font-size: 44px; }
     .statement em { -webkit-text-stroke-width: 2px; }
     .prose { font-size: 17px; }
-    .tiles, .tiles--4, .mails, .form { grid-template-columns: 1fr; }
+    .tiles, .tiles--4, .tiles--5, .mails, .form { grid-template-columns: 1fr; }
     .tile { padding: var(--space-4); }
     .mail { padding: var(--space-4); }
     .mail strong { font-size: 18px; }

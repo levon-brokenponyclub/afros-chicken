@@ -830,7 +830,7 @@ def build_functions():
       <div class="label">Big or small, home or office</div><div class="dash"></div>
       {lines_h(['We bring', 'the gees.'], 'title title--md')}
       <div class="prose" data-reveal="up" style="margin-top:32px">
-        <p>Our gazebo set up is perfect for big &amp; small events or functions at your home or office.</p>
+        <p>You have enough to organise. Leave the food to us. Our gazebo set up is perfect for big &amp; small events or functions at your home or office.</p>
         <p>See us at the <strong>Shark Tank</strong> and <strong>Kingsmead Cricket Grounds</strong>.</p>
       </div>
     </div>
@@ -839,11 +839,12 @@ def build_functions():
 
 <section class="block block--panel">
   {head_block('We bring the gees', ['Any excuse', 'for a jol'])}
-  <div class="tiles tiles--4">
+  <div class="tiles tiles--5">
     <article class="tile" data-reveal="up" style="--d:0ms"><span class="tile__num">01</span><h3 class="tile__title">Birthdays</h3><p class="prose">From your gogo's 80th to the kids' party.</p></article>
     <article class="tile" data-reveal="up" style="--d:100ms"><span class="tile__num">02</span><h3 class="tile__title">Weddings</h3><p class="prose">Feed the whole family, aunties included.</p></article>
     <article class="tile" data-reveal="up" style="--d:200ms"><span class="tile__num">03</span><h3 class="tile__title">Year-end parties</h3><p class="prose">At the office or at home — we set up on site.</p></article>
-    <article class="tile" data-reveal="up" style="--d:300ms"><span class="tile__num">04</span><h3 class="tile__title">Sports days</h3><p class="prose">As seen at the Shark Tank &amp; Kingsmead.</p></article>
+    <article class="tile" data-reveal="up" style="--d:300ms"><span class="tile__num">04</span><h3 class="tile__title">Sports events</h3><p class="prose">As seen at the Shark Tank &amp; Kingsmead.</p></article>
+    <article class="tile" data-reveal="up" style="--d:400ms"><span class="tile__num">05</span><h3 class="tile__title">School events</h3><p class="prose">Fun days, sports days, fundraisers &amp; matric farewells, sorted.</p></article>
   </div>
 </section>
 
@@ -962,6 +963,7 @@ def build_b2b():
       <div class="label">B2B</div><div class="dash"></div>
       {lines_h(['A brand people', 'will queue for.'], 'title title--md')}
       <p class="prose" data-reveal="up" style="margin-top:32px">Afro's partners with food service companies to bring a fresh, branded alternative into existing canteens — helping you <strong>increase engagement, boost spend and strengthen client retention.</strong></p>
+      <p class="prose" data-reveal="up" style="margin-top:20px">Afro's is proud to currently partner with <strong>Eat Fresh</strong>, a division of <strong>Tsebo</strong>, who operate Afro's counters in several of their corporate canteens.</p>
     </div>
     <div class="media media--43" data-reveal="up"><img src="{FIG.format('b2b-people')}" alt="Friends sharing a meal in an Afro's shop"></div>
   </div>
@@ -1014,7 +1016,7 @@ def build_b2b():
       <p class="prose" data-reveal="up" style="margin-top:32px;color:#000">Launch Afro's as a short-term activation. Let's partner and bring something new to your clients — without changing your core operation.</p>
     </div>
     <div class="mails" style="grid-template-columns:1fr" data-reveal="up">
-      <a class="mail" href="mailto:mike@afroschicken.co.za" style="background:var(--white)"><span class="label">Contact</span><strong>mike@afroschicken.co.za</strong></a>
+      <a class="mail" href="mailto:info@afroschicken.co.za" style="background:var(--white)"><span class="label">Contact</span><strong>info@afroschicken.co.za</strong></a>
     </div>
   </div>
 </section>'''
@@ -1088,8 +1090,7 @@ def build_contact():
       <div class="mails" style="margin-top:40px">
         <a class="mail" href="mailto:info@afroschicken.co.za"><span class="label">General enquiries</span><strong>info@afroschicken.co.za</strong></a>
         <a class="mail" href="mailto:franchising@afroschicken.co.za"><span class="label">Franchising</span><strong>franchising@afroschicken.co.za</strong></a>
-        <a class="mail" href="mailto:functions@afroschicken.co.za"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
-        <a class="mail" href="mailto:mike@afroschicken.co.za"><span class="label">B2B</span><strong>mike@afroschicken.co.za</strong><span class="label">Retail</span></a>
+        <a class="mail" href="mailto:functions@afroschicken.co.za" style="grid-column:1 / -1"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
       </div>
     </div>
     {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'),
