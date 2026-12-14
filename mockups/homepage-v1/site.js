@@ -12,12 +12,12 @@
     scrollOffset: () => -80,            // pages with extra sticky bars override this
   };
 
-  // Loader (homepage only): the CSS sequence in index.html runs ~4.8s; once the page has loaded (max 8s) the panels lift
+  // Loader (homepage only): the CSS sequence in index.html runs ~1.9s; once the page has loaded (max 6s) the panels lift
   // and afrosLoaderDone resolves. Pages without #loader, ?static and reduced motion resolve at once.
   window.afrosLoaderDone = new Promise((resolve) => {
     const el = document.getElementById('loader');
     if (!el || isStatic || reduced) { el?.remove(); return resolve(); }
-    const SEQ = 4800, MAX = 8000, t0 = performance.now();
+    const SEQ = 1900, MAX = 6000, t0 = performance.now();
     let loaded = document.readyState === 'complete';
     addEventListener('load', () => { loaded = true; });
     const finish = () => {

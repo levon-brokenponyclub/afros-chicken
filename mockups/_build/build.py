@@ -68,9 +68,9 @@ def header(current):
 </nav>
 <div class="morder" id="morder" inert><p class="label">Order online</p>{deliver('deliver--lg')}</div>'''
 
-# Homepage loader (Figma "Loader / 00–10"): colour panels drop in, sauce bottle hops, kitchen messages tick up,
-# bar fills, centre clears, AFRO'S letters drop in pairs, "Heita! Let's eat." sticker, panels lift away.
-# Letter + bottle SVGs exported from Figma into _build/loader/; positions are Figma frame-10 px on a 1920×1080 stage.
+# Homepage loader (Figma "Loader / 00–10", logo frames only): colour panels drop in, AFRO'S letters drop in three
+# groups (AF · RO · 'S™), panels lift away. Letter SVGs exported from Figma into _build/loader/;
+# positions are Figma frame-10 px on a 1920×1080 stage.
 LOADER_DIR = pathlib.Path(__file__).resolve().parent / 'loader'
 LETTERS = [('a', 354, 412, 1), ('f', 630, 413, 1), ('r', 823, 412, 2), ('o', 1042, 411, 2),
            ('apostrophe', 1272, 392, 3), ('s', 1320, 410, 3), ('t', 1506, 411, 3), ('m', 1528, 411, 3)]
@@ -83,20 +83,12 @@ def loader():
     width = lambda n: re.search(r'width="(\d+)"', (LOADER_DIR / f'{n}.svg').read_text())[1]
     letters = ''.join(f'<span class="loader__letter" style="--x:{x};--y:{y};--w:{width(n)};--g:{g}">{loader_svg(n, "loader__glyph")}</span>'
                       for n, x, y, g in LETTERS)
-    msgs = ['Firing up the grill…', 'Basting the chicken. Lekker.', 'Someone tasted the sauce. Starting over.']
     return f'''<!-- LOADING SCREEN (homepage only, Figma "Loader / 00–10") — styles in index.html, timing in site.js -->
 <div class="loader" id="loader" role="status" aria-label="Loading Afro's Chicken">
   <div class="loader__panels" aria-hidden="true">{''.join(f'<i style="--i:{i}"></i>' for i in range(5))}</div>
   <div class="loader__stage">
-    <div class="loader__ui">
-      {loader_svg('bottle', 'loader__bottle')}
-      <div class="loader__msgs">{''.join(f'<span class="loader__msg" style="--i:{i}">{e(m)}</span>' for i, m in enumerate(msgs))}</div>
-      <div class="loader__bar"><span></span></div>
-    </div>
     <div class="loader__mark" aria-hidden="true">{letters}</div>
-    <div class="loader__done">Heita! Let&#39;s eat.</div>
   </div>
-  <div class="loader__shout">Howzit!</div>
 </div>'''
 
 LOADER = loader()
@@ -197,10 +189,17 @@ def page(slug, title, main, css='', js='', current=None):
     (SITE / slug).write_text(doc)
     print('wrote', slug, len(doc))
 
+def store_field():
+    """Homepage feedback form: store picker, grouped by region, built from SHOPS."""
+    groups = ''.join(f'<optgroup label="{r}">' + ''.join(f'<option>{e(n)}</option>' for n, a, *_ in SHOPS if region_of(a) == r) + '</optgroup>'
+                     for r in REGIONS)
+    return (f'<div class="field field--full"><label for="f-fb-store">Store</label><select id="f-fb-store" name="store">'
+            f'<option value="" selected disabled>Choose a store</option>{groups}<option>I\'d prefer not to say</option></select></div>')
+
 def refresh_index():
     p = SITE / 'index.html'
     s = p.read_text()
-    for name, body in (('loader', LOADER), ('header', header('index.html')), ('footer', FOOTER)):
+    for name, body in (('loader', LOADER), ('header', header('index.html')), ('footer', FOOTER), ('stores', store_field())):
         s, n = re.subn(rf'(<!-- @partial {name} -->\n).*?(<!-- /@partial -->)', lambda m: m.group(1) + body + '\n' + m.group(2), s, flags=re.S)
         assert n == 1, name
     p.write_text(s)
