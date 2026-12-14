@@ -704,14 +704,12 @@ SOON = [  # Figma 2026
   ('Salt Rock', 'KwaZulu-Natal', 'Coming soon'),
   ('Durban CBD', 'KwaZulu-Natal', 'Coming soon'),
 ]
-REGIONS = ['KwaZulu-Natal', 'Pretoria']   # finder tabs; a shop's region = Pretoria if its address says so
+REGIONS = ['KwaZulu-Natal', 'Pretoria']   # a shop's region = Pretoria if its address says so; finder tabs = All + these
 def region_of(address): return 'Pretoria' if 'Pretoria' in address else 'KwaZulu-Natal'
 def build_shops():
     from urllib.parse import quote_plus
-    num = {r: 0 for r in REGIONS}
-    def n_in(r): num[r] += 1; return num[r]
-    cards = '\n'.join(f'''    <article class="shop" data-shop data-region="{region_of(a)}" data-q="{e((n + ' ' + a).lower())}" data-reveal="up" style="--d:{(i % 3) * 90}ms"{'' if region_of(a) == REGIONS[0] else ' hidden'}>
-      <header><span class="shop__num">{n_in(region_of(a)):02d}</span>{'<span class="shop__badge">Open 24/7</span>' if '24' in h else ''}</header>
+    cards = '\n'.join(f'''    <article class="shop" data-shop data-region="{region_of(a)}" data-q="{e((n + ' ' + a).lower())}" data-reveal="up" style="--d:{(i % 3) * 90}ms">
+      <header><span class="shop__num">{i + 1:02d}</span>{'<span class="shop__badge">Open 24/7</span>' if '24' in h else ''}</header>
       <h2 class="shop__name">{e(n)}</h2>
       <dl>
         <div><dt class="label">Address</dt><dd>{e(a)}</dd></div>
@@ -766,7 +764,7 @@ def build_shops():
     .finder { flex-wrap: wrap; }
     .finder__search { flex-basis: 100%; max-width: none; }
     .finder__region { height: 40px; padding: 0 12px; font-size: 11px; letter-spacing: .1em; }
-    .finder__count { font-size: 11px; letter-spacing: .1em; }
+    .finder__count { display: none; }   /* three tabs fill the row on phones */
     .shops, .soon { grid-template-columns: 1fr; }
     .shop, .soon li { padding: var(--space-4); }
     .shop__name { font-size: 32px; }
@@ -774,7 +772,7 @@ def build_shops():
   }
 '''
     js = r'''
-// Shops: region tabs + live filter by name or address (within the selected region)
+// Shops: region tabs (All / per region) + live filter by name or address; visible cards renumber 01, 02…
 (() => {
   const input = document.getElementById('shopSearch'), shops = [...document.querySelectorAll('[data-shop]')];
   const tabs = [...document.querySelectorAll('.finder__region')];
@@ -784,7 +782,10 @@ def build_shops():
   const filter = () => {
     const q = input.value.trim().toLowerCase();
     let n = 0;
-    shops.forEach((s) => { s.hidden = s.dataset.region !== region || (!!q && !s.dataset.q.includes(q)); if (!s.hidden) { n++; s.classList.add('is-in'); } });
+    shops.forEach((s) => {
+      s.hidden = (region !== 'All' && s.dataset.region !== region) || (!!q && !s.dataset.q.includes(q));
+      if (!s.hidden) { n++; s.classList.add('is-in'); s.querySelector('.shop__num').textContent = String(n).padStart(2, '0'); }
+    });
     count.textContent = `${n} shop${n === 1 ? '' : 's'}`; empty.hidden = n > 0;
   };
   tabs.forEach((t) => t.addEventListener('click', () => {
@@ -799,8 +800,8 @@ def build_shops():
 
 <div class="finder" data-sticky-bar>
   <label class="finder__search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="shopSearch" type="search" placeholder="Search by area, e.g. Umhlanga" aria-label="Search shops"></label>
-  <div class="finder__tabs" role="tablist" aria-label="Region">{''.join(f'<button class="finder__region" type="button" role="tab" data-region="{r}" aria-selected="{str(k == 0).lower()}">{r}</button>' for k, r in enumerate(REGIONS))}</div>
-  <span class="finder__count" id="shopCount">{sum(region_of(s[1]) == REGIONS[0] for s in SHOPS)} shops</span>
+  <div class="finder__tabs" role="tablist" aria-label="Region">{''.join(f'<button class="finder__region" type="button" role="tab" data-region="{r}" aria-selected="{str(k == 0).lower()}">{r}</button>' for k, r in enumerate(['All'] + REGIONS))}</div>
+  <span class="finder__count" id="shopCount">{len(SHOPS)} shops</span>
 </div>
 
 <section class="block">
