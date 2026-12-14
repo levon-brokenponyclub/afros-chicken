@@ -704,10 +704,14 @@ SOON = [  # Figma 2026
   ('Salt Rock', 'KwaZulu-Natal', 'Coming soon'),
   ('Durban CBD', 'KwaZulu-Natal', 'Coming soon'),
 ]
+REGIONS = ['KwaZulu-Natal', 'Pretoria']   # finder tabs; a shop's region = Pretoria if its address says so
+def region_of(address): return 'Pretoria' if 'Pretoria' in address else 'KwaZulu-Natal'
 def build_shops():
     from urllib.parse import quote_plus
-    cards = '\n'.join(f'''    <article class="shop" data-shop data-q="{e((n + ' ' + a).lower())}" data-reveal="up" style="--d:{(i % 3) * 90}ms">
-      <header><span class="shop__num">{i + 1:02d}</span>{'<span class="shop__badge">Open 24/7</span>' if '24' in h else ''}</header>
+    num = {r: 0 for r in REGIONS}
+    def n_in(r): num[r] += 1; return num[r]
+    cards = '\n'.join(f'''    <article class="shop" data-shop data-region="{region_of(a)}" data-q="{e((n + ' ' + a).lower())}" data-reveal="up" style="--d:{(i % 3) * 90}ms"{'' if region_of(a) == REGIONS[0] else ' hidden'}>
+      <header><span class="shop__num">{n_in(region_of(a)):02d}</span>{'<span class="shop__badge">Open 24/7</span>' if '24' in h else ''}</header>
       <h2 class="shop__name">{e(n)}</h2>
       <dl>
         <div><dt class="label">Address</dt><dd>{e(a)}</dd></div>
@@ -724,7 +728,13 @@ def build_shops():
   .finder__search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: var(--space-3); height: 56px; padding: 0 var(--space-4); border: 2px solid var(--black); border-radius: var(--radius); }
   .finder__search svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.5; flex: none; }
   .finder__search input { all: unset; flex: 1; font: 400 17px var(--font-brandon); text-transform: none; }
-  .finder__region { height: 56px; display: inline-flex; align-items: center; padding: 0 var(--space-4); background: var(--black); color: var(--yellow); font-weight: 700; font-size: 13px; letter-spacing: .14em; border-radius: var(--radius); }
+  .finder__tabs { display: flex; gap: var(--space-2); }
+  .finder__region { all: unset; box-sizing: border-box; height: 56px; display: inline-flex; align-items: center; padding: 0 var(--space-4); cursor: pointer;
+                    border: 2px solid var(--black); background: var(--white); color: var(--black); font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; border-radius: var(--radius);
+                    transition: background-color .3s var(--ease), color .3s var(--ease); }
+  .finder__region:hover { background: var(--yellow); }
+  .finder__region[aria-selected="true"] { background: var(--black); color: var(--yellow); }
+  .finder__region:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
   .finder__count { margin-left: auto; font-weight: 700; font-size: 13px; letter-spacing: .14em; color: var(--ink-muted); }
   .shops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
   .shop { border: 2px solid var(--black); border-radius: var(--radius); padding: var(--space-5); display: grid; gap: var(--space-4); align-content: start; transition: background-color .35s var(--ease); }
@@ -753,7 +763,10 @@ def build_shops():
   @media (max-width: 760px) {
     .finder { padding: var(--space-3) var(--gutter); gap: var(--space-3); }
     .finder__search { height: 48px; padding: 0 var(--space-3); }
-    .finder__region { display: none; }
+    .finder { flex-wrap: wrap; }
+    .finder__search { flex-basis: 100%; max-width: none; }
+    .finder__region { height: 40px; padding: 0 12px; font-size: 11px; letter-spacing: .1em; }
+    .finder__count { font-size: 11px; letter-spacing: .1em; }
     .shops, .soon { grid-template-columns: 1fr; }
     .shop, .soon li { padding: var(--space-4); }
     .shop__name { font-size: 32px; }
@@ -761,31 +774,39 @@ def build_shops():
   }
 '''
     js = r'''
-// Shops: live filter by name or address
+// Shops: region tabs + live filter by name or address (within the selected region)
 (() => {
   const input = document.getElementById('shopSearch'), shops = [...document.querySelectorAll('[data-shop]')];
+  const tabs = [...document.querySelectorAll('.finder__region')];
   const count = document.getElementById('shopCount'), empty = document.getElementById('shopsEmpty');
   window.afros.scrollOffset = () => -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--below-badge')) + document.querySelector('.finder').offsetHeight + 8);   // hanging badge + finder
-  input.addEventListener('input', () => {
+  let region = tabs[0].dataset.region;
+  const filter = () => {
     const q = input.value.trim().toLowerCase();
     let n = 0;
-    shops.forEach((s) => { s.hidden = !!q && !s.dataset.q.includes(q); if (!s.hidden) { n++; s.classList.add('is-in'); } });
+    shops.forEach((s) => { s.hidden = s.dataset.region !== region || (!!q && !s.dataset.q.includes(q)); if (!s.hidden) { n++; s.classList.add('is-in'); } });
     count.textContent = `${n} shop${n === 1 ? '' : 's'}`; empty.hidden = n > 0;
-  });
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    region = t.dataset.region;
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    filter();
+  }));
+  input.addEventListener('input', filter);
 })();
 '''
     main = f'''{intro(['Find an', "Afro's"], f"{len(SHOPS)} shops across KwaZulu-Natal &amp; Pretoria. We're growing so pop in, or get it delivered.")}
 
 <div class="finder" data-sticky-bar>
   <label class="finder__search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="shopSearch" type="search" placeholder="Search by area, e.g. Umhlanga" aria-label="Search shops"></label>
-  <span class="finder__region">KwaZulu-Natal</span>
-  <span class="finder__count" id="shopCount">{len(SHOPS)} shops</span>
+  <div class="finder__tabs" role="tablist" aria-label="Region">{''.join(f'<button class="finder__region" type="button" role="tab" data-region="{r}" aria-selected="{str(k == 0).lower()}">{r}</button>' for k, r in enumerate(REGIONS))}</div>
+  <span class="finder__count" id="shopCount">{sum(region_of(s[1]) == REGIONS[0] for s in SHOPS)} shops</span>
 </div>
 
 <section class="block">
   <div class="shops">
 {cards}
-    <p class="shops__empty" id="shopsEmpty" hidden>No shop matches that search — try another area.</p>
+    <p class="shops__empty" id="shopsEmpty" hidden>No shop matches that search in this region — try another area or region.</p>
   </div>
 </section>
 
