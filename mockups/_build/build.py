@@ -114,7 +114,7 @@ FOOTER = f'''<!-- FOOTER -->
       <a class="btn btn--quiet footer__shops" href="shops.html">View all shops {ARROW}</a></div>
   </div>
   <div class="footer__mark" data-reveal="up"><img src="{LOGO}/afros-secondary-white.svg" alt=""></div>
-  <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span>Terms &nbsp;·&nbsp; Privacy &nbsp;·&nbsp; PAIA</span><span class="chip">Lekker by die see</span></div>
+  <div class="footer__legal label"><span>© Afro's Chicken Shop 2026. All rights reserved.</span><span class="footer__legal-links"><a href="terms.html">Terms</a> &nbsp;·&nbsp; <a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="paia.html">PAIA</a></span><span class="chip">Lekker by die see</span></div>
 </footer>'''
 
 def intro(lines, copy, cta=''):
@@ -1155,6 +1155,180 @@ def build_contact():
 '''
     page('contact.html', 'Contact', main, css)
 
+# ───────────────────────── Legal pages (footer: Terms · Privacy · PAIA) ─────────────────────────
+# Generic South African text (Dec 2026). [Bracketed] values are placeholders for Afro's to supply.
+CO = "[Registered company name]"
+LEGAL_UPDATED = 'December 2026'
+LEGAL_DETAILS = [
+    ('Registered name', CO), ('Registration number', '[Registration number]'), ('Trading as', "Afro's Chicken Shop"),
+    ('Information Officer', '[Information Officer name]'), ('Physical address', '[Physical address]'),
+    ('Postal address', '[Postal address]'), ('Telephone', '[Telephone number]'),
+    ('Email', '<a href="mailto:info@afroschicken.co.za">info@afroschicken.co.za</a>'),
+]
+
+def legal_details():
+    return '<dl class="legal__details">' + ''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in LEGAL_DETAILS) + '</dl>'
+
+def legal_body(sections):
+    """sections: [(heading, [block, …])]; a block is a paragraph string, ('ul', [items]) or ('html', raw)."""
+    out = []
+    for i, (h, blocks) in enumerate(sections, 1):
+        out.append(f'<h2>{i}. {h}</h2>')
+        for b in blocks:
+            if isinstance(b, tuple) and b[0] == 'ul': out.append('<ul>' + ''.join(f'<li>{x}</li>' for x in b[1]) + '</ul>')
+            elif isinstance(b, tuple): out.append(b[1])
+            else: out.append(f'<p>{b}</p>')
+    return '\n    '.join(out)
+
+LEGAL_CSS = '''
+  .legal { max-width: 78ch; text-transform: none; }
+  .legal__meta { font-size: 14px; color: var(--ink-muted); margin-bottom: var(--space-5); }
+  .legal h2 { font-size: 22px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; margin: var(--space-6) 0 var(--space-3); }
+  .legal p, .legal li { font-size: 17px; line-height: 1.6; }
+  .legal p + p, .legal ul + p, .legal p + .legal__details, .legal ul + .legal__details { margin-top: var(--space-3); }
+  .legal ul { margin: var(--space-3) 0 0 1.2em; list-style: disc; }
+  .legal li + li { margin-top: var(--space-2); }
+  .legal a { text-decoration: underline; text-underline-offset: 3px; }
+  .legal__details { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin-top: var(--space-3); font-size: 17px; }
+  .legal__details dt { font-weight: 700; }
+  @media (max-width: 760px) { .legal__details { grid-template-columns: 1fr; gap: 2px; } .legal__details dd { margin-bottom: var(--space-3); } }
+'''
+
+def legal_page(slug, title, intro_lines, intro_copy, sections):
+    main = f'''{intro(intro_lines, intro_copy)}
+
+<section class="block">
+  <article class="legal">
+    <p class="legal__meta">Last updated: {LEGAL_UPDATED}</p>
+    {legal_body(sections)}
+  </article>
+</section>'''
+    page(slug, title, main, LEGAL_CSS)
+
+def build_legal():
+    legal_page('terms.html', 'Terms of use', ['Terms', 'of use'],
+        "The rules for using this website. Short version: be lekker, and order through our delivery partners or in-store.", [
+        ('About these terms', [
+            f"This website is operated by {CO} (registration number [Registration number]), trading as Afro's Chicken Shop (\"Afro's\", \"we\", \"us\"). By using this website you agree to these terms. If you don't agree, please don't use the site."]),
+        ('Menu, prices and promotions', [
+            "We try to keep the menu, prices, specials and shop details on this website accurate and up to date, but they are for information only and may change without notice. Prices and availability can differ between shops and between in-store, collection and delivery orders.",
+            "Promotions run while stocks last and for the period stated, are subject to their own conditions, and can't be exchanged for cash. Images are for illustration; the food you receive may look slightly different."]),
+        ('Ordering through Mr D and Uber Eats', [
+            "Online orders are placed and paid for on Mr D or Uber Eats, not on this website. Those orders, payments, delivery times, refunds and any personal information you give them are governed by that partner's own terms and privacy policy. Links to these services open their websites in a new tab."]),
+        ('Allergens and dietary information', [
+            "Our kitchens handle common allergens, including gluten, dairy, egg, soy and nuts. We can't guarantee that any item is free from allergens. If you have an allergy or a dietary requirement, please ask the team in-store before you order."]),
+        ('Forms and enquiries', [
+            "When you send us a message, feedback, a function or franchise enquiry, or a job application through this website, please make sure the information is accurate and that you're entitled to share it. Sending an enquiry doesn't create a booking, a franchise agreement or an offer of employment. How we handle the information is explained in our <a href=\"privacy.html\">Privacy Policy</a>."]),
+        ('Intellectual property', [
+            "The Afro's name, logos, photographs, videos, designs and text on this website belong to Afro's or our licensors. You may view and share pages for personal, non-commercial use, but you may not copy, change or use our content or trade marks for anything else without our written permission."]),
+        ('Acceptable use', [
+            "Please don't use this website in a way that is unlawful, harmful or abusive, that interferes with its operation or security, or that sends spam or unsolicited messages through our forms."]),
+        ('Links to other websites', [
+            "This website links to other sites, such as delivery partners, social media and maps. We aren't responsible for their content, availability or privacy practices."]),
+        ('Limitation of liability', [
+            "This website is provided \"as is\". To the extent the law allows, Afro's is not liable for any loss or damage arising from your use of this website or from relying on information on it. Nothing in these terms limits any rights you have under the Consumer Protection Act, 2008 or other law that can't be excluded."]),
+        ('Governing law', [
+            "These terms are governed by the laws of the Republic of South Africa, and South African courts have jurisdiction over any dispute about them."]),
+        ('Changes to these terms', [
+            "We may update these terms from time to time. The date at the top of this page shows when they were last changed."]),
+        ('Contact us', [
+            "Questions about these terms? Email <a href=\"mailto:info@afroschicken.co.za\">info@afroschicken.co.za</a> or use our <a href=\"contact.html\">contact page</a>."]),
+    ])
+
+    legal_page('privacy.html', 'Privacy policy', ['Privacy', 'policy'],
+        "How we collect, use and protect your personal information, in line with the Protection of Personal Information Act (POPIA).", [
+        ('Who we are', [
+            f"{CO}, trading as Afro's Chicken Shop, is the responsible party for personal information collected through this website. You can reach our Information Officer at <a href=\"mailto:info@afroschicken.co.za\">info@afroschicken.co.za</a>.",
+            ('html', legal_details())]),
+        ('What we collect', [
+            "We only collect personal information that you choose to give us through the forms on this website:",
+            ('ul', [
+                "<strong>Contact form and store feedback:</strong> your name, email address, the shop concerned, your rating and your message.",
+                "<strong>Function enquiries:</strong> your name, email address, phone number, event date, type of function, number of guests and details.",
+                "<strong>Franchise enquiries:</strong> your name, phone number, email address, preferred shop format and area, and your message.",
+                "<strong>Job applications:</strong> your name, phone number, email address, the role you're applying for, your CV and your message."]),
+            "Like most websites, our hosting provider automatically records basic technical information (such as your IP address, browser type and the pages requested) to deliver and secure the site."]),
+        ('How we use it', [
+            ('ul', [
+                "To reply to your message, feedback or enquiry.",
+                "To consider function bookings, franchise applications and job applications.",
+                "To improve our food, service and shops based on your feedback.",
+                "To keep this website secure and working properly, and to comply with the law."]),
+            "We don't sell your personal information, and we don't use it for marketing unless you've asked us to or the law allows it."]),
+        ('Who we share it with', [
+            "Your information is only shared where needed to deal with your request:",
+            ('ul', [
+                "With the Afro's team or the shop your message is about.",
+                "With service providers who process it on our behalf under contract, such as our website host and our email delivery provider.",
+                "Where the law requires it, or to protect our rights or someone's safety."]),
+            "Orders placed on Mr D or Uber Eats are handled by those companies under their own privacy policies."]),
+        ('Information stored outside South Africa', [
+            "Our website host and email provider may store or process information on servers outside South Africa. When this happens we take steps to make sure the information is protected to a standard similar to POPIA, as section 72 of the Act requires."]),
+        ('How long we keep it', [
+            "We keep personal information only for as long as we need it for the purpose it was collected, or as long as the law requires. Unsuccessful job applications are deleted within [retention period] unless you agree that we may keep your CV on file for future positions."]),
+        ('How we protect it', [
+            "We use reasonable technical and organisational measures to protect your information against loss, misuse and unauthorised access, including encrypted connections (HTTPS) and limiting access to the people who need it."]),
+        ('Cookies', [
+            "This website does not currently use advertising or analytics cookies. If that changes, we'll update this policy and ask for your consent where required."]),
+        ('Your rights', [
+            "Under POPIA you have the right to:",
+            ('ul', [
+                "Ask whether we hold personal information about you, and request a copy of it.",
+                "Ask us to correct or delete information that is inaccurate, out of date or unlawfully obtained.",
+                "Object to us processing your information, and to direct marketing.",
+                "Lodge a complaint with the Information Regulator (South Africa) at <a href=\"https://inforegulator.org.za\" target=\"_blank\" rel=\"noopener\">inforegulator.org.za</a>."]),
+            "To make a request, email <a href=\"mailto:info@afroschicken.co.za\">info@afroschicken.co.za</a>. We may need to confirm your identity first. Formal requests for records are dealt with under our <a href=\"paia.html\">PAIA Manual</a>."]),
+        ('Changes to this policy', [
+            "We may update this policy from time to time. The date at the top of this page shows when it was last changed."]),
+    ])
+
+    legal_page('paia.html', 'PAIA manual', ['PAIA', 'manual'],
+        "Our manual under section 51 of the Promotion of Access to Information Act, 2000 (PAIA): how to request access to records we hold.", [
+        ('Introduction', [
+            f"This manual is published by {CO}, trading as Afro's Chicken Shop, a private body as defined in PAIA. It explains what records we hold and how you can ask for access to them, and describes how we process personal information under the Protection of Personal Information Act, 2013 (POPIA)."]),
+        ('Our details', [
+            ('html', legal_details())]),
+        ('Information Officer', [
+            "Requests for access to records must be sent to our Information Officer, using the contact details above."]),
+        ("The Information Regulator's guide", [
+            "The Information Regulator has published a guide on how to use PAIA and POPIA to exercise your rights. It is available in all official languages from the Information Regulator's website, <a href=\"https://inforegulator.org.za\" target=\"_blank\" rel=\"noopener\">inforegulator.org.za</a>, and a copy can be inspected at our offices on request."]),
+        ('Records available without a request', [
+            "The following records are available without a formal PAIA request: information published on this website, including our menu, shop locations, promotions, Terms of Use and Privacy Policy."]),
+        ('Records held under other legislation', [
+            "We keep records as required by, among others, the following laws:",
+            ('ul', [
+                "Basic Conditions of Employment Act, 1997", "Companies Act, 2008", "Compensation for Occupational Injuries and Diseases Act, 1993",
+                "Consumer Protection Act, 2008", "Employment Equity Act, 1998", "Foodstuffs, Cosmetics and Disinfectants Act, 1972",
+                "Income Tax Act, 1962", "Labour Relations Act, 1995", "Occupational Health and Safety Act, 1993",
+                "Protection of Personal Information Act, 2013", "Skills Development Levies Act, 1999", "Tax Administration Act, 2011",
+                "Unemployment Insurance Act, 2001", "Value-Added Tax Act, 1991"])]),
+        ('Subjects and categories of records', [
+            ('ul', [
+                "<strong>Company records:</strong> incorporation documents, statutory registers, minutes and resolutions.",
+                "<strong>Financial records:</strong> annual financial statements, accounting records, tax and VAT records, banking records.",
+                "<strong>Employment records:</strong> employment contracts, personnel files, payroll, leave, disciplinary and training records.",
+                "<strong>Operational records:</strong> supplier and franchise agreements, food safety and health certificates, standard operating procedures.",
+                "<strong>Customer records:</strong> feedback, enquiries and correspondence received through our shops and website.",
+                "<strong>Marketing records:</strong> promotional material, campaign records and website content."])]),
+        ('How to request access', [
+            "To request access to a record, complete the prescribed request form (Form 2 of the PAIA Regulations, available from the Information Regulator's website) and send it to our Information Officer. Please give enough detail for us to identify the record, state the form of access you want, and explain which right you are trying to exercise or protect.",
+            "We will respond within 30 days of receiving a complete request, as PAIA requires. Access may be refused only on the grounds set out in Chapter 4 of Part 3 of PAIA, and we will give reasons if we refuse."]),
+        ('Fees', [
+            "A request fee and an access fee may be payable, as set out in the PAIA Regulations. We will tell you if a fee applies before processing your request. No request fee is payable when you ask for your own personal information."]),
+        ('Processing of personal information', [
+            "<strong>Purpose:</strong> we process personal information to operate our shops and website, respond to customers, manage employees and job applicants, work with suppliers and franchisees, and comply with the law.",
+            "<strong>Categories of data subjects and information:</strong>",
+            ('ul', [
+                "<strong>Customers and website visitors:</strong> names, contact details, feedback, enquiries and technical website data.",
+                "<strong>Job applicants and employees:</strong> contact details, CVs, identity numbers, banking and tax details, and employment records.",
+                "<strong>Suppliers, service providers and franchisees:</strong> company and contact details, banking details and contracts."]),
+            "<strong>Recipients:</strong> our staff and shops where needed, service providers who process information on our behalf, and regulators or authorities where the law requires.",
+            "<strong>Cross-border transfers:</strong> some service providers, such as our website host and email provider, may store information outside South Africa, subject to the protections required by section 72 of POPIA.",
+            "<strong>Security:</strong> we apply appropriate, reasonable technical and organisational measures to keep personal information secure, as section 19 of POPIA requires."]),
+        ('Availability of this manual', [
+            "This manual is available on this website and, on request, at our offices. It is updated when our details or processing change."]),
+    ])
+
 if __name__ == '__main__':
     refresh_index()
-    build_menu(); build_about(); build_shops(); build_functions(); build_franchising(); build_b2b(); build_careers(); build_contact()
+    build_menu(); build_about(); build_shops(); build_functions(); build_franchising(); build_b2b(); build_careers(); build_contact(); build_legal()

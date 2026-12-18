@@ -94,7 +94,10 @@
   .footer__shops { border-color: var(--white); margin-top: var(--space-3); }
   .footer__mark { border-top: 1px solid var(--white); padding-top: var(--space-6); }
   .footer__mark img { width: 100%; height: auto; }
-  .footer__legal { display: flex; justify-content: space-between; margin-top: var(--space-5); color: #b3b3b3; }
+  .footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-5); color: #b3b3b3; }
+  .footer__legal-links, .footer__legal .chip { white-space: nowrap; }   /* legal links and chip never break mid-item */
+  .footer__legal a { color: inherit; }
+  .footer__legal a:hover, .footer__legal a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
   .footer__legal span.chip { background: var(--yellow); color: var(--black); padding: 6px 12px; }
   svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
   /* ───── Motion (mapped from Burrito Madre: sticky header, bg video, entrance

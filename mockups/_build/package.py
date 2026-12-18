@@ -11,7 +11,7 @@ SITE = pathlib.Path(__file__).resolve().parent.parent / 'homepage-v1'
 OUT_ZIP = SITE.parent / 'afros-homepage-v1.zip'
 OUT_DIR = SITE.parent.parent / 'site'   # generated: wiped and rewritten on every run
 TRACKER = SITE.parent.parent / 'tracker'
-PAGES = ['index.html', 'menu.html', 'about.html', 'shops.html', 'functions.html', 'franchising.html', 'b2b.html', 'careers.html', 'contact.html']
+PAGES = ['index.html', 'menu.html', 'about.html', 'shops.html', 'functions.html', 'franchising.html', 'b2b.html', 'careers.html', 'contact.html', 'terms.html', 'privacy.html', 'paia.html']
 TEXT = PAGES + ['site.css']
 REF = re.compile(r'"(\.\./\.\./Website Assets/[^"]+)"')
 
