@@ -27,8 +27,8 @@ def dest_for(ref):
     if '/Patterns/' in ref: return f'assets/patterns/{name}'
     if '/06 Videos/' in ref: return f'assets/{"video" if ref.endswith((".mp4", ".webm")) else "images"}/{slug(name)}'
     if 'Current site' in ref: return f'assets/images/site/{slug(name)}'
-    kind = 'products' if 'Delivery grey' in ref else 'menu' if 'Portrait' in ref else 'feature'
-    return f'assets/images/{kind}/' + re.sub(r'-(delivery-grey|landscape-3x2|portrait-4x5)(?=\.)', '', slug(name))
+    kind = 'products' if 'Website grey' in ref else 'menu' if 'Portrait' in ref else 'feature'
+    return f'assets/images/{kind}/' + re.sub(r'-(website-grey|landscape-3x2|portrait-4x5)(?=\.)', '', slug(name))
 
 def copy_asset(src, d):
     os.makedirs(os.path.dirname(d), exist_ok=True)

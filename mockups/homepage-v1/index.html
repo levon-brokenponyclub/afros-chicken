@@ -8,7 +8,7 @@
 <style>
 
   /* Hero — looping video over its end-card poster; fades in once it plays. The box takes the video's own shape
-     (21:9, 4:5 at ≤760px) so nothing is cropped — 06 Videos / afros-hero-* (Dee's brief v4) */
+     (21:9, 4:5 at ≤760px) so nothing is cropped — 06 Videos / afros-hero-* (Dee's cut v7) */
   .hero { position: relative; aspect-ratio: 21 / 9; overflow: hidden; background: #000; }
   .hero__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
@@ -248,9 +248,7 @@
     <img class="hero__poster" src="../../Website Assets/06 Videos/afros-hero-poster-21x9.jpg" alt="">
   </picture>
   <video class="hero__video" loop muted playsinline preload="auto" aria-hidden="true">
-    <source media="(max-width: 760px)" src="../../Website Assets/06 Videos/afros-hero-4x5.webm" type="video/webm">
     <source media="(max-width: 760px)" src="../../Website Assets/06 Videos/afros-hero-4x5.mp4" type="video/mp4">
-    <source src="../../Website Assets/06 Videos/afros-hero-21x9.webm" type="video/webm">
     <source src="../../Website Assets/06 Videos/afros-hero-21x9.mp4" type="video/mp4">
   </video>
   <div class="hero__tag label" data-reveal="left" style="--d:400ms">Grilling lekker since 2012</div>

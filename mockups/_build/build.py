@@ -13,7 +13,7 @@ import html, pathlib, re
 SITE = pathlib.Path(__file__).resolve().parent.parent / 'homepage-v1'
 A = '../../Website Assets'
 LOGO = f'{A}/02 Design System/Afros Design System/assets/Logos'
-GREY = A + '/03 Images/Product Images/2 Delivery grey (1x1)/{} – Delivery grey.jpg'
+PHOTO = A + '/03 Images/Product Images/8 Website grey/{}/{} – Website grey.jpg'   # (Grilled|Crispy, product)
 LAND = A + '/03 Images/Product Images/5 Landscape (3x2)/{} – Landscape 3x2.jpg'
 PORT = A + '/03 Images/Product Images/4 Portrait (4x5)/{} – Portrait 4x5.jpg'
 LIVE = A + '/03 Images/Current site (afroschicken.co.za)/{}'
@@ -205,79 +205,105 @@ def refresh_index():
     p.write_text(s)
     print('refreshed index.html partials')
 
-# ───────────────────────── Menu (live menu, Dec 2026) ─────────────────────────
-# (name, price, image key in Delivery grey set, note, sticker)
+# ───────────────────────── Menu ("20261218 Afros - full menu - NEW.xlsx") ─────────────────────────
+# (id, name, note, grilled-or-crispy, thumb, items). Item: (name, price, photo, description, sticker).
+# Photos are the "8 Website grey" set: Grilled/<name>, and Crispy/Crispy <name> where a crispy shot exists.
+# Closest-photo stand-ins (no shot supplied) are marked STAND-IN.
 MENU = [
-  ('strips', 'Strips', 'Choose grilled or crispy panko', True, 'Strips & Side (Large)', [
-    ('Strips & side – smaller portion', 'R59', 'Strips & Side (Large)', '', ''),
-    ('Strips & side – large portion', 'R79', 'Strips & Side (Large)', '', ''),
-    ("Afro's paella", 'R79', 'Strips Paella', 'Juicy strips with savoury rice & dressing', 'New'),
+  ('strips', 'Strips', 'Add bacon or avo', True, 'Strips & Side (Large)', [
+    ('Strips & chips – regular', 'R59', 'Strips & Side (Regular)', '', ''),
+    ('Strips & chips – large', 'R79', 'Strips & Side (Large)', '', ''),
+    ('Strips paella', 'R79', 'Strips Paella', '', ''),
+    ('Strips & loaded chips', 'R89', 'Loaded Chips', '', ''),   # STAND-IN
   ]),
-  ('burgers', 'Burgers', 'Choose grilled or crispy panko', True, 'Burger & Chips', [
-    ('Burger & side', 'R79', 'Burger & Chips', '', ''),
-    ('Monster burger meal', 'R139', 'Monster Burger Meal', 'Includes a drink', ''),
+  ('wraps', 'Wraps', '', True, 'Wrap & Chips', [
+    ('Classic wrap – coleslaw', 'R65', 'Wrap & Chips', 'With chicken & coleslaw', ''),   # STAND-IN
+    ('Classic wrap – salad', 'R65', 'Wrap with Salad & Chips', 'With chicken & salad', ''),   # STAND-IN
+    ('Wrap & chips', 'R79', 'Wrap & Chips', '', ''),
+    ('Avo wrap & chips', 'R97', 'Avo Wrap & Chips', '', ''),
+    ('Bacon wrap & chips', 'R97', 'Bacon Wrap & Chips', '', ''),
+    ('Avo & bacon wrap & chips', 'R115', 'Avo Wrap & Chips', '', ''),   # STAND-IN
+    ('Hunga wrap', 'R68', 'Hunga Wrap', 'Crispy strips, coleslaw & chips – all in one', ''),
+    ('Babalas wrap', 'R75', 'Babalas Wrap', '2 eggs, 3 rashers streaky bacon, cheese & chips', ''),
   ]),
-  ('wraps', 'Wraps', "Strips of juicy fillet with coleslaw & Afro's dressing in a huge 30cm wrap", True, 'Wrap & Chips', [
-    ('Wrap & side', 'R79', 'Wrap & Chips', '', ''),
-    ('Hunga wrap', 'R68', 'Hunga Wrap', 'Crispy strips, coleslaw & chips', ''),
+  ('burgers', 'Burgers', '', True, 'Burger & Chips', [
+    ('Grilled chicken burger', 'R65', 'Burger & Chips', 'With tomato & lettuce', ''),   # STAND-IN
+    ('Panko crispy burger', 'R65', 'Crispy Burger & Chips', 'With coleslaw', ''),   # STAND-IN
+    ('Burger & chips', 'R79', 'Burger & Chips', '', ''),
+    ('Burger & loaded chips', 'R89', 'Loaded Chips', '', ''),   # STAND-IN
+    ('Cheese burger & chips', 'R91', 'Cheese Burger', '', ''),
+    ('Bacon burger & chips', 'R97', 'Bacon Burger', '', ''),
+    ('Bacon & avo burger & chips', 'R115', 'Bacon & Avo Burger', '', ''),
+    ('Monster burger meal', 'R139', 'Monster Burger Meal', '2 fillets, cheese, bacon, chips & buddy', ''),
+    ('Double up burger', 'R79', 'Double Up Burger Combo', '2 × burgers', ''),
   ]),
-  ('salads', 'Salads', "Garden salad with choice of Afro's dressing", True, 'Chicken Salad', [
-    ('Salad', 'R79', 'Chicken Salad', "Garden salad with choice of Afro's dressing", ''),
-  ]),
-  ('flamed', 'Flamed', "Add your favourite Afro's sauce", False, 'Half Chicken & Chips', [
-    ('1/2 chicken & side', 'R89', 'Half Chicken & Chips', '', ''),
-    ('1/2 chicken meal', 'R110', 'Half Chicken Meal', '+ Chips, coleslaw & roll', ''),
-    ('1/2 chicken meal & buddy', 'R112', 'Half Meal - Chips, Roll & Buddy', '+ Chips, roll & buddy', ''),
-    ('1/4 chicken & chips', 'R55', 'Quarter Chicken & Chips', '', ''),
-    ('1/4 chicken meal', 'R79', 'Quarter Meal', '+ Chips, roll & buddy', ''),
-    ('Full chicken meal', 'R189', 'Full Chicken Meal', '+ Large chips & 4 rolls', ''),
-    ('Full chicken mega meal', 'R239', 'Family Meal', '+ Chips, coleslaw, 4 rolls & 2L', ''),
-    ('Full large chicken', 'R149', 'Full Chicken Meal', 'No sides', ''),   # PLACEHOLDER photo: no "chicken only" shot supplied
-  ]),
-  ('schnitzel', 'Schnitzel & side', '', False, 'Single Schnitzel & Side', [
-    ('Single', 'R79', 'Single Schnitzel & Side', '', ''),
-    ('Double', 'R98', 'Double Schnitzel & Side', '', ''),
-  ]),
-  ('pops', "Afro's pops", "Add your favourite Afro's sauce or new dusty spice", False, 'Pops (Large)', [
-    ('Snack portion', 'R48', 'Pops (Snack)', '', ''),
-    ('Large – incl chips', 'R79', 'Pops (Large)', '', ''),
-  ]),
-  ('livers', 'Livers', '', False, 'Livers & Roll', [
-    ('Livers + rice', 'R59', 'Livers Paella', '', 'New'),
-    ('Livers + roll', 'R55', 'Livers & Roll', '', ''),
+  ('salads', 'Salads', "Garden salad with Afro's dressing", True, 'Chicken Salad', [
+    ('Classic chicken salad', 'R79', 'Chicken Salad', '', ''),
+    ('Chicken & avo salad', 'R97', 'Chicken & Avo Salad', '', ''),
   ]),
   ('quick-bites', 'Quick bites', '', False, 'Loaded Chips', [
+    ('Livers & toasted roll', 'R55', 'Livers & Roll', 'Choose your sauce flavour', ''),
+    ('Livers on savoury rice', 'R59', 'Livers Paella', '', ''),
     ('Pulled chicken sandwich', 'R39', 'Pulled Chicken Sandwich', "With Afro's dressing", ''),
-    ('Loaded chips – to share', 'R49', 'Loaded Chips', "With crispy bacon & choice of Afro's dressing", ''),
+    ('Loaded chips', 'R49', 'Loaded Chips', "With crispy bacon & Afro's dressing – large sharing portion", ''),
+  ]),
+  ('pops', "Afro's pops", 'Panko crusted deliciousness', False, 'Pops (Large)', [
+    ('Large with chips', 'R79', 'Pops (Large)', '', ''),
+    ('Snack portion', 'R48', 'Pops (Snack)', '', ''),
+  ]),
+  ('schnitzel', 'Schnitzel', 'With chips and/or coleslaw & your choice of dressing', False, 'Single Schnitzel & Side', [
+    ('Double', 'R95', 'Double Schnitzel & Side', '', ''),
+    ('Single', 'R79', 'Single Schnitzel & Side', '', ''),
+  ]),
+  ('flamed', 'Flame grilled', "Marinated, then flame grilled – add your favourite Afro's sauce. Only available at selected shops.", False, 'Half Chicken & Chips', [
+    ("Afro's chicken meal", 'R169', 'Full Chicken Meal', 'With large chips & 4 rolls', ''),
+    ('Family meal', 'R199', 'Family Meal', 'With chips, coleslaw, 4 rolls & 1.5L', ''),
+    ('Full chicken paella', 'R159', 'Full Chicken Paella', '', ''),
+    ('Full chicken', 'R145', 'Full Chicken', 'No side', ''),
+    ('1/2 chicken & chips', 'R89', 'Half Chicken & Chips', '', ''),
+    ('1/2 chicken paella', 'R89', 'Half Chicken Paella', '', ''),
+    ('1/2 chicken meal', 'R110', 'Half Meal - Chips, Roll & Buddy', 'Chips, roll & buddy', ''),
+    ('1/4 chicken & chips', 'R55', 'Quarter Chicken & Chips', '', ''),
+    ('1/4 chicken paella', 'R55', 'Quarter Chicken Paella', '', ''),
+    ('1/4 chicken meal', 'R79', 'Quarter Meal', 'Chips, roll & buddy', ''),
   ]),
   ('breakfast', 'Breakfast', '', False, 'Bacon & Egg Roll', [
     ('Bacon & egg roll', 'R39', 'Bacon & Egg Roll', '', ''),
-    ('Regmaaker', 'R85', 'Regmaaker', '', ''),
-    ('Babalas wrap', 'R75', 'Babalas Wrap', '', ''),
+    ('Regmaaker', 'R85', 'Regmaaker', 'Fried egg, bacon, strips, livers, chips & toasted roll – choose a sauce', ''),
+    ('Babalas wrap', 'R75', 'Babalas Wrap', '2 eggs, 3 rashers streaky bacon, cheese & chips', ''),
   ]),
 ]
-FLAVOURS = [('BBQ', 'afros_flavour_icons_bbq.png'), ('Sweet chilli', 'afros_flavour_icons_sweet_chilli.png'),
-            ('Lemony', 'afros_flavour_icons_lemony.png'), ('Chilli', 'afros_flavour_icons_chilli.png'), ('50/50', 'afros_flavour_icons-50-50.png')]
-EXTRAS = [('Avo', 'R18'), ('Cheese', 'R10'), ('Bacon', 'R18')]
+FIXED = {'Hunga wrap', 'Babalas wrap', 'Grilled chicken burger', 'Panko crispy burger'}   # one way only: no grilled/crispy switch
+FLAVOURS = [('Lemony', 'afros_flavour_icons_lemony.png'), ('50/50', 'afros_flavour_icons-50-50.png'), ('Chilli', 'afros_flavour_icons_chilli.png'),
+            ('Sweet chilli', 'afros_flavour_icons_sweet_chilli.png'), ('BBQ', 'afros_flavour_icons_bbq.png')]
+EXTRAS = [('Avo', 'R18'), ('Bacon', 'R18'), ('Cheese', 'R12')]
 SAUCED = {'flamed', 'pops'}   # live menu: "Add your favourite Afro's sauce"
+def photo(key):
+    """Website grey product shot; 'Crispy …' keys live in the Crispy folder. Asserts the file exists."""
+    path = PHOTO.format('Crispy' if key.startswith('Crispy ') else 'Grilled', key)
+    assert (SITE / path).exists(), key
+    return path
+def crispy_of(key):
+    path = PHOTO.format('Crispy', 'Crispy ' + key)
+    return path if (SITE / path).exists() else ''
 slugify = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower().replace('&', 'and').replace('1/2', 'half').replace('1/4', 'quarter')).strip('-')
 
 def build_menu():
-    cats = '\n'.join(f'      <a class="cat" href="#{cid}" data-cat="{cid}"><img src="{GREY.format(thumb)}" alt=""><span>{e(name)}</span></a>'
+    cats = '\n'.join(f'      <a class="cat" href="#{cid}" data-cat="{cid}"><img src="{photo(thumb)}" alt=""><span>{e(name)}</span></a>'
                      for cid, name, _, _, thumb, _ in MENU)
     flavours = ''.join(f'<li><img src="{LIVE.format(f)}" alt=""><span>{n}</span></li>' for n, f in FLAVOURS)
     secs = []
     for n, (cid, name, note, choice, _, items) in enumerate(MENU):
-        cards = '\n'.join(f'''      <a class="prod" href="#{cid}--{slugify(pn)}" data-product data-cat="{e(name)}" data-choice="{int(choice)}" data-sauce="{int(cid in SAUCED)}"
-         data-desc="{e(desc or note)}" data-price="{price}" data-tag="{tag}" data-reveal="up" style="--d:{(i % 4) * 90}ms">
-        <span class="prod__media"><img src="{GREY.format(img)}" alt="{e(pn)}" loading="lazy">{f'<span class="sticker">{tag}</span>' if tag else ''}</span>
+        cards = '\n'.join(f'''      <a class="prod" href="#{cid}--{slugify(pn)}" data-product data-cat="{e(name)}" data-choice="{int(choice and pn not in FIXED)}" data-sauce="{int(cid in SAUCED)}"
+         data-desc="{e(desc)}"{f' data-crispy="{crispy_of(img)}"' if choice and pn not in FIXED and crispy_of(img) else ''} data-price="{price}" data-tag="{tag}" data-reveal="up" style="--d:{(i % 4) * 90}ms">
+        <span class="prod__media"><img src="{photo(img)}" alt="{e(pn)}" loading="lazy">{f'<span class="sticker">{tag}</span>' if tag else ''}</span>
         <span class="prod__name"><span>{e(pn)}</span></span>
         {f'<span class="prod__desc">{e(desc)}</span>' if desc else ''}
         <span class="prod__meta">{price}</span>
       </a>''' for i, (pn, price, img, desc, tag) in enumerate(items))
         kicker = '\n    <div class="label" data-reveal="up">Discover the Afro\'s menu</div>' if n == 0 else ''
         chip = '<span class="choice-chip"><b>Grilled</b> or <b>crispy panko</b> — your call</span>' if choice else ''
-        sub = f'<p class="cat-sec__note" data-reveal="up">{e(note)}</p>' if note and not choice else ''
+        sub = f'<p class="cat-sec__note" data-reveal="up">{e(note)}</p>' if note else ''
         extras = ''
         if cid == 'flamed':
             extras = f'''
@@ -310,7 +336,7 @@ def build_menu():
 
 {chr(10).join(secs)}
 
-<p class="price-note">Prices shown in shops are correct — online prices are being updated.</p>
+<p class="price-note">At Halal shops, bacon is replaced with macon.</p>
 
 {DRAWER.format(flavours=flavours, mrd=partner_icon("mrd"), uber=partner_icon("ubereats"))}
 
@@ -521,7 +547,7 @@ MENU_JS = r'''
   const drawer = document.getElementById('drawer'), $ = (id) => document.getElementById(id);
   const cards = [...document.querySelectorAll('[data-product]')];
   const slugOf = (a) => a.getAttribute('href').slice(1), nameOf = (c) => c.querySelector('.prod__name').textContent;
-  let idx = -1, lastFocus = null, pushed = false;
+  let idx = -1, lastFocus = null, pushed = false, grilledSrc = '', crispySrc = '';
   // Flavour icons become toggle buttons inside the drawer
   $('drawerSauce').querySelectorAll('.flavours li').forEach((li, i) => {
     li.innerHTML = `<button aria-pressed="${i === 0}">${li.innerHTML}</button>`;
@@ -529,10 +555,13 @@ MENU_JS = r'''
   drawer.querySelectorAll('.seg, .flavours').forEach((g) => g.addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (g.closest('#drawerChoice') && crispySrc) $('drawerImg').src = b === g.firstElementChild ? grilledSrc : crispySrc;   // crispy shot where one exists
   }));
   const fill = (i) => {
     const c = cards[i], img = c.querySelector('img'), name = nameOf(c), d = c.dataset;
-    $('drawerImg').src = img.currentSrc || img.src; $('drawerImg').alt = name;
+    grilledSrc = img.currentSrc || img.src; crispySrc = d.crispy || '';
+    $('drawerImg').src = grilledSrc; $('drawerImg').alt = name;
+    $('drawerChoice').querySelectorAll('button').forEach((x, j) => x.setAttribute('aria-pressed', String(j === 0)));   // every product opens on Grilled
     $('drawerCrumb').textContent = name; $('drawerName').textContent = name; $('drawerCat').textContent = d.cat;
     $('drawerDesc').textContent = d.desc; $('drawerDesc').hidden = !d.desc;
     $('drawerTag').hidden = !d.tag; $('drawerTag').textContent = d.tag; $('drawerPrice').textContent = d.price;
