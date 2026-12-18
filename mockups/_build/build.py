@@ -226,18 +226,18 @@ MENU = [
     ('Strips & loaded chips', 'R89', 'Loaded Chips', '', ''),   # STAND-IN
   ]),
   ('wraps', 'Wraps', '', True, 'Wrap & Chips', [
-    ('Classic wrap – coleslaw', 'R65', 'Wrap & Chips', 'With chicken & coleslaw', ''),   # STAND-IN
-    ('Classic wrap – salad', 'R65', 'Wrap with Salad & Chips', 'With chicken & salad', ''),   # STAND-IN
+    ('Classic wrap – coleslaw', 'R65', 'Classic Wrap', 'With chicken & coleslaw', ''),
+    ('Classic wrap – salad', 'R65', 'Classic Wrap with Salad', 'With chicken & salad', ''),
     ('Wrap & chips', 'R79', 'Wrap & Chips', '', ''),
     ('Avo wrap & chips', 'R97', 'Avo Wrap & Chips', '', ''),
     ('Bacon wrap & chips', 'R97', 'Bacon Wrap & Chips', '', ''),
-    ('Avo & bacon wrap & chips', 'R115', 'Avo Wrap & Chips', '', ''),   # STAND-IN
+    ('Avo & bacon wrap & chips', 'R115', 'Avo & Bacon Wrap & Chips', '', ''),
     ('Hunga wrap', 'R68', 'Hunga Wrap', 'Crispy strips, coleslaw & chips – all in one', ''),
     ('Babalas wrap', 'R75', 'Babalas Wrap', '2 eggs, 3 rashers streaky bacon, cheese & chips', ''),
   ]),
   ('burgers', 'Burgers', '', True, 'Burger & Chips', [
-    ('Grilled chicken burger', 'R65', 'Burger & Chips', 'With tomato & lettuce', ''),   # STAND-IN
-    ('Panko crispy burger', 'R65', 'Crispy Burger & Chips', 'With coleslaw', ''),   # STAND-IN
+    ('Grilled chicken burger', 'R65', 'Burger', 'With tomato & lettuce', ''),
+    ('Panko crispy burger', 'R65', 'Crispy Burger', 'With coleslaw', ''),
     ('Burger & chips', 'R79', 'Burger & Chips', '', ''),
     ('Cheese burger & chips', 'R91', 'Cheese Burger', '', ''),
     ('Bacon burger & chips', 'R97', 'Bacon Burger', '', ''),
