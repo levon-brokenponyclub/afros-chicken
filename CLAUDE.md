@@ -2,7 +2,7 @@
 
 Static HTML site, served by Vercel from `site/`. Contact forms email through a Vercel function (`api/send.js`) and Resend.
 
-> **This repo is public** (github.com/levon-brokenponyclub/afros-chicken). Never commit keys, tokens, passwords, `.env` files or personal account details. Secret values live only in Vercel environment variables and the macOS keychain. Account names and emails are in `CLAUDE.local.md` (git-ignored, on the local machine only).
+> **Repo:** github.com/levon-brokenponyclub/afros-chicken — private since 2026-12-18 (it was public before, so treat anything already in the history as exposed). Never commit keys, tokens, passwords, `.env` files or personal account details. Secret values live only in Vercel environment variables and the macOS keychain. Account names and emails are in `CLAUDE.local.md` (git-ignored, on the local machine only).
 
 ## How the site is built — don't hand-edit `site/`
 
