@@ -178,6 +178,13 @@ def page(slug, title, main, css='', js='', current=None):
 <title>{title} | Afro's Chicken Shop</title>
 <link rel="icon" type="image/svg+xml" href="{LOGO}/afros-enclosed-round.svg">
 <link rel="stylesheet" href="site.css">
+<!-- Vercel Web Analytics + Speed Insights (served by Vercel; both switched on in the project dashboard) -->
+<script>
+  window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};
+  window.si = window.si || function () {{ (window.siq = window.siq || []).push(arguments); }};
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
 <style>{css}
 </style>
 </head>
