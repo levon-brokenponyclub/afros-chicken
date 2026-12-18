@@ -70,17 +70,19 @@ Next.js docs for the installed version are in `node_modules/next/dist/docs/`. Re
 - Change env vars with `npx vercel@latest env update NAME --environment production`. `env rm` needs interactive confirmation. Redeploy after changing env vars.
 
 ### Resend (form email)
+- **Live since 2026-12-18.** Forms email the real Afro's inboxes, routed in `app/api/send/route.ts`: contact, homepage feedback and careers go to info@, functions to functions@, and franchising to franchising@afroschicken.co.za. Each email's reply-to is the visitor.
 - The API key is stored only in Vercel (account owner: see `CLAUDE.local.md`).
 - Vercel environment variables (Production):
 
   | Variable | Purpose |
   |---|---|
   | `RESEND_API_KEY` | Resend API key (secret, never in the repo) |
-  | `MAIL_FROM` | Sender. Currently Resend's test sender `Afro's Website <onboarding@resend.dev>` |
-  | `MAIL_TO_OVERRIDE` | Test mode: every form goes here (currently the Resend account owner's email) |
+  | `MAIL_FROM` | Sender: `Afro's Website <website@afroschicken.co.za>` |
+  | `MAIL_TO_OVERRIDE` | Optional, normally **not set**. If set, every form goes to this one address instead (for testing). Remove it again afterwards |
 
-- **Test mode limit:** until `afroschicken.co.za` is verified in Resend, the test sender only delivers to the Resend account owner's email. Other recipients are rejected (403 in the Vercel logs as `api/send: Resend error`).
-- **Go-live once the domain is verified:** set `MAIL_FROM` to `Afro's Website <website@afroschicken.co.za>`, delete `MAIL_TO_OVERRIDE`, then redeploy. Forms then route by `app/api/send/route.ts`: contact, homepage feedback and careers go to info@, functions to functions@, and franchising to franchising@afroschicken.co.za.
+- **Domain:** `afroschicken.co.za` is verified in Resend (region EU, Ireland). Its DNS is managed at Xneelo (konsoleH) and holds the Resend DKIM record (`resend._domainkey`), the `rsend` and `send` CNAMEs, and a monitoring-only DMARC record (`_dmarc`, `p=none`). Removing or changing any of them stops form email.
+- **Never add Resend's "receiving" MX record** for `@`. It has a lower priority number than the domain's own mail server (`mail.afroschicken.co.za`), so it would take over all of Afro's incoming email.
+- **If a form email doesn't arrive:** check spam, then Resend → Logs, then the Vercel logs for `api/send: Resend error`. Without `RESEND_API_KEY` and `MAIL_FROM` (locally and on previews) forms answer "the form isn't set up yet", which is expected.
 
 ## Working rules
 - Commit straight to `main` (repo convention). Don't push or deploy unless asked.
