@@ -74,6 +74,16 @@
   .card__body .heading { font-size: 36px; }
   .card__body .body { color: #b3b3b3; margin-top: var(--space-2); font-size: 15px; }
   .card__arrow { width: 52px; height: 52px; background: var(--yellow); color: var(--black); display: grid; place-items: center; flex: none; border-radius: var(--radius); }
+  /* Side by side: both cards share one set of rows (photo · heading · description), so headings and descriptions
+     start level, the black blocks are equal height and run into the rounded bottom corners, and the arrows line up. */
+  @media (min-width: 761px) {
+    .cards { grid-template-rows: auto auto auto; gap: 0 var(--space-4); }
+    .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+    .card__body { grid-row: 2 / span 2; display: grid; grid-template-rows: subgrid; grid-template-columns: 1fr auto; column-gap: var(--space-4); align-items: start; }
+    .card__body > div { display: contents; }
+    .card__body .heading, .card__body .body { grid-column: 1; }
+    .card__arrow { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  }
 
   /* Rewards — yellow inset block with label bar running off the edge (manual §7) */
   .rewards { padding: 0 var(--gutter) var(--space-8); }
@@ -339,7 +349,7 @@
       <div class="card__media"><img data-speed="0.1" src="../../Website Assets/03 Images/Product Images/8 Website grey/Grilled/Monster Burger Meal – Website grey.jpg" alt=""></div>
       <div class="card__label label" data-reveal="left" style="--d:500ms">Monster deal</div>
       <div class="card__body">
-        <div><h3 class="heading">Monster hunger? We got you.</h3><p class="body">Monster Burger Meal with 2 tender fillets, cheese, bacon PLUS chips &amp; a 300ml buddy for R139!</p></div>
+        <div><h3 class="heading">Monster hunger?<br> We got you.</h3><p class="body">Monster Burger Meal with 2 tender fillets, cheese, bacon PLUS chips &amp; a 300ml buddy for R139!</p></div>
         <a class="card__arrow" href="menu.html#burgers--monster-burger-meal" aria-label="See the Monster Burger Meal on the menu"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </article>
@@ -347,7 +357,7 @@
       <div class="card__media"><img data-speed="0.1" src="../../Website Assets/03 Images/Product Images/5 Landscape (3x2)/Full Chicken Meal – Landscape 3x2.jpg" alt=""></div>
       <div class="card__label label" data-reveal="left" style="--d:500ms">Meal deals</div>
       <div class="card__body">
-        <div><h3 class="heading">A meal for one or ten.</h3><p class="body">Great food, great value — whatever the size of the crew.</p></div>
+        <div><h3 class="heading">A meal for one<br> or ten.</h3><p class="body">Great food, great value — whatever the size of the crew.</p></div>
         <a class="card__arrow" href="menu.html#flamed--afro-s-chicken-meal" aria-label="See the Afro's chicken meal on the menu"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </article>
