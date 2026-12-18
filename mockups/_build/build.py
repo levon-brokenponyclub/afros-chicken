@@ -228,48 +228,10 @@ def refresh_index():
 # Photos are the "8 Website grey" set: Grilled/<name>, and Crispy/Crispy <name> where a crispy shot exists.
 # Closest-photo stand-ins (no shot supplied) are marked STAND-IN.
 MENU = [
-  ('strips', 'Strips', 'Add bacon or avo', True, 'Strips & Side (Large)', [
-    ('Strips & chips – regular', 'R59', 'Strips & Side (Regular)', '', ''),
-    ('Strips & chips – large', 'R79', 'Strips & Side (Large)', '', ''),
-    ('Strips paella', 'R79', 'Strips Paella', '', ''),
-  ]),
-  ('wraps', 'Wraps', '', True, 'Wrap & Chips', [
-    ('Classic wrap – coleslaw', 'R65', 'Classic Wrap', 'With chicken & coleslaw', ''),
-    ('Classic wrap – salad', 'R65', 'Classic Wrap with Salad', 'With chicken & salad', ''),
-    ('Wrap & chips', 'R79', 'Wrap & Chips', '', ''),
-    ('Avo wrap & chips', 'R97', 'Avo Wrap & Chips', '', ''),
-    ('Bacon wrap & chips', 'R97', 'Bacon Wrap & Chips', '', ''),
-    ('Avo & bacon wrap & chips', 'R115', 'Avo & Bacon Wrap & Chips', '', ''),
-    ('Hunga wrap', 'R68', 'Hunga Wrap', 'Crispy strips, coleslaw & chips – all in one', ''),
+  ('breakfast', 'Breakfast', '', False, 'Bacon & Egg Roll', [
+    ('Bacon & egg roll', 'R39', 'Bacon & Egg Roll', '', ''),
+    ('Regmaaker', 'R85', 'Regmaaker', 'Fried egg, bacon, strips, livers, chips & toasted roll – choose a sauce', ''),
     ('Babalas wrap', 'R75', 'Babalas Wrap', '2 eggs, 3 rashers streaky bacon, cheese & chips', ''),
-  ]),
-  ('burgers', 'Burgers', '', True, 'Burger & Chips', [
-    ('Grilled chicken burger', 'R65', 'Burger', 'With tomato & lettuce', ''),
-    ('Panko crispy burger', 'R65', 'Crispy Burger', 'With coleslaw', ''),
-    ('Burger & chips', 'R79', 'Burger & Chips', '', ''),
-    ('Cheese burger & chips', 'R91', 'Cheese Burger', '', ''),
-    ('Bacon burger & chips', 'R97', 'Bacon Burger', '', ''),
-    ('Bacon & avo burger & chips', 'R115', 'Bacon & Avo Burger', '', ''),
-    ('Monster burger meal', 'R139', 'Monster Burger Meal', '2 fillets, cheese, bacon, chips & buddy', ''),
-    ('Double up burger', 'R79', 'Double Up Burger Combo', '2 × burgers', ''),
-  ]),
-  ('salads', 'Salads', "Garden salad with Afro's dressing", True, 'Chicken Salad', [
-    ('Classic chicken salad', 'R79', 'Chicken Salad', '', ''),
-    ('Chicken & avo salad', 'R97', 'Chicken & Avo Salad', '', ''),
-  ]),
-  ('quick-bites', 'Quick bites', '', False, 'Loaded Chips', [
-    ('Livers & toasted roll', 'R55', 'Livers & Roll', 'Choose your sauce flavour', ''),
-    ('Livers on savoury rice', 'R59', 'Livers Paella', '', ''),
-    ('Pulled chicken sandwich', 'R39', 'Pulled Chicken Sandwich', "With Afro's dressing", ''),
-    ('Loaded chips', 'R49', 'Loaded Chips', "With crispy bacon & Afro's dressing – large sharing portion", ''),
-  ]),
-  ('pops', "Afro's pops", 'Panko crusted deliciousness', False, 'Pops (Large)', [
-    ('Large with chips', 'R79', 'Pops (Large)', '', ''),
-    ('Snack portion', 'R48', 'Pops (Snack)', '', ''),
-  ]),
-  ('schnitzel', 'Schnitzel', 'With chips and/or coleslaw & your choice of dressing', False, 'Single Schnitzel & Side', [
-    ('Double', 'R95', 'Double Schnitzel & Side', '', ''),
-    ('Single', 'R79', 'Single Schnitzel & Side', '', ''),
   ]),
   ('flamed', 'Flame grilled', "Marinated, then flame grilled – add your favourite Afro's sauce. Only available at selected shops.", False, 'Half Chicken & Chips', [
     ("Afro's chicken meal", 'R169', 'Full Chicken Meal', 'With large chips & 4 rolls', ''),
@@ -283,10 +245,48 @@ MENU = [
     ('1/4 chicken paella', 'R55', 'Quarter Chicken Paella', '', ''),
     ('1/4 chicken meal', 'R79', 'Quarter Meal', 'Chips, roll & buddy', ''),
   ]),
-  ('breakfast', 'Breakfast', '', False, 'Bacon & Egg Roll', [
-    ('Bacon & egg roll', 'R39', 'Bacon & Egg Roll', '', ''),
-    ('Regmaaker', 'R85', 'Regmaaker', 'Fried egg, bacon, strips, livers, chips & toasted roll – choose a sauce', ''),
+  ('strips', 'Strips', 'Add bacon or avo', True, 'Strips & Side (Large)', [
+    ('Strips & chips – regular', 'R59', 'Strips & Side (Regular)', '', ''),
+    ('Strips & chips – large', 'R79', 'Strips & Side (Large)', '', ''),
+    ('Strips paella', 'R79', 'Strips Paella', '', ''),
+  ]),
+  ('burgers', 'Burgers', '', True, 'Burger & Chips', [
+    ('Grilled chicken burger', 'R65', 'Burger', 'With tomato & lettuce', ''),
+    ('Panko crispy burger', 'R65', 'Crispy Burger', 'With coleslaw', ''),
+    ('Burger & chips', 'R79', 'Burger & Chips', '', ''),
+    ('Cheese burger & chips', 'R91', 'Cheese Burger', '', ''),
+    ('Bacon burger & chips', 'R97', 'Bacon Burger', '', ''),
+    ('Bacon & avo burger & chips', 'R115', 'Bacon & Avo Burger', '', ''),
+    ('Monster burger meal', 'R139', 'Monster Burger Meal', '2 fillets, cheese, bacon, chips & buddy', ''),
+    ('Double up burger', 'R79', 'Double Up Burger Combo', '2 × burgers', ''),
+  ]),
+  ('wraps', 'Wraps', '', True, 'Wrap & Chips', [
+    ('Classic wrap – coleslaw', 'R65', 'Classic Wrap', 'With chicken & coleslaw', ''),
+    ('Classic wrap – salad', 'R65', 'Classic Wrap with Salad', 'With chicken & salad', ''),
+    ('Wrap & chips', 'R79', 'Wrap & Chips', '', ''),
+    ('Avo wrap & chips', 'R97', 'Avo Wrap & Chips', '', ''),
+    ('Bacon wrap & chips', 'R97', 'Bacon Wrap & Chips', '', ''),
+    ('Avo & bacon wrap & chips', 'R115', 'Avo & Bacon Wrap & Chips', '', ''),
+    ('Hunga wrap', 'R68', 'Hunga Wrap', 'Crispy strips, coleslaw & chips – all in one', ''),
     ('Babalas wrap', 'R75', 'Babalas Wrap', '2 eggs, 3 rashers streaky bacon, cheese & chips', ''),
+  ]),
+  ('salads', 'Salads', "Garden salad with Afro's dressing", True, 'Chicken Salad', [
+    ('Classic chicken salad', 'R79', 'Chicken Salad', '', ''),
+    ('Chicken & avo salad', 'R97', 'Chicken & Avo Salad', '', ''),
+  ]),
+  ('pops', "Afro's pops", 'Panko crusted deliciousness', False, 'Pops (Large)', [
+    ('Large with chips', 'R79', 'Pops (Large)', '', ''),
+    ('Snack portion', 'R48', 'Pops (Snack)', '', ''),
+  ]),
+  ('schnitzel', 'Schnitzel', 'With chips and/or coleslaw & your choice of dressing', False, 'Single Schnitzel & Side', [
+    ('Double', 'R95', 'Double Schnitzel & Side', '', ''),
+    ('Single', 'R79', 'Single Schnitzel & Side', '', ''),
+  ]),
+  ('quick-bites', 'Quick bites', '', False, 'Loaded Chips', [
+    ('Livers & toasted roll', 'R55', 'Livers & Roll', 'Choose your sauce flavour', ''),
+    ('Livers on savoury rice', 'R59', 'Livers Paella', '', ''),
+    ('Pulled chicken sandwich', 'R39', 'Pulled Chicken Sandwich', "With Afro's dressing", ''),
+    ('Loaded chips', 'R49', 'Loaded Chips', "With crispy bacon & Afro's dressing – large sharing portion", ''),
   ]),
 ]
 FIXED = {'Hunga wrap', 'Babalas wrap', 'Grilled chicken burger', 'Panko crispy burger'}   # one way only: no grilled/crispy switch
