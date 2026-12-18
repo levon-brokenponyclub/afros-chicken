@@ -72,7 +72,9 @@
   .extras { list-style: none; }
   .extras li { display: flex; justify-content: space-between; padding: 14px 0; border-top: 2px solid var(--white); font-weight: 900; font-size: 20px; letter-spacing: .06em; }
   .extras li:last-child { border-bottom: 2px solid var(--white); }
-  .price-note { text-align: center; padding: 0 var(--gutter) var(--space-7); text-transform: none; font-size: 15px; color: var(--ink-muted); }
+  .menu-notes { background: var(--yellow); color: var(--black); text-align: center; text-transform: none; padding: var(--space-5) var(--gutter); margin-top: var(--space-7); }
+  .menu-notes p { font-size: 16px; line-height: 1.5; max-width: 70ch; margin: 0 auto; }
+  .menu-notes p + p { margin-top: var(--space-2); }
 
   /* Product drawer (content order after burritomadre.rs product pages) — slides in from the right, URL hash per product */
   .drawer { position: fixed; inset: 0; z-index: 90; visibility: hidden; transition: visibility 0s linear .6s; }
@@ -331,10 +333,6 @@
         <span class="prod__meta">R79</span>
       </a>
   </div>
-  <div class="sauces" data-reveal="up">
-    <div><div class="label">Choose your Afro's flavour</div><ul class="flavours"><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons_lemony.png" alt=""><span>Lemony</span></li><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons-50-50.png" alt=""><span>50/50</span></li><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons_chilli.png" alt=""><span>Chilli</span></li><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons_sweet_chilli.png" alt=""><span>Sweet chilli</span></li><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons_bbq.png" alt=""><span>BBQ</span></li></ul></div>
-    <div><div class="label">Add some more</div><ul class="extras"><li>Avo<span>R18</span></li><li>Bacon<span>R18</span></li><li>Cheese<span>R12</span></li></ul></div>
-  </div>
 </section>
 <section class="cat-sec" id="strips" data-sec>
   <header class="cat-sec__head">
@@ -364,6 +362,10 @@
         
         <span class="prod__meta">R79</span>
       </a>
+  </div>
+  <div class="sauces" data-reveal="up">
+    <div><div class="label">Choose your Afro's flavour</div><ul class="flavours"><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons_lemony.png" alt=""><span>Lemony</span></li><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons-50-50.png" alt=""><span>50/50</span></li><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons_chilli.png" alt=""><span>Chilli</span></li><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons_sweet_chilli.png" alt=""><span>Sweet chilli</span></li><li><img src="../../Website Assets/03 Images/Current site (afroschicken.co.za)/afros_flavour_icons_bbq.png" alt=""><span>BBQ</span></li></ul></div>
+    <div><div class="label">Add some more</div><ul class="extras"><li>Avo<span>R18</span></li><li>Bacon<span>R18</span></li><li>Cheese<span>R12</span></li></ul></div>
   </div>
 </section>
 <section class="cat-sec" id="burgers" data-sec>
@@ -603,7 +605,10 @@
   </div>
 </section>
 
-<p class="price-note">At Halal shops, bacon is replaced with macon.</p>
+<section class="menu-notes" aria-label="Menu notes">
+  <p><strong>Availability and prices vary by shop.</strong> Some items are only available at selected Afro's shops, and regional pricing applies.</p>
+  <p>At our Halal shops, bacon is replaced with macon.</p>
+</section>
 
 <!-- PRODUCT DRAWER — filled from the clicked card's data attributes -->
 <div class="drawer" id="drawer" aria-hidden="true">

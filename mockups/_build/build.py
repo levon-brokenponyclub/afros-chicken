@@ -321,7 +321,7 @@ def build_menu():
         chip = '<span class="choice-chip"><b>Grilled</b> or <b>crispy panko</b> — your call</span>' if choice else ''
         sub = f'<p class="cat-sec__note" data-reveal="up">{e(note)}</p>' if note else ''
         extras = ''
-        if cid == 'flamed':
+        if cid == 'strips':   # flavours + extras cards sit under Strips (Dec 18 change list)
             extras = f'''
   <div class="sauces" data-reveal="up">
     <div><div class="label">Choose your Afro's flavour</div><ul class="flavours">{flavours}</ul></div>
@@ -352,7 +352,10 @@ def build_menu():
 
 {chr(10).join(secs)}
 
-<p class="price-note">At Halal shops, bacon is replaced with macon.</p>
+<section class="menu-notes" aria-label="Menu notes">
+  <p><strong>Availability and prices vary by shop.</strong> Some items are only available at selected Afro's shops, and regional pricing applies.</p>
+  <p>At our Halal shops, bacon is replaced with macon.</p>
+</section>
 
 {DRAWER.format(flavours=flavours, mrd=partner_icon("mrd"), uber=partner_icon("ubereats"), MRD_URL=MRD_URL, UBER_URL=UBER_URL, EXT=EXT)}
 
@@ -418,7 +421,9 @@ MENU_CSS = r'''
   .extras { list-style: none; }
   .extras li { display: flex; justify-content: space-between; padding: 14px 0; border-top: 2px solid var(--white); font-weight: 900; font-size: 20px; letter-spacing: .06em; }
   .extras li:last-child { border-bottom: 2px solid var(--white); }
-  .price-note { text-align: center; padding: 0 var(--gutter) var(--space-7); text-transform: none; font-size: 15px; color: var(--ink-muted); }
+  .menu-notes { background: var(--yellow); color: var(--black); text-align: center; text-transform: none; padding: var(--space-5) var(--gutter); margin-top: var(--space-7); }
+  .menu-notes p { font-size: 16px; line-height: 1.5; max-width: 70ch; margin: 0 auto; }
+  .menu-notes p + p { margin-top: var(--space-2); }
 
   /* Product drawer (content order after burritomadre.rs product pages) — slides in from the right, URL hash per product */
   .drawer { position: fixed; inset: 0; z-index: 90; visibility: hidden; transition: visibility 0s linear .6s; }
@@ -967,7 +972,7 @@ def build_franchising():
       <p>We provide full training and ongoing support.</p>
       <p>Previous experience in the QSR industry is advantageous, but not a deal breaker.</p>
     </div>
-    <a class="btn btn--secondary" href="{A}/05 Content/afros_landlord_brochure_202610_v21.pdf" download="Afros-Chicken-Landlord-Brochure.pdf" type="application/pdf">{ARROW}Landlord brochure</a>
+    <a class="btn btn--secondary" href="{A}/05 Content/afros_landlord_brochure_202610_v22.pdf" download="Afros-Chicken-Landlord-Brochure.pdf" type="application/pdf">{ARROW}Landlord brochure</a>
     </div>
   </div>
 </section>
