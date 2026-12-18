@@ -223,7 +223,6 @@ MENU = [
     ('Strips & chips – regular', 'R59', 'Strips & Side (Regular)', '', ''),
     ('Strips & chips – large', 'R79', 'Strips & Side (Large)', '', ''),
     ('Strips paella', 'R79', 'Strips Paella', '', ''),
-    ('Strips & loaded chips', 'R89', 'Loaded Chips', '', ''),   # STAND-IN
   ]),
   ('wraps', 'Wraps', '', True, 'Wrap & Chips', [
     ('Classic wrap – coleslaw', 'R65', 'Classic Wrap', 'With chicken & coleslaw', ''),
