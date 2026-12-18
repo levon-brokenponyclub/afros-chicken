@@ -1,0 +1,199 @@
+import type { Metadata } from 'next';
+import { Field } from '@/components/Field';
+import { Icon } from '@/components/Icon';
+import { Intro } from '@/components/Intro';
+import { Lines } from '@/components/Lines';
+import { SiteForm } from '@/components/SiteForm';
+import './franchising.css';
+
+export const metadata: Metadata = { title: 'Franchising' };
+
+export default function FranchisingPage() {
+  return (
+    <main>
+      <Intro
+        lines={['Franchise', 'with us']}
+        copy="Afro's Chicken is a modern, fast-casual chicken brand built on one core principle: fresh food, done right."
+      >
+        <a className="btn btn--secondary" href="#enquire">
+          <Icon name="arrow" />
+          Enquire now
+        </a>
+      </Intro>
+
+      <section className="block">
+        <p className="label" style={{ textAlign: 'center', marginBottom: 24 }} data-reveal="up">
+          Franchise opportunity
+        </p>
+        <Lines
+          className="statement"
+          lines={[
+            'Fresh food,',
+            <>
+              <em>done right.</em>
+            </>,
+          ]}
+        />
+
+      </section>
+      <section className="block block--panel">
+        <div className="split">
+          <div>
+            <div className="label">The model</div>
+            <div className="dash" />
+            <Lines className="title title--md" lines={['Built to scale.', 'Built to last.']} />
+            <div className="prose" data-reveal="up" style={{ marginTop: 32 }}>
+              <p>
+                Every Afro&apos;s store follows a proven operating model focused on freshly prepared chicken, simple
+                menus, and consistent execution. Our food is cooked to order, our processes are streamlined, and our
+                brand is designed to scale without losing authenticity.
+              </p>
+              <p>
+                What sets Afro&apos;s apart is its balance of efficiency and personality — strong operational discipline
+                with a culturally relevant in-store experience, from music and design to local art and community
+                connection.
+              </p>
+              <p>
+                Afro&apos;s stores work across multiple dayparts, fitting seamlessly into neighbourhood life — whether
+                it&apos;s a quick stop, a sit-down meal, or a family takeaway.
+              </p>
+            </div>
+          </div>
+          <div className="media media--45" data-reveal="up">
+            <img
+              src="/assets/images/feature/franchising-store.jpg"
+              alt="An Afro's container shop on the Durban beachfront"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="block">
+        <div className="split split--top">
+          <div>
+            <div className="label">For franchise partners</div>
+            <div className="dash" />
+            <Lines className="title title--md" lines={["Afro's isn't about", 'chasing trends.']} />
+            <p className="prose" data-reveal="up" style={{ marginTop: 32 }}>
+              It&apos;s about building a brand that lasts.
+            </p>
+          </div>
+          <ol className="rows" data-reveal="up">
+            <li>
+              <span>01</span>A clear, repeatable business model
+            </li>
+            <li>
+              <span>02</span>Strong brand recognition and appeal
+            </li>
+            <li>
+              <span>03</span>Flexible store formats
+            </li>
+            <li>
+              <span>04</span>A product that resonates across LSM groups
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="block block--panel">
+        <header className="block__head">
+          <div className="label" data-reveal="up">
+            Shop options
+          </div>
+          <Lines className="title" lines={['Pick your', 'format']} />
+          <div className="dash" />
+        </header>
+        <div className="tiles">
+          <article className="tile" data-reveal="up" style={{ '--d': '0ms' }}>
+            <span className="tile__num">01</span>
+            <h3 className="tile__title">Stand-alone shop</h3>
+            <p className="prose">Full menu options. Size of 80m² plus outside seating or deck.</p>
+            <p className="prose">
+              Cost R1.1–R1.3m. Ideal for strip malls on commuter routes with a blend of business &amp; residential
+              traffic.
+            </p>
+          </article>
+          <article className="tile" data-reveal="up" style={{ '--d': '120ms' }}>
+            <span className="tile__num">02</span>
+            <h3 className="tile__title">Container</h3>
+            <p className="prose">
+              Limited menu tailored to the customer. Also needs supplementary storage and prep space.
+            </p>
+          </article>
+          <article className="tile" data-reveal="up" style={{ '--d': '240ms' }}>
+            <span className="tile__num">03</span>
+            <h3 className="tile__title">Shop in shop</h3>
+            <p className="prose">Garage or canteen type sites offering a tailored menu.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="block block--yellow">
+        <div className="invest">
+          <div>
+            <div className="label">Investment</div>
+            <div className="dash" />
+            <p className="invest__fig" data-reveal="up">
+              <small>Up to</small>R1.3m
+            </p>
+          </div>
+          <div className="invest__body" data-reveal="up">
+            <div className="prose invest__copy">
+              <p className="invest__lead">
+                This is for a full-service shop and includes all CapEx fees, working capital, and VAT.
+              </p>
+              <p>We provide full training and ongoing support.</p>
+              <p>Previous experience in the QSR industry is advantageous, but not a deal breaker.</p>
+            </div>
+            <a
+              className="btn btn--secondary"
+              href="/assets/docs/afros_landlord_brochure_202610_v22.pdf"
+              download="Afros-Chicken-Landlord-Brochure.pdf"
+              type="application/pdf"
+            >
+              <Icon name="arrow" />
+              Landlord brochure
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="block" id="enquire">
+        <div className="split split--top">
+          <div>
+            <div className="label">More info on our franchise model</div>
+            <div className="dash" />
+            <Lines className="title title--md" lines={["Let's talk."]} />
+            <div className="mails" style={{ marginTop: 40, gridTemplateColumns: '1fr' }}>
+              <a className="mail" href="mailto:franchising@afroschicken.co.za">
+                <span className="label">Franchising</span>
+                <strong>franchising@afroschicken.co.za</strong>
+              </a>
+            </div>
+          </div>
+          <SiteForm
+            form="franchising"
+            submit={
+              <>
+                <Icon name="arrow" />
+                Send enquiry
+              </>
+            }
+            done="Lekker — we've got it. We'll be in touch soon."
+          >
+            <Field label="Your name" name="name" required />
+            <Field label="Phone" name="phone" type="tel" />
+            <Field label="Email" name="email" type="email" required full />
+            <Field
+              label="Shop format"
+              name="format"
+              options={['Stand-alone shop', 'Container', 'Shop in shop', 'Not sure yet']}
+            />
+            <Field label="Preferred area" name="area" />
+            <Field label="Anything else?" name="message" multiline full />
+          </SiteForm>
+        </div>
+      </section>
+    </main>
+  );
+}

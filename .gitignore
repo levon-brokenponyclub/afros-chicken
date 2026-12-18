@@ -1,12 +1,17 @@
-# Source artwork (488 MB, licensed fonts) stays local — the site ships optimised copies in site/assets/
+# Source artwork stays local (large, licensed fonts). The site uses the optimised copies in public/assets/
 Website Assets/
-# Generated / local only
-mockups/afros-homepage-v1.zip
-mockups/renders/
-.claude/
-.vercel/
-.DS_Store
-# Figma page/loader exports (reference only, ~40 MB)
+Website Assets.zip
 Figma Export/
-# Local-only Claude notes: account names/emails (repo is public)
+# Local leftovers from the first, Python-built version (its source is in Git history up to 182597a)
+mockups/
+# Build output and tooling
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
+.claude/
+.DS_Store
+# Secrets and account details (this repo is public)
+.env*
 CLAUDE.local.md

@@ -1,26 +1,48 @@
 # Afro's Chicken Shop website
 
-Static HTML site, served by Vercel from `site/`. Contact forms email through a Vercel function (`api/send.js`) and Resend.
+Next.js (App Router, TypeScript) site, hosted on Vercel. Every page is prerendered; the only server code is the form handler (`app/api/send/route.ts`), which emails through Resend. There is no CMS or database: content lives in the files below.
 
 > **This repo is public** (github.com/levon-brokenponyclub/afros-chicken). It has to stay public for now: see "Keep the repo public" under Vercel. Never commit keys, tokens, passwords, `.env` files or personal account details. Secret values live only in Vercel environment variables and the macOS keychain. Account names and emails are in `CLAUDE.local.md` (git-ignored, on the local machine only).
 
-## How the site is built — don't hand-edit `site/`
+## Run it
 
-`site/` is generated, and every package run wipes it:
-
-1. `mockups/_build/build.py` writes the inner pages of `mockups/homepage-v1/` and refreshes the `<!-- @partial … -->` blocks inside the hand-written `mockups/homepage-v1/index.html`.
-2. `mockups/_build/package.py` rewrites asset paths, optimises images and copies everything to `site/` (plus `tracker/` → `site/tracker/`).
-
-Make changes in `build.py`, `homepage-v1/index.html`, `homepage-v1/site.css` or `homepage-v1/site.js`, then run from the repo root:
+Needs Node.js 22 or newer.
 
 ```bash
-../.venv/bin/python mockups/_build/build.py
-../.venv/bin/python mockups/_build/package.py
+npm install
+npm run dev        # http://localhost:3000, updates as you edit
+npm run typecheck
+npm run build      # must pass before every commit
+npm start          # serves the build
 ```
 
-The venv sits one folder up (`Afros Website/.venv`) and has Pillow. `package.py` needs the local `Website Assets/` folder, which is not in git. A clean rebuild should reproduce the committed `site/` exactly, so check `git diff --stat site/` afterwards.
+Forms need `RESEND_API_KEY` and `MAIL_FROM`. Without them (locally and on Vercel previews) they answer "the form isn't set up yet", which is expected.
 
-Preview locally: `python3 -m http.server 8123 --directory site`. This can't run `/api/send`, so test forms with the function stubbed.
+Next.js docs for the installed version are in `node_modules/next/dist/docs/`. Read the relevant page before using an API from memory.
+
+## Where things are
+
+| To change | Edit |
+|---|---|
+| Menu items, prices, descriptions, flavours, extras, homepage category cards | `data/menu.ts` |
+| Shops, hours, phone numbers, coming-soon shops | `data/shops.ts` (also feeds the Contact and feedback dropdowns, the shop count on Shops, and the Careers table). The shop count in the About page timeline is typed in `app/about/page.tsx` |
+| Header links, Mr D / Uber Eats / social links | `data/site.ts` |
+| Footer | `components/Footer.tsx` |
+| Text on a page | `app/<page>/page.tsx` (homepage: `app/page.tsx`) |
+| Styles shared by every page | `app/globals.css` |
+| Styles for one page | the `.css` file beside its `page.tsx`; `app/legal.css` for Terms, Privacy and PAIA |
+| Who receives each form, email layout | `app/api/send/route.ts` |
+| Old `.html` addresses | redirects in `next.config.ts` (add a new page here only if it once had a `.html` address) |
+
+## Conventions
+
+- **Links between pages are plain `<a>`, not `next/link`, on purpose.** Full page loads play the homepage loader on each visit and keep one page's CSS from leaking into the next.
+- Images are plain `<img>` pointing at `/assets/…`. Resize before adding: products 800 px, menu cards 1200 px, feature photos 2400 px on the longest side, JPEG quality 82.
+- A product photo is `public/assets/images/products/<photo>.jpg`. Set `crispyPhoto: true` only when `crispy-<photo>.jpg` exists too.
+- Keep the grey-background product photos. The hero video files ship exactly as supplied.
+- Scroll behaviour goes through `lib/motion.ts` (Lenis, scroll handlers, sticky-bar offset, page lock). Every effect cleans up after itself.
+- Original artwork is in the local `Website Assets/` folder, which is not in Git.
+- The first version of the site (static HTML built by Python in `mockups/` and `site/`) is in Git history up to `182597a`.
 
 ## Authentication
 
@@ -40,9 +62,10 @@ Preview locally: `python3 -m http.server 8123 --directory site`. This can't run 
 
 ### Vercel (hosting)
 - Project `afros-chicken`. The link lives in `.vercel/project.json` (git-ignored).
+- Vercel builds every push: `main` goes live, other branches get a preview (which asks for a Vercel login). `vercel.json` sets the framework.
 - The CLI isn't installed globally. Run it with `npx vercel@latest …` (signed-in account: see `CLAUDE.local.md`). If npm complains about root-owned cache files, add `npm_config_cache="$TMPDIR/npmcache"`.
-- Deploy production: `npx vercel@latest deploy --prod --yes` from the repo root. `vercel.json` sets `outputDirectory: site`, and `api/` is deployed as serverless functions.
-- Production URL: https://afros-chicken.vercel.app
+- Deploy production by hand: `npx vercel@latest deploy --prod --yes` from the repo root.
+- Production URL: https://www.afroschicken.co.za (also https://afros-chicken.vercel.app)
 - **Keep the repo public.** When the repo is private, Vercel only deploys commits whose author is a member of the Vercel team, and the team has only the owner's account. Commits by collaborators are then **Blocked** ("commit author doesn't have permission"), both from GitHub pushes and from `vercel deploy`. This happened on 2026-12-18 when the repo was briefly made private. To make it private again, first add the collaborator to the Vercel team (Settings → Members; likely needs a Pro plan).
 - Change env vars with `npx vercel@latest env update NAME --environment production`. `env rm` needs interactive confirmation. Redeploy after changing env vars.
 
@@ -57,7 +80,7 @@ Preview locally: `python3 -m http.server 8123 --directory site`. This can't run 
   | `MAIL_TO_OVERRIDE` | Test mode: every form goes here (currently the Resend account owner's email) |
 
 - **Test mode limit:** until `afroschicken.co.za` is verified in Resend, the test sender only delivers to the Resend account owner's email. Other recipients are rejected (403 in the Vercel logs as `api/send: Resend error`).
-- **Go-live once the domain is verified:** set `MAIL_FROM` to `Afro's Website <website@afroschicken.co.za>`, delete `MAIL_TO_OVERRIDE`, then redeploy. Forms then route by `api/send.js`: contact, homepage feedback and careers go to info@, functions to functions@, and franchising to franchising@afroschicken.co.za.
+- **Go-live once the domain is verified:** set `MAIL_FROM` to `Afro's Website <website@afroschicken.co.za>`, delete `MAIL_TO_OVERRIDE`, then redeploy. Forms then route by `app/api/send/route.ts`: contact, homepage feedback and careers go to info@, functions to functions@, and franchising to franchising@afroschicken.co.za.
 
 ## Working rules
 - Commit straight to `main` (repo convention). Don't push or deploy unless asked.

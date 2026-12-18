@@ -1,0 +1,11 @@
+.legal { max-width: 78ch; text-transform: none; }
+.legal__meta { font-size: 14px; color: var(--ink-muted); margin-bottom: var(--space-5); }
+.legal h2 { font-size: 22px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; margin: var(--space-6) 0 var(--space-3); }
+.legal p, .legal li { font-size: 17px; line-height: 1.6; }
+.legal p + p, .legal ul + p, .legal p + .legal__details, .legal ul + .legal__details { margin-top: var(--space-3); }
+.legal ul { margin: var(--space-3) 0 0 1.2em; list-style: disc; }
+.legal li + li { margin-top: var(--space-2); }
+.legal a { text-decoration: underline; text-underline-offset: 3px; }
+.legal__details { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin-top: var(--space-3); font-size: 17px; }
+.legal__details dt { font-weight: 700; }
+@media (max-width: 760px) { .legal__details { grid-template-columns: 1fr; gap: 2px; } .legal__details dd { margin-bottom: var(--space-3); } }

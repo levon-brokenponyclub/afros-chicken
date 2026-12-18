@@ -1,0 +1,2 @@
+.popin { grid-template-columns: 1fr auto; }
+@media (max-width: 1100px) { .popin { grid-template-columns: 1fr; } }
