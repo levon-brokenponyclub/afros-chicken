@@ -1276,7 +1276,8 @@ def build_legal():
         ('How we protect it', [
             "We use reasonable technical and organisational measures to protect your information against loss, misuse and unauthorised access, including encrypted connections (HTTPS) and limiting access to the people who need it."]),
         ('Cookies', [
-            "This website does not currently use advertising or analytics cookies. If that changes, we'll update this policy and ask for your consent where required."]),
+            "This website does not use advertising or analytics cookies. If that changes, we'll update this policy and ask for your consent where required.",
+            "We use Vercel Web Analytics and Speed Insights to count visits and measure how quickly pages load. They work without cookies, don't identify you or track you across other websites, and only produce combined statistics such as page views, the country and type of device, and loading times."]),
         ('Your rights', [
             "Under POPIA you have the right to:",
             ('ul', [
