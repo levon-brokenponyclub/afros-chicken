@@ -172,9 +172,6 @@ def page(slug, title, main, css='', js='', current=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Afro's Chicken Shop</title>
 <link rel="icon" type="image/svg+xml" href="{LOGO}/afros-enclosed-round.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;display=swap">
 <link rel="stylesheet" href="site.css">
 <style>{css}
 </style>
@@ -761,7 +758,7 @@ def build_shops():
   .is-static .finder { position: relative; top: 0; }
   .finder__search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: var(--space-3); height: 56px; padding: 0 var(--space-4); border: 2px solid var(--black); border-radius: var(--radius); }
   .finder__search svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.5; flex: none; }
-  .finder__search input { all: unset; flex: 1; font: 400 17px var(--font-body); text-transform: none; }
+  .finder__search input { all: unset; flex: 1; font: 400 17px var(--font-brandon); text-transform: none; }
   .finder__tabs { display: flex; gap: var(--space-2); }
   .finder__region { all: unset; box-sizing: border-box; height: 56px; display: inline-flex; align-items: center; padding: 0 var(--space-4); cursor: pointer;
                     border: 2px solid var(--black); background: var(--white); color: var(--black); font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; border-radius: var(--radius);
