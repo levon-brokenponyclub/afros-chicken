@@ -1156,13 +1156,13 @@ def build_contact():
     page('contact.html', 'Contact', main, css)
 
 # ───────────────────────── Legal pages (footer: Terms · Privacy · PAIA) ─────────────────────────
-# Generic South African text (Dec 2026). [Bracketed] values are placeholders for Afro's to supply.
-CO = "[Registered company name]"
+# Generic South African text (Dec 2026); company details supplied by Afro's on 2026-12-18.
+CO = "Afro's Chicken Shop (Pty) Ltd"
 LEGAL_UPDATED = 'December 2026'
 LEGAL_DETAILS = [
-    ('Registered name', CO), ('Registration number', '[Registration number]'), ('Trading as', "Afro's Chicken Shop"),
-    ('Information Officer', '[Information Officer name]'), ('Physical address', '[Physical address]'),
-    ('Postal address', '[Postal address]'), ('Telephone', '[Telephone number]'),
+    ('Registered name', CO), ('Registration number', '2017/157056/07'), ('Trading as', "Afro's Chicken Shop"),
+    ('Information Officer', 'Mike Harris'), ('Physical address', 'Unit 9, 9 Mahogany Way, Springfield Park'),
+    ('Postal address', 'Unit 9, 9 Mahogany Way, Springfield Park'), ('Telephone', '<a href="tel:+27827806849">+27 82 780 6849</a>'),
     ('Email', '<a href="mailto:info@afroschicken.co.za">info@afroschicken.co.za</a>'),
 ]
 
@@ -1209,7 +1209,7 @@ def build_legal():
     legal_page('terms.html', 'Terms of use', ['Terms', 'of use'],
         "The rules for using this website. Short version: be lekker, and order through our delivery partners or in-store.", [
         ('About these terms', [
-            f"This website is operated by {CO} (registration number [Registration number]), trading as Afro's Chicken Shop (\"Afro's\", \"we\", \"us\"). By using this website you agree to these terms. If you don't agree, please don't use the site."]),
+            f"This website is operated by {CO} (registration number 2017/157056/07), trading as Afro's Chicken Shop (\"Afro's\", \"we\", \"us\"). By using this website you agree to these terms. If you don't agree, please don't use the site."]),
         ('Menu, prices and promotions', [
             "We try to keep the menu, prices, specials and shop details on this website accurate and up to date, but they are for information only and may change without notice. Prices and availability can differ between shops and between in-store, collection and delivery orders.",
             "Promotions run while stocks last and for the period stated, are subject to their own conditions, and can't be exchanged for cash. Images are for illustration; the food you receive may look slightly different."]),
@@ -1265,7 +1265,7 @@ def build_legal():
         ('Information stored outside South Africa', [
             "Our website host and email provider may store or process information on servers outside South Africa. When this happens we take steps to make sure the information is protected to a standard similar to POPIA, as section 72 of the Act requires."]),
         ('How long we keep it', [
-            "We keep personal information only for as long as we need it for the purpose it was collected, or as long as the law requires. Unsuccessful job applications are deleted within [retention period] unless you agree that we may keep your CV on file for future positions."]),
+            "We keep personal information only for as long as we need it for the purpose it was collected, or as long as the law requires. Unsuccessful job applications are deleted within 90 days unless you agree that we may keep your CV on file for future positions."]),
         ('How we protect it', [
             "We use reasonable technical and organisational measures to protect your information against loss, misuse and unauthorised access, including encrypted connections (HTTPS) and limiting access to the people who need it."]),
         ('Cookies', [
