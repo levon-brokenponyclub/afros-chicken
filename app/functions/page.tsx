@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Field } from '@/components/Field';
+import { FutureDateField } from '@/components/FutureDateField';
 import { Icon } from '@/components/Icon';
 import { Intro } from '@/components/Intro';
 import { Lines } from '@/components/Lines';
@@ -104,7 +105,7 @@ export default function FunctionsPage() {
             <Field label="Your name" name="name" required />
             <Field label="Email" name="email" type="email" required />
             <Field label="Phone" name="phone" type="tel" />
-            <Field label="Event date" name="date" />
+            <FutureDateField label="Event date" name="date" />
             <Field
               label="Type of function"
               name="type"

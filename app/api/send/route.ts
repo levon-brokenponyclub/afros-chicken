@@ -76,6 +76,12 @@ export async function POST(request: Request) {
   if (clean(body.website)) return Response.json({ ok: true });
 
   const d = Object.fromEntries(FIELD_NAMES.map((name) => [name, clean(body[name])])) as Fields;
+  // Date pickers send YYYY-MM-DD; show it as e.g. "30 December 2026" in the email
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d.date)) {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' }); // YYYY-MM-DD, SA time
+    if (d.date < today) return fail(400, 'Please choose an event date from today onwards.');
+    d.date = new Date(`${d.date}T12:00:00Z`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
   if (!d.name) return fail(400, 'Please add your name.');
   if (!EMAIL_RE.test(d.email)) return fail(400, 'Please add a valid email address.');
 
