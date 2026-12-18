@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { CategoryStrip } from '@/components/CategoryStrip';
 import { Deliver } from '@/components/Deliver';
 import { Flavours } from '@/components/Flavours';
+import { Icon } from '@/components/Icon';
 import { Intro } from '@/components/Intro';
 import { Lines } from '@/components/Lines';
 import { OrderBand } from '@/components/OrderBand';
@@ -65,6 +66,10 @@ export default function MenuPage() {
                   </span>
                   {product.description && <span className="prod__desc">{product.description}</span>}
                   <span className="prod__meta">{product.price}</span>
+                  <span className="prod__cta">
+                    See details
+                    <Icon name="arrow" />
+                  </span>
                 </a>
               );
             })}

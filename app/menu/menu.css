@@ -37,6 +37,22 @@
 .prod:hover .prod__name span { background-size: 100% 55%; }
 .prod__desc { text-transform: none; font-size: 15px; line-height: 1.35; color: var(--ink-muted); max-width: 30ch; }
 .prod__meta { font-weight: 900; font-size: 18px; letter-spacing: .08em; }
+/* "See details" button: shows each card opens the product panel (visible on touch screens too) */
+.prod { display: flex; flex-direction: column; align-items: center; }   /* button pinned to the card bottom so a row's buttons line up */
+.prod__meta { margin-bottom: var(--space-2); }
+.prod__cta { display: inline-flex; align-items: center; gap: var(--space-2); height: 40px; margin-top: auto; padding: 0 var(--space-4);
+             background: var(--black); color: var(--yellow); border-radius: var(--radius); font-size: 12px; font-weight: 700; letter-spacing: .2em;
+             transition: background-color .3s var(--ease), color .3s var(--ease); }
+.prod__cta svg.i { width: 16px; height: 16px; transition: transform .35s var(--ease); }
+.prod:hover .prod__cta, .prod:focus-visible .prod__cta { background: var(--yellow); color: var(--black); }
+.prod:hover .prod__cta svg.i { transform: translateX(4px); }
+/* Hover lift: move the card's contents, not .prod itself (its transform belongs to the scroll reveal) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .prod > * { transition: transform .35s var(--ease); }
+  .prod__media { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .prod:hover > * { transform: translateY(-6px); }
+  .prod:hover .prod__media { box-shadow: 0 18px 36px rgba(0, 0, 0, .16); }
+}
 .sticker { position: absolute; top: 16px; right: 16px; width: 92px; height: 92px; border-radius: 50%; background: var(--yellow); color: var(--black);
            border: 2px solid var(--black); display: grid; place-items: center; text-align: center; font-weight: 900; font-size: 20px; line-height: .95;
            letter-spacing: .04em; transform: rotate(12deg); }
@@ -120,8 +136,9 @@
   .flavours { flex-wrap: wrap; }
 }
 @media (max-width: 760px) {
-  .cats { gap: 0; }
-  .cats__arrow { display: none; }   /* swipe the strip on touch */
+  .cats { gap: var(--space-2); }
+  .cats__arrow { width: 32px; height: 32px; }   /* arrows stay on phones too; swiping still works */
+  .cats__arrow svg.i { width: 16px; height: 16px; }
   .cats__track { gap: var(--space-3); }
   .cat { padding: 10px 4px; font-size: 11px; gap: 6px; }
   .cat img { width: 56px; height: 56px; }
@@ -133,6 +150,7 @@
   .prod__name { font-size: 16px; }
   .prod__desc { font-size: 13px; }
   .prod__meta { font-size: 15px; }
+  .prod__cta { height: 34px; padding: 0 var(--space-3); font-size: 11px; letter-spacing: .15em; }
   .sticker { top: 8px; right: 8px; width: 60px; height: 60px; font-size: 13px; }
   .sauces { margin-top: var(--space-6); }
   .sauces > div { padding: var(--space-4); }
