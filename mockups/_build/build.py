@@ -346,17 +346,23 @@ def build_menu():
 MENU_CSS = r'''
   /* Menu (after burritomadre.rs/en/menu): sticky category strip, giant centred heading per category, 4-up grid */
   .cats { position: sticky; top: var(--below-badge); z-index: 40; background: var(--white); border-bottom: 2px solid var(--black);
-          display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--gutter); }
+          display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--gutter);
+          --cats-h: 139px; --cats-h-sm: 52px; height: var(--cats-h); transition: height .35s var(--ease), margin-bottom .35s var(--ease); }
+  /* Pinned: photos collapse to a text-only strip; the margin gives back the lost height so the page below never jumps */
+  .cats.is-pinned { height: var(--cats-h-sm); margin-bottom: calc(var(--cats-h) - var(--cats-h-sm)); }
+  .cats.is-pinned .cat { padding-top: 12px; }
+  .cats.is-pinned .cat img { height: 0; margin-bottom: 0; opacity: 0; }
   .is-static .cats { position: relative; top: 0; }
   .cats__arrow { all: unset; flex: none; width: 40px; height: 40px; background: var(--black); color: var(--yellow); display: grid; place-items: center; cursor: pointer; transition: opacity .3s var(--ease); border-radius: var(--radius); }
   .cats__arrow[disabled] { opacity: .2; cursor: default; }
   .cats.fits .cats__arrow { visibility: hidden; }
   .cats__arrow--prev svg { transform: scaleX(-1); }
-  .cats__track { flex: 1; display: flex; justify-content: space-between; gap: var(--space-5); overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+  .cats__track { flex: 1; display: flex; justify-content: space-between; gap: var(--space-5); overflow: auto hidden; scrollbar-width: none; scroll-behavior: smooth; }
   .cats__track::-webkit-scrollbar { display: none; }
-  .cat { position: relative; flex: none; display: grid; justify-items: center; gap: 10px; padding: 14px var(--space-2) 18px; font-weight: 700; font-size: 13px;
-         letter-spacing: .1em; white-space: nowrap; color: var(--ink-muted); transition: color .3s var(--ease); }
-  .cat img { width: 76px; height: 76px; object-fit: cover; border-radius: var(--radius); transition: transform .45s var(--ease); }
+  .cat { position: relative; flex: none; display: grid; justify-items: center; padding: 14px var(--space-2) 18px; font-weight: 700; font-size: 13px;
+         letter-spacing: .1em; white-space: nowrap; color: var(--ink-muted); transition: color .3s var(--ease), padding .35s var(--ease); }
+  .cat img { width: 76px; height: 76px; margin-bottom: 10px; object-fit: cover; border-radius: var(--radius);
+             transition: transform .45s var(--ease), height .35s var(--ease), margin-bottom .35s var(--ease), opacity .25s var(--ease); }
   .cat::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 32px; height: 8px; margin-left: -16px;
                 background: var(--yellow); outline: 2px solid var(--black); border-radius: 2px; transform: scaleX(0); transition: transform .35s var(--ease); }
   .cat:hover, .cat.is-active { color: var(--black); }
@@ -457,7 +463,7 @@ MENU_CSS = r'''
   .drawer__nav a:hover .label { color: var(--black); }
   .drawer__nav strong { font-weight: 900; font-size: 18px; letter-spacing: .06em; text-transform: uppercase; }
   .is-static .drawer__panel, .is-static .drawer__scrim, .is-static .drawer__media img { transition: none; }
-  @media (prefers-reduced-motion: reduce) { .cats__track { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { .cats__track { scroll-behavior: auto; } .cats, .cat, .cat img { transition: none; } }
   @media (max-width: 1100px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); row-gap: var(--space-6); }
     .cat-sec { padding: 72px var(--gutter) var(--space-6); }
@@ -466,11 +472,11 @@ MENU_CSS = r'''
     .flavours { flex-wrap: wrap; }
   }
   @media (max-width: 760px) {
-    .cats { gap: 0; }
+    .cats { gap: 0; --cats-h: 106px; --cats-h-sm: 48px; }
     .cats__arrow { display: none; }   /* swipe the strip on touch */
     .cats__track { gap: var(--space-3); }
-    .cat { padding: 10px 4px 16px; font-size: 11px; gap: 6px; }
-    .cat img { width: 56px; height: 56px; }
+    .cat { padding: 10px 4px 16px; font-size: 11px; }
+    .cat img { width: 56px; height: 56px; margin-bottom: 6px; }
     .cat-sec { padding: 56px var(--gutter) var(--space-5); }
     .cat-sec__head { margin-bottom: var(--space-5); }
     .cat-sec__title { font-size: 48px; }
@@ -541,7 +547,8 @@ MENU_JS = r'''
   const cats = document.querySelector('.cats'), track = cats.querySelector('.cats__track');
   const links = [...track.querySelectorAll('[data-cat]')];
   const secs = [...document.querySelectorAll('[data-sec]')];
-  window.afros.scrollOffset = () => -(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--below-badge')) + cats.offsetHeight + 8);   // stuck header's hanging badge + category strip
+  const px = (el, v) => parseFloat(getComputedStyle(el).getPropertyValue(v));
+  window.afros.scrollOffset = () => -(px(root, '--below-badge') + px(cats, '--cats-h-sm') + 8);   // stuck header's hanging badge + category strip at its pinned height
 
   // Product drawer
   const drawer = document.getElementById('drawer'), $ = (id) => document.getElementById(id);
