@@ -53,7 +53,7 @@ def header(current):
   <a class="header__badge" href="index.html"><img src="{LOGO}/afros-enclosed-round.svg" alt="Afro's Chicken Shop"></a>
   <nav class="nav nav--right">
     <span class="nav__links">{''.join(link(h, t) for h, t in NAV_R)}</span>
-    {deliver()}
+    <a class="btn btn--secondary header__contact" href="contact.html"{' aria-current="page"' if current == 'contact.html' else ''}>Contact</a>
     <button class="header__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><span></span><span></span><span></span></button>
   </nav>
 </header>

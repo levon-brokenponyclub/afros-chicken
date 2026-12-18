@@ -282,7 +282,7 @@
     .header.is-stuck { height: 64px; }
     .header.is-stuck .header__badge { width: 76px; height: 76px; margin-top: 6px; }
     .header.is-stuck .header__badge img { width: 66px; height: 66px; }
-    .header .deliver { display: none; }
+    .header__contact { display: none; }
     .mnav { padding-top: 136px; }
     .mnav__links { font-size: 36px; }
     /* Phone bottom bar: Menu · Shops · Order (Order slides up the Mr D / Uber Eats sheet from behind the bar) */
