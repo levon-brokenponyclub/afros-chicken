@@ -2,7 +2,7 @@
 
 Static HTML site, served by Vercel from `site/`. Contact forms email through a Vercel function (`api/send.js`) and Resend.
 
-> **Repo:** github.com/levon-brokenponyclub/afros-chicken — private since 2026-12-18 (it was public before, so treat anything already in the history as exposed). Never commit keys, tokens, passwords, `.env` files or personal account details. Secret values live only in Vercel environment variables and the macOS keychain. Account names and emails are in `CLAUDE.local.md` (git-ignored, on the local machine only).
+> **This repo is public** (github.com/levon-brokenponyclub/afros-chicken). It has to stay public for now: see "Keep the repo public" under Vercel. Never commit keys, tokens, passwords, `.env` files or personal account details. Secret values live only in Vercel environment variables and the macOS keychain. Account names and emails are in `CLAUDE.local.md` (git-ignored, on the local machine only).
 
 ## How the site is built — don't hand-edit `site/`
 
@@ -43,6 +43,7 @@ Preview locally: `python3 -m http.server 8123 --directory site`. This can't run 
 - The CLI isn't installed globally. Run it with `npx vercel@latest …` (signed-in account: see `CLAUDE.local.md`). If npm complains about root-owned cache files, add `npm_config_cache="$TMPDIR/npmcache"`.
 - Deploy production: `npx vercel@latest deploy --prod --yes` from the repo root. `vercel.json` sets `outputDirectory: site`, and `api/` is deployed as serverless functions.
 - Production URL: https://afros-chicken.vercel.app
+- **Keep the repo public.** When the repo is private, Vercel only deploys commits whose author is a member of the Vercel team, and the team has only the owner's account. Commits by collaborators are then **Blocked** ("commit author doesn't have permission"), both from GitHub pushes and from `vercel deploy`. This happened on 2026-12-18 when the repo was briefly made private. To make it private again, first add the collaborator to the Vercel team (Settings → Members; likely needs a Pro plan).
 - Change env vars with `npx vercel@latest env update NAME --environment production`. `env rm` needs interactive confirmation. Redeploy after changing env vars.
 
 ### Resend (form email)
