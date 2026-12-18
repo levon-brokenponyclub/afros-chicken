@@ -62,10 +62,11 @@ Next.js docs for the installed version are in `node_modules/next/dist/docs/`. Re
 
 ### Vercel (hosting)
 - Project `afros-chicken`. The link lives in `.vercel/project.json` (git-ignored).
-- Vercel builds every push: `main` goes live, other branches get a preview (which asks for a Vercel login). `vercel.json` sets the framework.
+- Vercel builds every push: `main` goes live (production), `preview` builds the staging site, other branches get one-off previews. Previews ask for a Vercel login. `vercel.json` sets the framework.
 - The CLI isn't installed globally. Run it with `npx vercel@latest …` (signed-in account: see `CLAUDE.local.md`). If npm complains about root-owned cache files, add `npm_config_cache="$TMPDIR/npmcache"`.
-- Deploy production by hand: `npx vercel@latest deploy --prod --yes` from the repo root.
-- Production URL: https://www.afroschicken.co.za (also https://afros-chicken.vercel.app)
+- Production: https://www.afroschicken.co.za (afroschicken.co.za redirects to it), built from `main`.
+- Preview (staging): https://afros-chicken.vercel.app, built from the `preview` branch (the domain is assigned to that branch in Vercel → Settings → Domains). Needs a Vercel login. Previews have no email settings, so forms there answer "the form isn't set up yet".
+- If a push to `preview` points at a commit Vercel has already built, it may skip the build. Start one with `npx vercel@latest api -X POST "/v13/deployments" --input <file>` and a body of `{"name":"afros-chicken","project":"<project id>","gitSource":{"type":"github","repoId":<repo id>,"ref":"preview"}}` (ids: `.vercel/project.json` and the project's Git settings).
 - **Keep the repo public.** When the repo is private, Vercel only deploys commits whose author is a member of the Vercel team, and the team has only the owner's account. Commits by collaborators are then **Blocked** ("commit author doesn't have permission"), both from GitHub pushes and from `vercel deploy`. This happened on 2026-12-18 when the repo was briefly made private. To make it private again, first add the collaborator to the Vercel team (Settings → Members; likely needs a Pro plan).
 - Change env vars with `npx vercel@latest env update NAME --environment production`. `env rm` needs interactive confirmation. Redeploy after changing env vars.
 
@@ -84,6 +85,13 @@ Next.js docs for the installed version are in `node_modules/next/dist/docs/`. Re
 - **Never add Resend's "receiving" MX record** for `@`. It has a lower priority number than the domain's own mail server (`mail.afroschicken.co.za`), so it would take over all of Afro's incoming email.
 - **If a form email doesn't arrive:** check spam, then Resend → Logs, then the Vercel logs for `api/send: Resend error`. Without `RESEND_API_KEY` and `MAIL_FROM` (locally and on previews) forms answer "the form isn't set up yet", which is expected.
 
+## Release workflow: preview first, then production
+1. Work on the `preview` branch (`git switch preview`, then `git pull origin preview`). Check the change at http://localhost:3000 on desktop and phone widths, and run `npm run typecheck` and `npm run build`.
+2. Show the result and the diff. With a clear yes, commit and push to `preview` only. Never push straight to `main`.
+3. Confirm the Vercel preview is ready and share https://afros-chicken.vercel.app.
+4. Ask before promoting. On a yes, fast-forward `main` to `preview` and push `main`: `git switch main && git pull origin main && git merge --ff-only preview && git push origin main`. Then confirm the production deployment is ready and the change is on www.afroschicken.co.za.
+5. To undo a bad release, use Instant Rollback in Vercel, then `git revert` the commit on `preview` and promote again.
+
 ## Working rules
-- Commit straight to `main` (repo convention). Don't push or deploy unless asked.
+- Changes go to `preview` first and reach `main` only after an explicit yes to promote (see above). Don't commit, push or deploy unless asked.
 - The client's change documents are the source of truth for copy and layout. The Figma file is for assets only.
