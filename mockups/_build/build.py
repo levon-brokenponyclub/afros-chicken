@@ -32,11 +32,16 @@ def partner_icon(name):
     paths = ''.join(re.findall(r'<path [^>]*/>', svg))
     return f'<svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{paths}</svg>'
 
+# Delivery partners (Dec 18 2026: general links; per-shop store URLs still to come, tracker a11/b05)
+MRD_URL = 'https://www.mrd.com/'
+UBER_URL = 'https://www.ubereats.com/za'
+EXT = 'target="_blank" rel="noopener"'
+
 def deliver(extra=''):
-    """Delivery partner buttons with the partners' app icons. Links stay # until the order URLs are supplied."""
+    """Delivery partner buttons with the partners' app icons, opening Mr D / Uber Eats in a new tab."""
     return (f'<span class="{('deliver ' + extra).strip()}">'
-            f'<a class="deliver__btn" href="#" aria-label="Order on Mr D">{partner_icon("mrd")}Mr D</a>'
-            f'<a class="deliver__btn" href="#" aria-label="Order on Uber Eats">{partner_icon("ubereats")}Uber Eats</a></span>')
+            f'<a class="deliver__btn" href="{MRD_URL}" {EXT} aria-label="Order on Mr D">{partner_icon("mrd")}Mr D</a>'
+            f'<a class="deliver__btn" href="{UBER_URL}" {EXT} aria-label="Order on Uber Eats">{partner_icon("ubereats")}Uber Eats</a></span>')
 
 MBAR_ICONS = {   # phone bottom bar: stroke icons in the svg.i style
     'menu': '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1-4 3.5-4 7v3h4"/></svg>',
@@ -342,7 +347,7 @@ def build_menu():
 
 <p class="price-note">At Halal shops, bacon is replaced with macon.</p>
 
-{DRAWER.format(flavours=flavours, mrd=partner_icon("mrd"), uber=partner_icon("ubereats"))}
+{DRAWER.format(flavours=flavours, mrd=partner_icon("mrd"), uber=partner_icon("ubereats"), MRD_URL=MRD_URL, UBER_URL=UBER_URL, EXT=EXT)}
 
 {ORDER_BAND}'''
     page('menu.html', 'Menu', main, css, MENU_JS)
@@ -532,8 +537,8 @@ DRAWER = '''<!-- PRODUCT DRAWER — filled from the clicked card's data attribut
       </div>
     </div>
     <nav class="drawer__nav" aria-label="Order this product">
-      <a href="#" aria-label="Order now on Mr D">{mrd}<span><span class="label">Order now on</span><strong>Mr D</strong></span></a>
-      <a href="#" aria-label="Order now on Uber Eats">{uber}<span><span class="label">Order now on</span><strong>Uber Eats</strong></span></a>
+      <a href="{MRD_URL}" {EXT} aria-label="Order now on Mr D">{mrd}<span><span class="label">Order now on</span><strong>Mr D</strong></span></a>
+      <a href="{UBER_URL}" {EXT} aria-label="Order now on Uber Eats">{uber}<span><span class="label">Order now on</span><strong>Uber Eats</strong></span></a>
     </nav>
   </aside>
 </div>'''
