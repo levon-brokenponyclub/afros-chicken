@@ -99,9 +99,8 @@ FOOTER = f'''<!-- FOOTER -->
     <div>
       <div class="label">Let's get social</div>
       <div class="footer__social">
-        <a href="#" aria-label="Afro's on Facebook"><svg viewBox="0 0 24 24"><path class="fill" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg></a>
-        <a href="#" aria-label="Afro's on Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="fill" cx="17.2" cy="6.8" r="1.1"/></svg></a>
-        <a href="#" aria-label="Afro's on TikTok"><svg viewBox="0 0 24 24"><path class="fill" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg></a>
+        <a href="https://www.facebook.com/AfrosChicken" target="_blank" rel="noopener" aria-label="Afro's on Facebook"><svg viewBox="0 0 24 24"><path class="fill" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg></a>
+        <a href="https://www.instagram.com/AfrosChicken/" target="_blank" rel="noopener" aria-label="Afro's on Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="fill" cx="17.2" cy="6.8" r="1.1"/></svg></a>
       </div>
     </div>
     <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
@@ -139,23 +138,29 @@ ORDER_BAND = f'''<section class="order-band">
   {deliver('deliver--onblack deliver--lg')}
 </section>'''
 
-def form(fields, button, note=''):
+# Spam trap: hidden from people (and screen readers); bots that fill every field get silently dropped by api/send.js
+HONEYPOT = '<div class="form__hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
+
+def form(form_id, fields, button, note=''):
     out = []
     for f in fields:
         kind, name, label = f[0], f[1], f[2]
         full = ' field--full' if kind in ('textarea', 'full') or (len(f) > 3 and f[3] == 'full') else ''
         fid = 'f-' + re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+        req = ' required' if name in ('name', 'email') else ''
         if kind == 'textarea':
             ctl = f'<textarea id="{fid}" name="{name}"></textarea>'
         elif kind == 'select':
             ctl = f'<select id="{fid}" name="{name}">' + ''.join(f'<option>{e(o)}</option>' for o in f[3]) + '</select>'
             full = ''
         else:
-            ctl = f'<input id="{fid}" name="{name}" type="{"email" if name == "email" else "tel" if name == "phone" else "file" if name == "cv" else "text"}">'
+            typ = "email" if name == "email" else "tel" if name == "phone" else "file" if name == "cv" else "text"
+            extra = ' accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"' if typ == 'file' else ''
+            ctl = f'<input id="{fid}" name="{name}" type="{typ}"{req}{extra}>'
         out.append(f'<div class="field{full}"><label for="{fid}">{label}</label>{ctl}</div>')
-    return f'''<form class="form" data-mock-form>
-    {''.join(out)}
-    <div class="form__foot"><span class="form__note">{note}</span><button class="btn btn--primary" type="submit">{ARROW}{button}</button></div>
+    return f'''<form class="form" data-form="{form_id}" action="/api/send" method="post">
+    {''.join(out)}{HONEYPOT}
+    <div class="form__foot"><span class="form__note" role="status">{note}</span><button class="btn btn--primary" type="submit">{ARROW}{button}</button></div>
     <div class="form__done" tabindex="-1" data-form-done>Lekker — we've got it. We'll be in touch soon.</div>
   </form>'''
 
@@ -882,9 +887,9 @@ def build_functions():
       {lines_h(['Chat to us.'], 'title title--md')}
       <a class="mail" href="mailto:functions@afroschicken.co.za" style="margin-top:40px"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
     </div>
-    {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'), ('text', 'phone', 'Phone'), ('text', 'date', 'Event date'),
+    {form('functions', [('text', 'name', 'Your name'), ('text', 'email', 'Email'), ('text', 'phone', 'Phone'), ('text', 'date', 'Event date'),
            ('select', 'type', 'Type of function', ['Birthday', 'Wedding', 'Year-end party', 'Corporate', 'Other']),
-           ('text', 'guests', 'Number of guests'), ('textarea', 'message', 'Tell us about it')], 'Send enquiry', 'Mockup form — nothing is sent yet.')}
+           ('text', 'guests', 'Number of guests'), ('textarea', 'message', 'Tell us about it')], 'Send enquiry')}
   </div>
 </section>'''
     page('functions.html', 'Functions', main)
@@ -961,10 +966,10 @@ def build_franchising():
         <a class="mail" href="mailto:franchising@afroschicken.co.za"><span class="label">Franchising</span><strong>franchising@afroschicken.co.za</strong></a>
       </div>
     </div>
-    {form([('text', 'name', 'Your name'), ('text', 'phone', 'Phone'), ('full', 'email', 'Email'),
+    {form('franchising', [('text', 'name', 'Your name'), ('text', 'phone', 'Phone'), ('full', 'email', 'Email'),
            ('select', 'format', 'Shop format', ['Stand-alone shop', 'Container', 'Shop in shop', 'Not sure yet']),
            ('text', 'area', 'Preferred area'), ('textarea', 'message', 'Anything else?')],
-          'Send enquiry', 'Mockup form — nothing is sent yet.')}
+          'Send enquiry')}
   </div>
 </section>'''
     css = '''
@@ -1082,9 +1087,9 @@ def build_careers():
       {lines_h(['Send us', 'your CV.'], 'title title--md')}
       <p class="prose" data-reveal="up" style="margin-top:32px">Tell us a bit about yourself and which shop you'd like to work at.</p>
     </div>
-    {form([('text', 'name', 'Your name'), ('text', 'phone', 'Phone'), ('full', 'email', 'Email'),
+    {form('careers', [('text', 'name', 'Your name'), ('text', 'phone', 'Phone'), ('full', 'email', 'Email'),
            ('select', 'role', 'Role', ['Restaurant manager', 'Kitchen staff', 'Cashier', 'Other']),
-           ('text', 'cv', 'Upload CV'), ('textarea', 'message', 'Why Afro\'s?')], 'Send application', 'Mockup form — nothing is sent yet.')}
+           ('text', 'cv', 'Upload CV'), ('textarea', 'message', 'Why Afro\'s?')], 'Send application', 'CV: PDF or Word, up to 3 MB.')}
   </div>
 </section>'''
     css = '''
@@ -1120,10 +1125,10 @@ def build_contact():
         <a class="mail" href="mailto:functions@afroschicken.co.za" style="grid-column:1 / -1"><span class="label">Functions</span><strong>functions@afroschicken.co.za</strong></a>
       </div>
     </div>
-    {form([('text', 'name', 'Your name'), ('text', 'email', 'Email'),
+    {form('contact', [('text', 'name', 'Your name'), ('text', 'email', 'Email'),
            ('select', 'topic', 'Topic', ['Compliment', 'Complaint', 'Suggestion', 'Something else']),
            ('select', 'shop', 'Which shop?', ['Not shop-specific'] + [s[0] for s in SHOPS]), ('textarea', 'message', 'Your message')],
-          'Send message', 'Mockup form — nothing is sent yet.')}
+          'Send message')}
   </div>
 </section>
 

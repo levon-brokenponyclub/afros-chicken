@@ -360,16 +360,17 @@
     <div class="greet" data-speed="-0.08"><span data-reveal="down" style="--d:100ms">Hello</span><span class="alt" data-reveal="right" style="--d:300ms">Howzit</span><span data-reveal="up" style="--d:500ms">Heita</span></div>
     <div class="rewards__copy" data-reveal="up" style="--d:300ms">
       <h2 class="heading" data-lines><span class="ln"><span style="--i:0">Kiff or kak? Rate</span></span><span class="ln"><span style="--i:1">your experience.</span></span></h2>
-      <form class="form" data-mock-form>
+      <form class="form" data-form="feedback" action="/api/send" method="post">
         <!-- @partial stores -->
 <div class="field field--full"><label for="f-fb-store">Store</label><select id="f-fb-store" name="store"><option value="" selected disabled>Choose a store</option><optgroup label="KwaZulu-Natal"><option>Overport</option><option>Shelly Beach</option><option>Umgeni</option><option>Hillcrest</option><option>Morningside</option><option>Umhlanga</option><option>Pinetown</option><option>Durban North</option><option>Umdloti</option></optgroup><optgroup label="Pretoria"><option>Montana</option></optgroup><option>I'd prefer not to say</option></select></div>
 <!-- /@partial -->
         <div class="field"><label for="f-visit">Date of visit</label><input id="f-visit" name="visit" type="date"></div>
         <fieldset class="field rate"><legend>Rate us</legend><div class="rate__stars"><input type="radio" name="rating" id="r5" value="5"><label for="r5" aria-label="5 stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label><input type="radio" name="rating" id="r4" value="4"><label for="r4" aria-label="4 stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label><input type="radio" name="rating" id="r3" value="3"><label for="r3" aria-label="3 stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label><input type="radio" name="rating" id="r2" value="2"><label for="r2" aria-label="2 stars"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label><input type="radio" name="rating" id="r1" value="1"><label for="r1" aria-label="1 star"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></label></div></fieldset>
-        <div class="field"><label for="f-fb-name">Name</label><input id="f-fb-name" name="name" type="text"></div>
-        <div class="field"><label for="f-fb-email">Email</label><input id="f-fb-email" name="email" type="email"></div>
+        <div class="field"><label for="f-fb-name">Name</label><input id="f-fb-name" name="name" type="text" required></div>
+        <div class="field"><label for="f-fb-email">Email</label><input id="f-fb-email" name="email" type="email" required></div>
         <div class="field field--full"><label for="f-fb-msg">Feedback</label><textarea id="f-fb-msg" name="feedback"></textarea></div>
-        <div class="form__foot"><span></span><button class="btn btn--secondary" type="submit">Send message <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <div class="form__hp" aria-hidden="true"><label for="f-fb-website">Website</label><input id="f-fb-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="form__foot"><span class="form__note" role="status"></span><button class="btn btn--secondary" type="submit">Send message <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         <div class="form__done" tabindex="-1" data-form-done>Lekker — thanks for the feedback.</div>
       </form>
     </div>
@@ -384,9 +385,8 @@
     <div>
       <div class="label">Let's get social</div>
       <div class="footer__social">
-        <a href="#" aria-label="Afro's on Facebook"><svg viewBox="0 0 24 24"><path class="fill" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg></a>
-        <a href="#" aria-label="Afro's on Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="fill" cx="17.2" cy="6.8" r="1.1"/></svg></a>
-        <a href="#" aria-label="Afro's on TikTok"><svg viewBox="0 0 24 24"><path class="fill" d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg></a>
+        <a href="https://www.facebook.com/AfrosChicken" target="_blank" rel="noopener" aria-label="Afro's on Facebook"><svg viewBox="0 0 24 24"><path class="fill" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg></a>
+        <a href="https://www.instagram.com/AfrosChicken/" target="_blank" rel="noopener" aria-label="Afro's on Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="fill" cx="17.2" cy="6.8" r="1.1"/></svg></a>
       </div>
     </div>
     <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>

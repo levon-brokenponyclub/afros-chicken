@@ -234,6 +234,9 @@
   .form__foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
   .form button.btn { text-transform: inherit; }   /* UA styles reset text-transform on <button> */
   .form__note { text-transform: none; font-size: 14px; color: var(--ink-muted); }
+  .form__note.is-error { color: inherit; font-weight: 700; }   /* send failed — message from site.js */
+  .form__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }   /* spam trap, see build.py HONEYPOT */
+  .form.is-sending button[type=submit] { opacity: .6; pointer-events: none; }
   .form__done { display: none; grid-column: 1 / -1; background: var(--black); color: var(--yellow); padding: var(--space-4) var(--space-5); font-weight: 700; letter-spacing: .1em; }
   .form.is-sent .form__done { display: block; }
   .form.is-sent .form__foot { display: none; }

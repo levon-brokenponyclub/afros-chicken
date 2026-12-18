@@ -93,13 +93,49 @@
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
   window.afrosLoaderDone.then(run); run();
 
-  // Mock forms: no backend in the mockup — confirm inline instead of submitting
-  document.addEventListener('submit', (e) => {
-    const form = e.target.closest('[data-mock-form]');
+  // Forms: POST as JSON to /api/send (Vercel function → Resend email). CV files travel base64-encoded.
+  const CV_MAX = 3 * 1024 * 1024;
+  const readBase64 = (file) => new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1] || '');
+    r.onerror = () => fail(r.error);
+    r.readAsDataURL(file);
+  });
+  document.addEventListener('submit', async (e) => {
+    const form = e.target.closest('[data-form]');
     if (!form) return;
     e.preventDefault();
-    form.classList.add('is-sent');
-    form.querySelector('[data-form-done]')?.focus();
+    if (form.classList.contains('is-sending')) return;
+    const note = form.querySelector('.form__note');
+    const btn = form.querySelector('button[type=submit]');
+    const noteText = note ? note.textContent : '';
+    const showError = (msg) => { if (note) { note.textContent = msg; note.classList.add('is-error'); } };
+    const data = { form: form.dataset.form };
+    for (const [k, v] of new FormData(form)) if (typeof v === 'string') data[k] = v;
+    const file = form.querySelector('input[type=file]')?.files[0];
+    if (file) {
+      if (file.size > CV_MAX) return showError('Your CV is too big — the limit is 3 MB.');
+      if (!/\.(pdf|docx?)$/i.test(file.name)) return showError('Please upload your CV as a PDF or Word document.');
+      data.cv = { filename: file.name, content: await readBase64(file) };
+    }
+    form.classList.add('is-sending');
+    if (note) { note.textContent = 'Sending…'; note.classList.remove('is-error'); }
+    btn?.setAttribute('aria-disabled', 'true');
+    try {
+      const res = await fetch(form.getAttribute('action') || '/api/send', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || 'Sorry — we couldn’t send that just now. Please try again.');
+      if (note) note.textContent = noteText;
+      form.classList.add('is-sent');
+      form.querySelector('[data-form-done]')?.focus();
+    } catch (err) {
+      showError(err.message && !/fetch|network/i.test(err.message) ? err.message : 'Sorry — we couldn’t send that just now. Please check your connection and try again.');
+    } finally {
+      form.classList.remove('is-sending');
+      btn?.removeAttribute('aria-disabled');
+    }
   });
 
   // Rotating locations headline in the footer
