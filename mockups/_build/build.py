@@ -959,7 +959,7 @@ def build_franchising():
       <p>We provide full training and ongoing support.</p>
       <p>Previous experience in the QSR industry is advantageous, but not a deal breaker.</p>
     </div>
-    <a class="btn btn--secondary" href="#">{ARROW}Landlord brochure</a>
+    <a class="btn btn--secondary" href="{A}/05 Content/afros_landlord_brochure_202610_v21.pdf" download="Afros-Chicken-Landlord-Brochure.pdf" type="application/pdf">{ARROW}Landlord brochure</a>
     </div>
   </div>
 </section>

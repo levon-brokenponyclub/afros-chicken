@@ -25,6 +25,7 @@ def dest_for(ref):
     if '/font/' in ref: return f'assets/fonts/{name}'
     if '/Logos/' in ref: return f'assets/logos/{name}'
     if '/Patterns/' in ref: return f'assets/patterns/{name}'
+    if '/05 Content/' in ref: return f'assets/docs/{name}'   # downloadable documents (PDFs) ship as supplied
     if '/06 Videos/' in ref: return f'assets/{"video" if ref.endswith((".mp4", ".webm")) else "images"}/{slug(name)}'
     if 'Current site' in ref: return f'assets/images/site/{slug(name)}'
     kind = 'products' if 'Website grey' in ref else 'menu' if 'Portrait' in ref else 'feature'
