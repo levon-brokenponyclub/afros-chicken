@@ -255,10 +255,9 @@
     <source media="(max-width: 760px)" srcset="assets/images/afros-hero-poster-4x5.jpg">
     <img class="hero__poster" src="assets/images/afros-hero-poster-21x9.jpg" alt="">
   </picture>
-  <video class="hero__video" loop muted playsinline preload="auto" aria-hidden="true">
-    <source media="(max-width: 760px)" src="assets/video/afros-hero-4x5.mp4" type="video/mp4">
-    <source src="assets/video/afros-hero-21x9.mp4" type="video/mp4">
-  </video>
+  <!-- The script below picks the file: iPhone Safari ignores media="" on a video's <source>, so phones got the 21:9 cut cropped -->
+  <video class="hero__video" loop muted playsinline preload="auto" aria-hidden="true"
+         data-src-mobile="assets/video/afros-hero-4x5.mp4" data-src-desktop="assets/video/afros-hero-21x9.mp4"></video>
   <div class="hero__ctrl" data-reveal="up" style="--d:700ms">
     <button id="heroPlay" aria-label="Pause video"><span><svg class="i" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></span></button>
   </div>
@@ -417,7 +416,21 @@
 (() => {
   const { isStatic, reduced, onScroll } = window.afros;
   const vid = document.querySelector('.hero__video');
-  vid.addEventListener('playing', () => vid.classList.add('is-active'), { once: true });
+  vid.addEventListener('playing', () => vid.classList.add('is-active'));
+  // Pick the cut for the screen: 4:5 at ≤760px (matches the .hero box and the <picture> poster), else 21:9.
+  // Swaps when the width crosses 760px (rotation, resize), keeping play/pause state.
+  const heroMq = matchMedia('(max-width: 760px)');
+  const heroPick = () => {
+    const want = heroMq.matches ? vid.dataset.srcMobile : vid.dataset.srcDesktop;
+    if (vid.getAttribute('src') === want) return;
+    const wasPlaying = vid.getAttribute('src') && !vid.paused;
+    vid.classList.remove('is-active');
+    vid.setAttribute('src', want);
+    vid.load();
+    if (wasPlaying) vid.play().catch(() => {});
+  };
+  heroPick();
+  heroMq.addEventListener('change', heroPick);
   // Start from frame one as the loader lifts; reduced motion keeps the poster only
   if (!window.afros.reduced) window.afrosLoaderDone.then(() => vid.play().catch(() => {}));
   if (isStatic) return;
