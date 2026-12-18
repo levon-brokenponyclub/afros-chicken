@@ -132,6 +132,9 @@
   .btn:hover::before { transform: scaleX(1); }
   .btn--primary:hover { color: var(--yellow); }
   .btn--secondary:hover, .btn--quiet:hover { color: var(--black); border-color: var(--yellow) !important; }
+  /* Black buttons on yellow sections: a yellow hover fill would vanish into the background, so hover white with a black edge */
+  .intro .btn--secondary::before, .block--yellow .btn--secondary::before, .rewards__block .btn--secondary::before { background: var(--white); }
+  .intro .btn--secondary:hover, .block--yellow .btn--secondary:hover, .rewards__block .btn--secondary:hover { color: var(--black); border-color: var(--black) !important; }
   /* Rotating locations headline (their "Locations → cities" slide) */
   .rotator { display: inline-grid; height: 1.2em; overflow: hidden; vertical-align: bottom; }
   .rotator > span { grid-area: 1 / 1; transform: translateY(110%); transition: transform .6s var(--ease); }
