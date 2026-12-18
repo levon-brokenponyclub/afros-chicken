@@ -105,7 +105,7 @@ FOOTER = f'''<!-- FOOTER -->
     </div>
     <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
     <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
+    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span><span>Pretoria</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
       <a class="btn btn--quiet footer__shops" href="shops.html">View all shops {ARROW}</a></div>
   </div>
   <div class="footer__mark" data-reveal="up"><img src="{LOGO}/afros-secondary-white.svg" alt=""></div>
@@ -170,7 +170,11 @@ def page(slug, title, main, css='', js='', current=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} — Afro's Chicken Shop (2026 mockup)</title>
+<title>{title} | Afro's Chicken Shop</title>
+<link rel="icon" type="image/svg+xml" href="{LOGO}/afros-enclosed-round.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;display=swap">
 <link rel="stylesheet" href="site.css">
 <style>{css}
 </style>
@@ -235,7 +239,6 @@ MENU = [
     ('Grilled chicken burger', 'R65', 'Burger & Chips', 'With tomato & lettuce', ''),   # STAND-IN
     ('Panko crispy burger', 'R65', 'Crispy Burger & Chips', 'With coleslaw', ''),   # STAND-IN
     ('Burger & chips', 'R79', 'Burger & Chips', '', ''),
-    ('Burger & loaded chips', 'R89', 'Loaded Chips', '', ''),   # STAND-IN
     ('Cheese burger & chips', 'R91', 'Cheese Burger', '', ''),
     ('Bacon burger & chips', 'R97', 'Bacon Burger', '', ''),
     ('Bacon & avo burger & chips', 'R115', 'Bacon & Avo Burger', '', ''),
@@ -328,7 +331,7 @@ def build_menu():
 </section>''')
 
     css = MENU_CSS
-    main = f'''{intro(['Our', 'menu'], 'Small menu, big flavour. Flame-grilled chicken, hand-cut chips and coleslaw made fresh every day.', deliver())}
+    main = f'''{intro(['Our', 'menu'], 'Simple menu, big flavour. Flame-grilled chicken, hand-cut chips and coleslaw made fresh in-store every day.', deliver())}
 
 <!-- CATEGORY STRIP — sticky under the header; scroll-spy marks the current category -->
 <nav class="cats" aria-label="Menu categories" data-sticky-bar>
@@ -397,15 +400,16 @@ MENU_CSS = r'''
                       70% { transform: rotate(12deg) translateY(-12px); } 90% { transform: rotate(12deg) translateY(-4px); } }
 
   /* Flavours + extras (live menu "Choose your Afro's flavour" / "Add some more") */
-  .sauces { margin-top: var(--space-7); display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-6); padding: var(--space-6); background: var(--panel); }
-  .sauces .label { margin-bottom: var(--space-4); }
+  .sauces { margin-top: var(--space-7); display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5); }
+  .sauces > div { padding: var(--space-6); background: var(--black); color: var(--white); border-radius: 12px; }
+  .sauces .label { margin-bottom: var(--space-4); color: var(--white); }
   .flavours { list-style: none; display: flex; gap: var(--space-4); }
   .flavours li { display: grid; justify-items: center; gap: var(--space-2); font-weight: 700; font-size: 12px; letter-spacing: .12em; }
   .flavours img { width: 96px; height: 96px; transition: transform .45s cubic-bezier(.34, 1.8, .64, 1); }
   .flavours li:hover img { transform: rotate(-10deg) scale(1.08); }
   .extras { list-style: none; }
-  .extras li { display: flex; justify-content: space-between; padding: 14px 0; border-top: 2px solid var(--black); font-weight: 900; font-size: 20px; letter-spacing: .06em; }
-  .extras li:last-child { border-bottom: 2px solid var(--black); }
+  .extras li { display: flex; justify-content: space-between; padding: 14px 0; border-top: 2px solid var(--white); font-weight: 900; font-size: 20px; letter-spacing: .06em; }
+  .extras li:last-child { border-bottom: 2px solid var(--white); }
   .price-note { text-align: center; padding: 0 var(--gutter) var(--space-7); text-transform: none; font-size: 15px; color: var(--ink-muted); }
 
   /* Product drawer (content order after burritomadre.rs product pages) — slides in from the right, URL hash per product */
@@ -484,7 +488,8 @@ MENU_CSS = r'''
     .prod__desc { font-size: 13px; }
     .prod__meta { font-size: 15px; }
     .sticker { top: 8px; right: 8px; width: 60px; height: 60px; font-size: 13px; }
-    .sauces { padding: var(--space-4); margin-top: var(--space-6); }
+    .sauces { margin-top: var(--space-6); }
+    .sauces > div { padding: var(--space-4); }
     .flavours { gap: var(--space-3); }
     .flavours img { width: 64px; height: 64px; }
     .extras li { font-size: 17px; }
@@ -710,7 +715,7 @@ def build_about():
     </div>
     <ol class="rows" data-reveal="up">
       <li><span>2012</span>Afro's starts as a food truck in Durban</li>
-      <li><span>Today</span>10 shops across KwaZulu-Natal — from Overport to Umdloti. We also have a shop in Pretoria!</li>
+      <li><span>Today</span>10 shops across KwaZulu-Natal &amp; Pretoria — from Overport to Umdloti, and up north in Pretoria.</li>
       <li><span>Next</span>New shops opening soon at Salt Rock &amp; Durban CBD</li>
     </ol>
   </div>
@@ -757,7 +762,7 @@ def build_shops():
   .is-static .finder { position: relative; top: 0; }
   .finder__search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: var(--space-3); height: 56px; padding: 0 var(--space-4); border: 2px solid var(--black); border-radius: var(--radius); }
   .finder__search svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.5; flex: none; }
-  .finder__search input { all: unset; flex: 1; font: 400 17px var(--font-brandon); text-transform: none; }
+  .finder__search input { all: unset; flex: 1; font: 400 17px var(--font-body); text-transform: none; }
   .finder__tabs { display: flex; gap: var(--space-2); }
   .finder__region { all: unset; box-sizing: border-box; height: 56px; display: inline-flex; align-items: center; padding: 0 var(--space-4); cursor: pointer;
                     border: 2px solid var(--black); background: var(--white); color: var(--black); font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; border-radius: var(--radius);
@@ -777,9 +782,11 @@ def build_shops():
   .shop dl { display: grid; gap: var(--space-3); }
   .shop dd { text-transform: none; font-size: 17px; line-height: 1.4; margin-top: 4px; }
   .shop dd a { border-bottom: 3px solid var(--yellow); font-weight: 700; }
-  .shop footer { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-  .shop footer .btn { height: 48px; padding: 0 var(--space-4); }
-  .shop footer .deliver__btn { height: 48px; padding: 0 12px; font-size: 13px; }
+  /* Directions spans the full width of Mr D + Uber Eats: two rows, delivery buttons share the second */
+  .shop footer { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+  .shop footer .btn { height: 48px; padding: 0 var(--space-4); justify-content: center; }
+  .shop footer .deliver { display: grid; grid-template-columns: 1fr 1fr; }
+  .shop footer .deliver__btn { height: 48px; padding: 0 12px; font-size: 13px; justify-content: center; }
   .shops__empty { grid-column: 1 / -1; text-align: center; padding: var(--space-7) 0; font-weight: 700; letter-spacing: .1em; color: var(--ink-muted); }
   .soon { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
   .soon li { display: grid; gap: var(--space-2); padding: var(--space-5); border: 2px solid var(--black); border-radius: var(--radius); background: var(--white); }
@@ -863,7 +870,7 @@ def build_functions():
       {lines_h(['We bring', 'the gees.'], 'title title--md')}
       <div class="prose" data-reveal="up" style="margin-top:32px">
         <p>You have enough to organise. Leave the food to us. Our gazebo set up is perfect for big &amp; small events or functions at your home or office.</p>
-        <p>See us at the <strong>Shark Tank</strong> and <strong>Kingsmead Cricket Grounds</strong>.</p>
+        <p>Catch us at the <strong>Shark Tank</strong> and <strong>Kingsmead Cricket Grounds</strong>.</p>
       </div>
     </div>
   </div>
@@ -876,7 +883,7 @@ def build_functions():
     <article class="tile" data-reveal="up" style="--d:100ms"><span class="tile__num">02</span><h3 class="tile__title">Weddings</h3><p class="prose">Feed the whole family, aunties included.</p></article>
     <article class="tile" data-reveal="up" style="--d:200ms"><span class="tile__num">03</span><h3 class="tile__title">Year-end parties</h3><p class="prose">At the office or at home — we set up on site.</p></article>
     <article class="tile" data-reveal="up" style="--d:300ms"><span class="tile__num">04</span><h3 class="tile__title">Sports events</h3><p class="prose">As seen at the Shark Tank &amp; Kingsmead.</p></article>
-    <article class="tile" data-reveal="up" style="--d:400ms"><span class="tile__num">05</span><h3 class="tile__title">School events</h3><p class="prose">Fun days, sports days, fundraisers &amp; matric farewells, sorted.</p></article>
+    <article class="tile" data-reveal="up" style="--d:400ms"><span class="tile__num">05</span><h3 class="tile__title">School events</h3><p class="prose">Sports days, fundraisers &amp; matric farewells, sorted.</p></article>
   </div>
 </section>
 

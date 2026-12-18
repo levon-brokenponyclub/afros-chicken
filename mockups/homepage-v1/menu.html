@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Menu — Afro's Chicken Shop (2026 mockup)</title>
+<title>Menu | Afro's Chicken Shop</title>
+<link rel="icon" type="image/svg+xml" href="../../Website Assets/02 Design System/Afros Design System/assets/Logos/afros-enclosed-round.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,400;0,500;0,700;1,400;1,700&amp;display=swap">
 <link rel="stylesheet" href="site.css">
 <style>
   /* Menu (after burritomadre.rs/en/menu): sticky category strip, giant centred heading per category, 4-up grid */
@@ -54,15 +58,16 @@
                       70% { transform: rotate(12deg) translateY(-12px); } 90% { transform: rotate(12deg) translateY(-4px); } }
 
   /* Flavours + extras (live menu "Choose your Afro's flavour" / "Add some more") */
-  .sauces { margin-top: var(--space-7); display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-6); padding: var(--space-6); background: var(--panel); }
-  .sauces .label { margin-bottom: var(--space-4); }
+  .sauces { margin-top: var(--space-7); display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5); }
+  .sauces > div { padding: var(--space-6); background: var(--black); color: var(--white); border-radius: 12px; }
+  .sauces .label { margin-bottom: var(--space-4); color: var(--white); }
   .flavours { list-style: none; display: flex; gap: var(--space-4); }
   .flavours li { display: grid; justify-items: center; gap: var(--space-2); font-weight: 700; font-size: 12px; letter-spacing: .12em; }
   .flavours img { width: 96px; height: 96px; transition: transform .45s cubic-bezier(.34, 1.8, .64, 1); }
   .flavours li:hover img { transform: rotate(-10deg) scale(1.08); }
   .extras { list-style: none; }
-  .extras li { display: flex; justify-content: space-between; padding: 14px 0; border-top: 2px solid var(--black); font-weight: 900; font-size: 20px; letter-spacing: .06em; }
-  .extras li:last-child { border-bottom: 2px solid var(--black); }
+  .extras li { display: flex; justify-content: space-between; padding: 14px 0; border-top: 2px solid var(--white); font-weight: 900; font-size: 20px; letter-spacing: .06em; }
+  .extras li:last-child { border-bottom: 2px solid var(--white); }
   .price-note { text-align: center; padding: 0 var(--gutter) var(--space-7); text-transform: none; font-size: 15px; color: var(--ink-muted); }
 
   /* Product drawer (content order after burritomadre.rs product pages) — slides in from the right, URL hash per product */
@@ -141,7 +146,8 @@
     .prod__desc { font-size: 13px; }
     .prod__meta { font-size: 15px; }
     .sticker { top: 8px; right: 8px; width: 60px; height: 60px; font-size: 13px; }
-    .sauces { padding: var(--space-4); margin-top: var(--space-6); }
+    .sauces { margin-top: var(--space-6); }
+    .sauces > div { padding: var(--space-4); }
     .flavours { gap: var(--space-3); }
     .flavours img { width: 64px; height: 64px; }
     .extras li { font-size: 17px; }
@@ -190,7 +196,7 @@
 <section class="intro">
   <h1 class="intro__title" data-lines><span class="ln"><span style="--i:0">Our</span></span><span class="ln"><span style="--i:1">menu</span></span></h1>
   <div class="intro__copy" data-reveal="up">
-    <p class="body">Small menu, big flavour. Flame-grilled chicken, hand-cut chips and coleslaw made fresh every day.</p>
+    <p class="body">Simple menu, big flavour. Flame-grilled chicken, hand-cut chips and coleslaw made fresh in-store every day.</p>
     <span class="deliver"><a class="deliver__btn" href="#" aria-label="Order on Mr D"><svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.7826 0H5.2174C2.33591 0 0 2.33591 0 5.2174V18.7826C0 21.6641 2.33591 24 5.2174 24H18.7826C21.6641 24 24 21.6641 24 18.7826V5.2174C24 2.33591 21.6641 0 18.7826 0Z" fill="#6ECFF5"/><path d="M12.2239 14.3496L11.5878 15.8457L7.92434 14.6795C7.85364 14.6559 7.79474 14.6913 7.75939 14.7502L6.68744 17.1061C6.55789 17.3652 6.88774 17.6244 7.11154 17.4241L8.40729 16.1284L11.6349 17.5419C12.0943 17.7304 12.4948 17.6479 12.7775 17.2474L14.8507 14.3614C14.8507 14.3614 14.8507 14.3496 14.8389 14.3496H12.2239Z" fill="#121212"/><path d="M19.0216 15.0219L17.9143 13.6201C17.0897 14.2209 16.3476 14.2798 15.2992 14.3622C15.2992 14.3622 15.2874 14.374 15.2992 14.374L17.6433 16.0703L16.0178 19.8633C15.9706 19.9576 16.0178 20.0989 16.112 20.0989H18.9862C19.3043 20.0989 19.3514 19.7691 19.1158 19.6866L17.5962 19.0505L18.9862 16.5297C19.3985 15.8347 19.3632 15.4931 19.0216 15.0219Z" fill="#121212"/><path d="M15.3454 4.27734H11.5405C11.1754 4.27734 10.8691 4.58362 10.8691 4.94878V12.9942C10.8691 13.3712 11.1636 13.6657 11.5405 13.6657H15.3454C17.9133 13.6657 19.9983 11.5571 19.9983 8.96565C19.9983 6.3741 17.9015 4.27734 15.3454 4.27734ZM17.2301 9.0481C17.2301 10.014 16.4527 10.8032 15.4867 10.8032H14.0732C13.8729 10.8032 13.708 10.6383 13.708 10.4263V7.5874C13.708 7.3754 13.8729 7.21045 14.0732 7.21045H15.4867C16.4527 7.21045 17.2301 7.9997 17.2301 8.96565V9.0481Z" fill="#121212"/><path d="M6.72267 7.54305C6.72267 7.4253 6.62842 7.33105 6.52242 7.33105H5.92167C5.83922 7.33105 5.75672 7.37815 5.70962 7.44885L4.9675 8.65035C4.94394 8.6857 4.89682 8.6857 4.88504 8.65035L4.14293 7.44885C4.09581 7.37815 4.01335 7.33105 3.93089 7.33105H3.33013C3.22412 7.33105 3.12988 7.4253 3.12988 7.54305V10.4644C3.12988 10.5822 3.22412 10.6765 3.33013 10.6765H3.78954C3.89556 10.6765 3.98979 10.5822 3.98979 10.4644V8.82705C4.00157 8.82705 4.00157 8.82705 4.00157 8.82705L4.74369 9.9461C4.82615 10.0757 5.00282 10.0757 5.08532 9.9461L5.81562 8.81525C5.82742 8.81525 5.82742 8.81525 5.82742 8.81525V10.4644C5.82742 10.5822 5.92167 10.6765 6.02767 10.6765H6.51062C6.61667 10.6765 6.71087 10.5822 6.71087 10.4644V7.54305H6.72267Z" fill="#121212"/><path d="M7.48833 10.6744H7.97128C8.07728 10.6744 8.17153 10.5802 8.17153 10.4624V9.72027C8.17153 9.68497 8.19508 9.66137 8.23043 9.66137H8.65448L9.32593 10.5566C9.37303 10.6273 9.44373 10.6744 9.52618 10.6744H10.1976C10.2919 10.6744 10.339 10.5566 10.2919 10.486L9.56153 9.54357C9.96203 9.36692 10.233 9.00172 10.233 8.49522V8.48342C10.233 8.15362 10.1387 7.89447 9.95023 7.70597C9.73823 7.48217 9.39663 7.34082 8.90188 7.34082H7.50008C7.39408 7.34082 7.29983 7.43502 7.29983 7.55282V10.4742C7.28803 10.5802 7.38228 10.6744 7.48833 10.6744ZM8.17153 8.22427C8.17153 8.17717 8.20688 8.13002 8.25398 8.13002H8.84298C9.13743 8.13002 9.32593 8.25962 9.32593 8.53057V8.54232C9.32593 8.78972 9.14923 8.94282 8.85473 8.94282H8.26578C8.21863 8.94282 8.18333 8.90747 8.18333 8.84862V8.22427H8.17153Z" fill="#121212"/></svg>Mr D</a><a class="deliver__btn" href="#" aria-label="Order on Uber Eats"><svg class="deliver__logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.08 0H1.92C0.859613 0 0 0.859613 0 1.92V22.08C0 23.1404 0.859613 24 1.92 24H22.08C23.1404 24 24 23.1404 24 22.08V1.92C24 0.859613 23.1404 0 22.08 0Z" fill="#06C167"/><path d="M11.4398 16.6C11.4398 15.84 10.8398 15.2 10.0798 15.2C9.31984 15.2 8.67984 15.8 8.67984 16.56C8.67984 17.32 9.27984 17.96 10.0398 17.96C10.7998 18 11.4398 17.36 11.4398 16.6ZM12.5598 14.36V18.84H11.3998V18.44C10.9998 18.76 10.4798 18.96 9.91984 18.96C8.55984 18.96 7.47984 17.92 7.47984 16.6C7.47984 15.28 8.55984 14.24 9.91984 14.24C10.4398 14.24 10.9598 14.44 11.3998 14.76V14.36C11.4398 14.36 12.5598 14.36 12.5598 14.36ZM16.4398 17.84H15.5598C15.2798 17.84 15.1198 17.72 15.1198 17.48V15.36H16.4398V14.32H15.1198V13.04H13.9598V14.32H13.0798V15.36H13.9598V17.76C13.9598 18.36 14.3998 18.84 15.1598 18.84H16.3998C16.4398 18.84 16.4398 17.84 16.4398 17.84ZM19.0398 18.96C20.3598 18.96 21.1198 18.32 21.1198 17.48C21.1198 16.88 20.6798 16.4 19.7598 16.2L18.7998 16C18.2398 15.88 18.0398 15.8 18.0398 15.6C18.0398 15.32 18.3198 15.16 18.8398 15.16C19.3998 15.16 19.7998 15.32 19.9198 15.8H21.0798C20.9998 14.88 20.3198 14.24 18.9198 14.24C17.7198 14.24 16.8798 14.72 16.8798 15.68C16.8798 16.32 17.3598 16.76 18.3598 16.96L19.4798 17.2C19.9198 17.28 20.0398 17.4 20.0398 17.56C20.0398 17.84 19.7198 18 19.1598 18C18.4798 18 18.1198 17.84 17.9598 17.36H16.7998C16.9198 18.32 17.5998 18.96 19.0398 18.96ZM2.83984 12.76H7.19984V13.8H3.99984V15.28H7.07984V16.28H3.99984V17.8H7.19984V18.84H2.83984V12.76ZM21.0398 7.48004V6.68004H20.7198C20.2398 6.68004 19.8398 6.92004 19.6398 7.28004V6.72004H18.7598V11.16H19.6398V8.64004C19.6398 7.96004 20.0798 7.52004 20.6398 7.52004C20.6798 7.48004 21.0398 7.48004 21.0398 7.48004ZM14.5998 8.52004C14.7598 7.84004 15.3198 7.40004 15.9998 7.40004C16.6798 7.40004 17.2398 7.84004 17.3598 8.52004H14.5998ZM15.9998 6.60004C14.7198 6.60004 13.6798 7.60004 13.6798 8.88004V8.92004C13.6798 10.24 14.7198 11.24 16.0798 11.24C16.9198 11.24 17.5598 10.88 18.0398 10.28L17.3998 9.80004C17.0798 10.24 16.6398 10.44 16.0798 10.44C15.3198 10.44 14.7198 9.92004 14.5998 9.16004H18.2798V8.88004C18.2798 7.60004 17.3198 6.60004 15.9998 6.60004ZM10.8798 10.48C10.0398 10.48 9.35984 9.76004 9.35984 8.92004C9.35984 8.08004 10.0798 7.40004 10.9198 7.40004C11.7598 7.40004 12.4398 8.08004 12.4398 8.92004C12.4398 9.76004 11.7598 10.48 10.8798 10.48ZM8.43984 11.12H9.31984V10.56C9.75984 11 10.3198 11.24 10.9198 11.24C12.2398 11.24 13.2798 10.2 13.2798 8.92004C13.2798 7.64004 12.2398 6.60004 10.9198 6.60004C10.3198 6.60004 9.75984 6.84004 9.31984 7.28004V5.08004H8.43984V11.12ZM5.31984 10.4C6.19984 10.4 6.83984 9.76004 6.83984 8.80004V5.04004H7.75984V11.12H6.83984V10.56C6.43984 11 5.83984 11.24 5.19984 11.24C3.87984 11.24 2.83984 10.28 2.83984 8.84004V5.04004H3.75984V8.80004C3.79984 9.80004 4.43984 10.4 5.31984 10.4Z" fill="black"/></svg>Uber Eats</a></span>
   </div>
 </section>
@@ -343,43 +349,36 @@
         
         <span class="prod__meta">R79</span>
       </a>
-      <a class="prod" href="#burgers--burger-and-loaded-chips" data-product data-cat="Burgers" data-choice="1" data-sauce="0"
-         data-desc="" data-price="R89" data-tag="" data-reveal="up" style="--d:270ms">
-        <span class="prod__media"><img src="../../Website Assets/03 Images/Product Images/8 Website grey/Grilled/Loaded Chips – Website grey.jpg" alt="Burger &amp; loaded chips" loading="lazy"></span>
-        <span class="prod__name"><span>Burger &amp; loaded chips</span></span>
-        
-        <span class="prod__meta">R89</span>
-      </a>
       <a class="prod" href="#burgers--cheese-burger-and-chips" data-product data-cat="Burgers" data-choice="1" data-sauce="0"
-         data-desc="" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Cheese Burger – Website grey.jpg" data-price="R91" data-tag="" data-reveal="up" style="--d:0ms">
+         data-desc="" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Cheese Burger – Website grey.jpg" data-price="R91" data-tag="" data-reveal="up" style="--d:270ms">
         <span class="prod__media"><img src="../../Website Assets/03 Images/Product Images/8 Website grey/Grilled/Cheese Burger – Website grey.jpg" alt="Cheese burger &amp; chips" loading="lazy"></span>
         <span class="prod__name"><span>Cheese burger &amp; chips</span></span>
         
         <span class="prod__meta">R91</span>
       </a>
       <a class="prod" href="#burgers--bacon-burger-and-chips" data-product data-cat="Burgers" data-choice="1" data-sauce="0"
-         data-desc="" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Bacon Burger – Website grey.jpg" data-price="R97" data-tag="" data-reveal="up" style="--d:90ms">
+         data-desc="" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Bacon Burger – Website grey.jpg" data-price="R97" data-tag="" data-reveal="up" style="--d:0ms">
         <span class="prod__media"><img src="../../Website Assets/03 Images/Product Images/8 Website grey/Grilled/Bacon Burger – Website grey.jpg" alt="Bacon burger &amp; chips" loading="lazy"></span>
         <span class="prod__name"><span>Bacon burger &amp; chips</span></span>
         
         <span class="prod__meta">R97</span>
       </a>
       <a class="prod" href="#burgers--bacon-and-avo-burger-and-chips" data-product data-cat="Burgers" data-choice="1" data-sauce="0"
-         data-desc="" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Bacon & Avo Burger – Website grey.jpg" data-price="R115" data-tag="" data-reveal="up" style="--d:180ms">
+         data-desc="" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Bacon & Avo Burger – Website grey.jpg" data-price="R115" data-tag="" data-reveal="up" style="--d:90ms">
         <span class="prod__media"><img src="../../Website Assets/03 Images/Product Images/8 Website grey/Grilled/Bacon & Avo Burger – Website grey.jpg" alt="Bacon &amp; avo burger &amp; chips" loading="lazy"></span>
         <span class="prod__name"><span>Bacon &amp; avo burger &amp; chips</span></span>
         
         <span class="prod__meta">R115</span>
       </a>
       <a class="prod" href="#burgers--monster-burger-meal" data-product data-cat="Burgers" data-choice="1" data-sauce="0"
-         data-desc="2 fillets, cheese, bacon, chips &amp; buddy" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Monster Burger Meal – Website grey.jpg" data-price="R139" data-tag="" data-reveal="up" style="--d:270ms">
+         data-desc="2 fillets, cheese, bacon, chips &amp; buddy" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Monster Burger Meal – Website grey.jpg" data-price="R139" data-tag="" data-reveal="up" style="--d:180ms">
         <span class="prod__media"><img src="../../Website Assets/03 Images/Product Images/8 Website grey/Grilled/Monster Burger Meal – Website grey.jpg" alt="Monster burger meal" loading="lazy"></span>
         <span class="prod__name"><span>Monster burger meal</span></span>
         <span class="prod__desc">2 fillets, cheese, bacon, chips &amp; buddy</span>
         <span class="prod__meta">R139</span>
       </a>
       <a class="prod" href="#burgers--double-up-burger" data-product data-cat="Burgers" data-choice="1" data-sauce="0"
-         data-desc="2 × burgers" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Double Up Burger Combo – Website grey.jpg" data-price="R79" data-tag="" data-reveal="up" style="--d:0ms">
+         data-desc="2 × burgers" data-crispy="../../Website Assets/03 Images/Product Images/8 Website grey/Crispy/Crispy Double Up Burger Combo – Website grey.jpg" data-price="R79" data-tag="" data-reveal="up" style="--d:270ms">
         <span class="prod__media"><img src="../../Website Assets/03 Images/Product Images/8 Website grey/Grilled/Double Up Burger Combo – Website grey.jpg" alt="Double up burger" loading="lazy"></span>
         <span class="prod__name"><span>Double up burger</span></span>
         <span class="prod__desc">2 × burgers</span>
@@ -659,7 +658,7 @@
     </div>
     <div><div class="label">Eat</div><ul><li><a href="menu.html">Menu</a></li><li><a href="shops.html">Shops</a></li><li><a href="functions.html">Functions</a></li><li><a href="b2b.html">B2B</a></li></ul></div>
     <div><div class="label">Afro's</div><ul><li><a href="about.html">About us</a></li><li><a href="franchising.html">Franchising</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
+    <div><div class="label">Find a shop in <span class="rotator" id="rotator"><span class="is-on">KwaZulu-Natal</span><span>Durban</span><span>Umhlanga</span><span>Hillcrest</span><span>Pretoria</span></span></div><ul><li><em style="font-style:italic">Durban</em></li><li><em style="font-style:italic">Umhlanga &amp; Umdloti</em></li><li><em style="font-style:italic">Hillcrest &amp; Pinetown</em></li></ul>
       <a class="btn btn--quiet footer__shops" href="shops.html">View all shops <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
   <div class="footer__mark" data-reveal="up"><img src="../../Website Assets/02 Design System/Afros Design System/assets/Logos/afros-secondary-white.svg" alt=""></div>
