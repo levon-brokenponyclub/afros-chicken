@@ -81,7 +81,10 @@ export function ShopFinder() {
               >
                 <header>
                   <span className="shop__num">{String(position + 1).padStart(2, '0')}</span>
-                  {shop.open24 && <span className="shop__badge">Open 24/7</span>}
+                  <span className="shop__badges">
+                    {shop.open24 && <span className="shop__badge">Open 24/7</span>}
+                    {shop.halal && <img className="shop__halal" src="/assets/icons/halal.svg" alt="Halal" title="Halal" width={36} height={36} />}
+                  </span>
                 </header>
                 <h2 className="shop__name">{shop.name}</h2>
                 <dl>

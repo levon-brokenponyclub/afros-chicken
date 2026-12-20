@@ -8,6 +8,7 @@ export type Shop = {
   hours: string[]; // one entry per line
   phone: string;
   open24?: true; // shows the "Open 24/7" badge
+  halal?: true; // shows the Halal badge (public/assets/icons/halal.svg, from the Figma Components page)
 };
 
 // The Shops page, the homepage store picker and the contact form all read from this list.
@@ -19,6 +20,7 @@ export const SHOPS: Shop[] = [
     hours: ['24 hours, 7 days a week'],
     phone: '031 207 3496',
     open24: true,
+    halal: true,
   },
   {
     name: 'Shelly Beach',
@@ -82,6 +84,7 @@ export const SHOPS: Shop[] = [
     address: 'BP Montana, 369 Serissa Rd, Sinoville, Pretoria, 0129',
     hours: ['Wed, Fri & Sat 8am – 9pm', 'Mon, Tue, Thu & Sun 8am – 8pm'],
     phone: '012 002 6757',
+    halal: true,
   },
 ];
 
