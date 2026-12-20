@@ -107,13 +107,6 @@ export const MENU: Category[] = [
         description: '2 fillets, cheese, bacon, chips & buddy',
         crispyPhoto: true,
       },
-      {
-        name: 'Double up burger',
-        price: 'R79',
-        photo: 'double-up-burger-combo',
-        description: '2 × burgers',
-        crispyPhoto: true,
-      },
     ],
   },
   {
