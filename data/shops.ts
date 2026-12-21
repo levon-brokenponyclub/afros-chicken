@@ -8,7 +8,7 @@ export type Shop = {
   hours: string[]; // one entry per line
   phone: string;
   open24?: true; // shows the "Open 24/7" badge
-  halal?: true; // shows the Halal badge (public/assets/icons/halal.svg, from the Figma Components page)
+  halal?: true; // shows the black "Halal" tag
 };
 
 // The Shops page, the homepage store picker and the contact form all read from this list.
