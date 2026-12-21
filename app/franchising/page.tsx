@@ -109,13 +109,13 @@ export default function FranchisingPage() {
             <h3 className="tile__title">Stand-alone shop</h3>
             <p className="prose">Full menu options. Size of 80m² plus outside seating or deck.</p>
             <p className="prose">
-              Cost R1.1–R1.3m. Ideal for strip malls on commuter routes with a blend of business &amp; residential
+              Cost R1.1–R1.3m incl VAT. Ideal for strip malls on commuter routes with a blend of business &amp; residential
               traffic.
             </p>
           </article>
           <article className="tile" data-reveal="up" style={{ '--d': '120ms' }}>
             <span className="tile__num">02</span>
-            <h3 className="tile__title">Container</h3>
+            <h3 className="tile__title">Container and Food Truck</h3>
             <p className="prose">
               Limited menu tailored to the customer. Also needs supplementary storage and prep space.
             </p>
