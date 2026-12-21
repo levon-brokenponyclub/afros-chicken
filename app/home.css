@@ -143,8 +143,7 @@
 }
 @media (max-width: 760px) {
   .hero { aspect-ratio: 4 / 5; }
-  .hero__cta { flex-direction: column; align-items: flex-start; }   /* three across won't fit the tall phone video */
-  .hero__cta .btn { height: 40px; padding: 0 var(--space-3); }
+  .hero__cta { display: none; }   /* phones already have the fixed Menu / Shops / Order bar (.mbar, same breakpoint) */
   .section { padding: 56px var(--gutter); }
   .menu__pin { min-height: 600px; }
   .menu__head { top: 108px; }
