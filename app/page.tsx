@@ -20,7 +20,7 @@ const PROMOS = [
     photo: 'products/monster-burger-meal',
     label: 'Monster deal',
     title: ['Monster hunger?', 'We got you.'],
-    copy: 'Monster Burger Meal with 2 tender fillets, cheese, bacon PLUS chips & a 300ml buddy for R139!',
+    copy: 'Monster Burger Meal with 2 tender fillets, cheese, bacon PLUS chips & a 300ml buddy!',
     href: '/menu#burgers--monster-burger-meal',
     linkLabel: 'See the Monster Burger Meal on the menu',
   },
