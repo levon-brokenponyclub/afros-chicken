@@ -115,7 +115,7 @@ export default function FranchisingPage() {
           </article>
           <article className="tile" data-reveal="up" style={{ '--d': '120ms' }}>
             <span className="tile__num">02</span>
-            <h3 className="tile__title">Container and Food Truck</h3>
+            <h3 className="tile__title">Containers and Food Trucks</h3>
             <p className="prose">
               Limited menu tailored to the customer. Also needs supplementary storage and prep space.
             </p>
