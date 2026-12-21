@@ -70,6 +70,21 @@ export function HeroVideo() {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
+      {/* ORDER NOW goes to Shops until each shop has its own Mr D / Uber Eats store link (tracker AF-101) */}
+      <nav className="hero__cta" aria-label="Get started" data-reveal="up" style={{ '--d': '600ms' }}>
+        <a className="btn btn--secondary" href="/menu">
+          <Icon name="arrow" />
+          View menu
+        </a>
+        <a className="btn btn--primary" href="/shops">
+          <Icon name="arrow" />
+          Order now
+        </a>
+        <a className="btn btn--secondary" href="/shops">
+          <Icon name="arrow" />
+          Find a shop
+        </a>
+      </nav>
       <div className="hero__ctrl" data-reveal="up" style={{ '--d': '700ms' }}>
         <button type="button" aria-label={playing ? 'Pause video' : 'Play video'} onClick={toggle}>
           <span>

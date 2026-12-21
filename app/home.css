@@ -9,6 +9,15 @@
 .hero__ctrl { position: absolute; right: var(--gutter); bottom: var(--gutter); display: flex; gap: var(--space-2); }
 .hero__ctrl span { width: 48px; height: 48px; background: var(--black); color: var(--yellow); display: grid; place-items: center; }
 .hero__ctrl button:focus-visible span { outline: 2px solid var(--yellow); outline-offset: 2px; }
+/* Hero buttons — solid black / yellow so they read over every video frame. The video has fully yellow
+   and fully black frames, so the yellow button gets a black edge and the black buttons a white edge;
+   black buttons hover white rather than yellow */
+.hero__cta { position: absolute; left: var(--gutter); bottom: var(--gutter); z-index: 2; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.hero__cta .btn--primary { border-color: var(--black); }
+.hero__cta .btn--secondary { border-color: var(--white); }
+.hero__cta .btn--secondary::before { background: var(--white); }
+.hero__cta .btn--secondary:hover { color: var(--black); border-color: var(--white) !important; }
+.hero__ctrl { z-index: 2; }
 
 /* Section heads */
 .section { padding: var(--space-8) var(--gutter); }
@@ -118,6 +127,7 @@
 
 /* Responsive (breakpoints match globals.css) */
 @media (max-width: 1100px) {
+  .hero__cta .btn { height: 44px; padding: 0 var(--space-4); font-size: 12px; }
   .section { padding: 72px var(--gutter); }
   .section__head { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
   .menu__head .heading { font-size: 40px; }
@@ -133,6 +143,8 @@
 }
 @media (max-width: 760px) {
   .hero { aspect-ratio: 4 / 5; }
+  .hero__cta { flex-direction: column; align-items: flex-start; }   /* three across won't fit the tall phone video */
+  .hero__cta .btn { height: 40px; padding: 0 var(--space-3); }
   .section { padding: 56px var(--gutter); }
   .menu__pin { min-height: 600px; }
   .menu__head { top: 108px; }
