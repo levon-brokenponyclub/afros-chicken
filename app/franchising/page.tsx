@@ -8,6 +8,19 @@ import './franchising.css';
 
 export const metadata: Metadata = { title: 'Franchising' };
 
+const PRINCIPLES = [
+  ['Affordability', 'Price our meals to encourage more frequent visits.'],
+  ['Quality', 'Protect the ingredients, preparation and freshness that differentiate us.'],
+  ['Flavour', 'Create food that customers genuinely crave.'],
+  ['Consistency', 'Deliver the same great experience, every shop, every time.'],
+  ['Simplicity', 'Keep our menu and operations focused to drive efficiency and value.'],
+  ['Accessibility', "Bring Afro's closer to more South Africans through new locations and formats."],
+  [
+    'Profitability',
+    'Build a sustainable business that rewards our franchisees and shareholders while delivering genuine customer value.',
+  ],
+];
+
 export default function FranchisingPage() {
   return (
     <main>
@@ -34,8 +47,72 @@ export default function FranchisingPage() {
             </>,
           ]}
         />
-
       </section>
+
+      <section className="block block--panel">
+        <div className="split split--top">
+          <div>
+            <div className="label">Our mission</div>
+            <div className="dash" />
+            <Lines
+              className="title title--md mission__title"
+              lines={["Make Afro's affordable enough to eat more often, and good enough to want to."]}
+            />
+          </div>
+          <div className="prose" data-reveal="up">
+            <p>
+              <strong>
+                Our mission is to make great-tasting, freshly prepared chicken an everyday choice for more South
+                Africans.
+              </strong>
+            </p>
+            <p>
+              We believe that enjoying quality food shouldn&apos;t have to be an occasional treat. By keeping our menu
+              simple, our operations efficient and our prices accessible, we aim to deliver exceptional value without
+              compromising on the quality, freshness and flavour that make Afro&apos;s special.
+            </p>
+            <p>
+              We want every customer to leave feeling that their money was well spent, their hunger was satisfied and
+              their next visit is already worth looking forward to.
+            </p>
+            <p>
+              Our ambition is to become part of our customers&apos; everyday lives — a brand they can afford, trust,
+              enjoy and return to time and time again.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="block">
+        <div className="split split--top">
+          <div>
+            <Lines className="title title--md" lines={['What this means', 'for our business']} />
+          </div>
+          <ol className="rows" data-reveal="up">
+            {PRINCIPLES.map(([name, text], i) => (
+              <li key={name}>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  {name}
+                  <p className="prose principle__text">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="block block--black objective">
+        <p className="label" data-reveal="up">
+          Our strategic objective
+        </p>
+        <Lines className="statement" lines={['More people.', 'More often.']} />
+        <p className="prose" data-reveal="up">
+          Grow our business by making Afro&apos;s accessible to a broader customer base and giving existing customers more
+          reasons to return.
+        </p>
+      </section>
+
       <section className="block block--panel">
         <div className="split">
           <div>
