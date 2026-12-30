@@ -3,6 +3,7 @@ import { Field } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { Intro } from '@/components/Intro';
 import { Lines } from '@/components/Lines';
+import { Picture } from '@/components/Picture';
 import { SiteForm } from '@/components/SiteForm';
 import './franchising.css';
 
@@ -23,10 +24,10 @@ const PRINCIPLES = [
 
 export default function FranchisingPage() {
   return (
-    <main>
+    <main className="compact">
       <Intro
         lines={['Franchise', 'with us']}
-        copy="Afro's Chicken is a modern, fast-casual chicken brand built on one core principle: fresh food, done right."
+        copy="Want your own business, but not a blank page? Bring the drive. We'll bring the brand, the menu & the support."
       >
         <a className="btn btn--secondary" href="#enquire">
           <Icon name="arrow" />
@@ -87,6 +88,7 @@ export default function FranchisingPage() {
         <div className="split split--top">
           <div>
             <Lines className="title title--md" lines={['What this means', 'for our business']} />
+            <Picture slot="R1" className="media--45 principles__pic" reveal />
           </div>
           <ol className="rows" data-reveal="up">
             {PRINCIPLES.map(([name, text], i) => (
@@ -94,7 +96,7 @@ export default function FranchisingPage() {
                 <span>{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   {name}
-                  <p className="prose principle__text">{text}</p>
+                  <p className="prose rows__text">{text}</p>
                 </div>
               </li>
             ))}
@@ -118,21 +120,19 @@ export default function FranchisingPage() {
           <div>
             <div className="label">The model</div>
             <div className="dash" />
-            <Lines className="title title--md" lines={['Built to scale.', 'Built to last.']} />
-            <div className="prose" data-reveal="up" style={{ marginTop: 32 }}>
+            <Lines className="title title--md" lines={['You bring the hustle.', "The recipe's sorted."]} />
+            <div className="prose" data-reveal="up" style={{ marginTop: 16 }}>
               <p>
-                Every Afro&apos;s store follows a proven operating model focused on freshly prepared chicken, simple
-                menus, and consistent execution. Our food is cooked to order, our processes are streamlined, and our
-                brand is designed to scale without losing authenticity.
+                There&apos;s no menu to invent &amp; no kitchen to figure out from scratch. Every Afro&apos;s follows a
+                proven operating model: freshly prepared chicken, a simple menu &amp; food cooked to order.
               </p>
               <p>
-                What sets Afro&apos;s apart is its balance of efficiency and personality — strong operational discipline
-                with a culturally relevant in-store experience, from music and design to local art and community
-                connection.
+                The systems keep it running smoothly. The music, design &amp; local art keep it feeling like a
+                neighbourhood shop, not a copy of one.
               </p>
               <p>
-                Afro&apos;s stores work across multiple dayparts, fitting seamlessly into neighbourhood life — whether
-                it&apos;s a quick stop, a sit-down meal, or a family takeaway.
+                And there&apos;s more than one rush to look forward to: the quick stop, the sit-down meal &amp; the family
+                takeaway.
               </p>
             </div>
           </div>
@@ -146,27 +146,28 @@ export default function FranchisingPage() {
       </section>
 
       <section className="block">
-        <div className="split split--top">
+        <div className="split">
           <div>
             <div className="label">For franchise partners</div>
             <div className="dash" />
-            <Lines className="title title--md" lines={["Afro's isn't about", 'chasing trends.']} />
-            <p className="prose" data-reveal="up" style={{ marginTop: 32 }}>
-              It&apos;s about building a brand that lasts.
+            <Lines className="title title--md" lines={['Food trends come & go.', 'Chicken & chips stays.']} />
+            <p className="prose" data-reveal="up" style={{ marginTop: 16 }}>
+              Put your energy into a brand that&apos;s built to last.
             </p>
+            <Picture slot="R2" className="media--21 partners__pic" reveal />
           </div>
-          <ol className="rows" data-reveal="up">
+          <ol className="rows rows--text" data-reveal="up">
             <li>
-              <span>01</span>A clear, repeatable business model
+              <span>01</span>No guesswork: a clear, repeatable business model
             </li>
             <li>
-              <span>02</span>Strong brand recognition and appeal
+              <span>02</span>No starting from zero: a brand people know &amp; like
             </li>
             <li>
-              <span>03</span>Flexible store formats
+              <span>03</span>No one-size-fits-all: flexible shop formats
             </li>
             <li>
-              <span>04</span>A product that resonates across LSM groups
+              <span>04</span>No narrow market: food that all kinds of people enjoy
             </li>
           </ol>
         </div>
@@ -182,6 +183,7 @@ export default function FranchisingPage() {
         </header>
         <div className="tiles">
           <article className="tile" data-reveal="up" style={{ '--d': '0ms' }}>
+            <Picture slot="R3" />
             <span className="tile__num">01</span>
             <h3 className="tile__title">Stand-alone shop</h3>
             <p className="prose">Full menu options. Size of 80m² plus outside seating or deck.</p>
@@ -191,6 +193,7 @@ export default function FranchisingPage() {
             </p>
           </article>
           <article className="tile" data-reveal="up" style={{ '--d': '120ms' }}>
+            <Picture slot="R4" />
             <span className="tile__num">02</span>
             <h3 className="tile__title">Containers and Food Trucks</h3>
             <p className="prose">
@@ -198,6 +201,7 @@ export default function FranchisingPage() {
             </p>
           </article>
           <article className="tile" data-reveal="up" style={{ '--d': '240ms' }}>
+            <Picture slot="R5" />
             <span className="tile__num">03</span>
             <h3 className="tile__title">Shop in shop</h3>
             <p className="prose">Garage or canteen type sites offering a tailored menu.</p>
@@ -219,8 +223,10 @@ export default function FranchisingPage() {
               <p className="invest__lead">
                 This is for a full-service shop and includes all CapEx fees, working capital, and VAT.
               </p>
-              <p>We provide full training and ongoing support.</p>
-              <p>Previous experience in the QSR industry is advantageous, but not a deal breaker.</p>
+              <p>
+                Never run a restaurant? We provide full training &amp; ongoing support. Fast-food experience helps, but
+                it&apos;s not a deal breaker.
+              </p>
             </div>
             <a
               className="btn btn--secondary"

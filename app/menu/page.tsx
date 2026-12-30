@@ -14,10 +14,10 @@ export const metadata: Metadata = { title: 'Menu' };
 
 export default function MenuPage() {
   return (
-    <main>
+    <main className="compact">
       <Intro
         lines={['Our', 'menu']}
-        copy="Simple menu, big flavour. Flame-grilled chicken, hand-cut chips and coleslaw made fresh in-store every day."
+        copy="Hungry people make bad decisions, so we made this one easy. Pick your chicken, pick your sauce & add hand-cut chips. All made fresh in-store, every day."
       >
         <Deliver />
       </Intro>
@@ -78,6 +78,7 @@ export default function MenuPage() {
             <div className="sauces" data-reveal="up">
               <div>
                 <div className="label">Choose your Afro&apos;s flavour</div>
+                <p className="sauces__line">Love flavour, not the burn? Go Lemony. Feeling brave? Go Chilli.</p>
                 <Flavours />
               </div>
               <div>

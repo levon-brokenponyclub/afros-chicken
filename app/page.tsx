@@ -7,7 +7,9 @@ import { Lines } from '@/components/Lines';
 import { Loader } from '@/components/Loader';
 import { MenuShowcase } from '@/components/MenuShowcase';
 import { Parallax } from '@/components/Parallax';
+import { Picture } from '@/components/Picture';
 import { SiteForm } from '@/components/SiteForm';
+import type { PictureSlot } from '@/data/pictures';
 import { REGIONS, SHOPS } from '@/data/shops';
 import './home.css';
 
@@ -27,32 +29,85 @@ const PROMOS = [
   {
     photo: 'feature/full-chicken-meal',
     label: 'Meal deals',
-    title: ['A meal for one', 'or ten.'],
-    copy: 'Great food, great value — whatever the size of the crew.',
+    title: ['Someone brought extra people?', 'No stress.'],
+    copy: 'A full chicken, large chips & 4 rolls. Enough to go round, whether you planned for guests or they just arrived. Available at selected shops.',
     href: '/menu#flamed--afro-s-chicken-meal',
     linkLabel: "See the Afro's chicken meal on the menu",
   },
 ];
 
+const GRIPES: { slot: PictureSlot; title: string; copy: string }[] = [
+  {
+    slot: 'H1',
+    title: "Life's too short for boring chicken.",
+    copy: 'Grilled or crispy panko, then five sauces from Lemony to Chilli. Go on, order something different this time.',
+  },
+  {
+    slot: 'H2',
+    title: "Your lunch break isn't getting any longer.",
+    copy: "So your food won't hang about. It's cooked to order & in your hands while there's still time to enjoy it.",
+  },
+  {
+    slot: 'H3',
+    title: 'Guard your chips.',
+    copy: "Hand-cut from real potatoes, skin on. Someone will ask for just one. It's never just one.",
+  },
+  {
+    slot: 'H4',
+    title: "Yesterday's lunch belongs to yesterday.",
+    copy: 'Your chicken goes on when you order. The coleslaw was made today.',
+  },
+  {
+    slot: 'H5',
+    title: 'The stove called in sick.',
+    copy: "Long day, empty fridge, zero plans? Dinner's sorted, & there are no pots to wash.",
+  },
+  {
+    slot: 'H6',
+    title: "Still full at three o'clock.",
+    copy: 'Proper portions, with chips on the side. The vending machine will miss you.',
+  },
+];
+
 export default function HomePage() {
   return (
-    <main>
+    <main className="compact">
       <Loader />
       <HeroVideo />
       <MenuShowcase />
 
+      <section className="section day">
+        <header className="block__head">
+          <div className="label" data-reveal="up">
+            Howzit
+          </div>
+          <Lines className="heading" lines={['One of those days?', "We've got you."]} />
+          <div className="dash" />
+        </header>
+        <div className="tiles">
+          {GRIPES.map(({ slot, title, copy }, i) => (
+            <a className="tile" href="/menu" data-reveal="up" style={{ '--d': `${(i % 3) * 120}ms` }} key={slot}>
+              <Picture slot={slot} />
+              <h3 className="tile__title">{title}</h3>
+              <p className="prose">{copy}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
       <section className="section story">
-        <div className="story__intro">
+        <div className="split story__intro">
           <div>
             <div className="label">Our story, our vibe</div>
             <div className="dash" />
-            <Lines className="heading" lines={['We are your', 'neighbour,', 'your local', 'chicken shop.']} />
+            <Lines className="heading" lines={['Some neighbours lend you sugar.', 'We do chicken.']} />
+            <p className="body" data-reveal="up" style={{ '--d': '200ms' }}>
+              Everyone needs a spot round the corner where the food is good &amp; someone says howzit. We started as a
+              food truck in Durban in 2012. Now there are 10 of us across KwaZulu-Natal &amp; Pretoria, so your local
+              might be closer than you think.
+            </p>
           </div>
-          <p className="body" data-reveal="up" style={{ '--d': '200ms' }}>
-            Afro&apos;s Chicken Shop was founded in 2012 as a food truck in <em>Durban</em>. We&apos;re a proudly local
-            chicken shop that believes in serving fresh, uncomplicated food made well with the best ingredients. Today
-            there are 10 of us across <em>KwaZulu-Natal</em> and <em>Pretoria</em>.
-          </p>
+          <Picture slot="H7" reveal />
         </div>
         <div className="cards">
           {PROMOS.map(({ photo, label, title, copy, href, linkLabel }, i) => (

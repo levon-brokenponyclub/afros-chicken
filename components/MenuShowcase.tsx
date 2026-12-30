@@ -70,10 +70,11 @@ export function MenuShowcase() {
         <header className="menu__head">
           <div className="label">Our food</div>
           <div className="dash" />
-          <Lines className="heading" lines={['Keep it simple.', 'Just look at', 'our menu.']} />
+          <Lines className="heading" lines={['Hangry is no time for a complicated menu.']} />
         </header>
         <p className="body menu__intro" data-reveal="up" style={{ '--d': '300ms' }}>
-          Proper chicken, proper chips, proper prices. Simple menu, big flavour — made fresh every day in every shop.
+          So we kept ours simple: chicken, chips &amp; five sauces, made fresh every day in every shop. You&apos;ll know
+          your order before you reach the till.
         </p>
         <div className="menu__track" ref={trackRef}>
           {HOME_CATEGORIES.map(({ category, name, photo, tagline }, i) => (

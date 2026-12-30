@@ -44,7 +44,7 @@ export const MENU: Category[] = [
   {
     id: 'flamed',
     name: 'Flame grilled',
-    note: "Marinated, then flame grilled – add your favourite Afro's sauce. Only available at selected shops.",
+    note: "For when only chicken on the bone will do. Marinated, flame grilled & ready for your favourite Afro's sauce. Only available at selected shops.",
     thumb: 'half-chicken-and-chips',
     sauced: true,
     products: [
@@ -152,7 +152,7 @@ export const MENU: Category[] = [
   {
     id: 'salads',
     name: 'Salads',
-    note: "Garden salad with Afro's dressing",
+    note: "A garden salad with proper chicken & Afro's dressing. No emergency snacks needed at four.",
     thumb: 'chicken-salad',
     grilledOrCrispy: true,
     products: [
@@ -163,7 +163,7 @@ export const MENU: Category[] = [
   {
     id: 'pops',
     name: "Afro's pops",
-    note: 'Panko crusted deliciousness',
+    note: 'Panko-crusted chicken, made for sharing. Or not.',
     thumb: 'pops-large',
     sauced: true,
     products: [
