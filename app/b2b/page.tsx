@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import { Icon } from '@/components/Icon';
 import { Intro } from '@/components/Intro';
 import { Lines } from '@/components/Lines';
+import { Picture } from '@/components/Picture';
 
 export const metadata: Metadata = { title: 'B2B' };
 
 export default function B2bPage() {
   return (
-    <main>
-      <Intro lines={["Afro's", 'for business']} copy="Upgrade your catering offering with a brand people will love.">
+    <main className="compact">
+      <Intro lines={["Afro's", 'for business']} copy="Your canteen's toughest competitor is a delivery app. Give people a reason to stay in for lunch.">
         <a className="btn btn--secondary" href="#pilot">
           <Icon name="arrow" />
           Start with a pilot
@@ -20,15 +21,17 @@ export default function B2bPage() {
           <div>
             <div className="label">B2B</div>
             <div className="dash" />
-            <Lines className="title title--md" lines={['A brand people', 'will queue for.']} />
-            <p className="prose" data-reveal="up" style={{ marginTop: 32 }}>
-              Afro&apos;s partners with food service companies to bring a fresh, branded alternative into existing
-              canteens — helping you <strong>increase engagement, boost spend and strengthen client retention.</strong>
-            </p>
-            <p className="prose" data-reveal="up" style={{ marginTop: 20 }}>
-              Afro&apos;s is proud to currently partner with <strong>Eat Fresh</strong>, a division of{' '}
-              <strong>Tsebo</strong>, who operate Afro&apos;s counters in several of their corporate canteens.
-            </p>
+            <Lines className="title title--md" lines={['When lunch is good, nobody leaves the building.']} />
+            <div className="prose" data-reveal="up" style={{ marginTop: 16 }}>
+              <p>
+                People get bored of the same trays. An Afro&apos;s counter brings something fresh &amp; familiar into your
+                existing canteen, to help you lift engagement, spend &amp; client retention.
+              </p>
+              <p>
+                You won&apos;t be the first. Eat Fresh, a division of Tsebo, already operates Afro&apos;s counters in
+                several of its corporate canteens.
+              </p>
+            </div>
           </div>
           <div className="media media--43" data-reveal="up">
             <img src="/assets/images/feature/b2b-people.jpg" alt="Friends sharing a meal in an Afro's shop" />
@@ -45,18 +48,18 @@ export default function B2bPage() {
             <div className="dash" />
             <Lines className="title title--md" lines={['More people using', 'the canteen,', 'more often.']} />
           </div>
-          <ol className="rows" data-reveal="up">
+          <ol className="rows rows--text" data-reveal="up">
             <li>
-              <span>01</span>Branded food drives higher participation
+              <span>01</span>Empty tables? A brand people know gives them a reason to sit down
             </li>
             <li>
-              <span>02</span>Fresh, fast menus outperform generic offerings
+              <span>02</span>Menu boredom? Fresh, fast food breaks up the usual rotation
             </li>
             <li>
-              <span>03</span>Reduces reliance on external delivery platforms
+              <span>03</span>Delivery bikes at the gate? Keep lunch on site
             </li>
             <li>
-              <span>04</span>Increases spend per customer
+              <span>04</span>Only selling snacks? Put a proper meal on the counter
             </li>
           </ol>
         </div>
@@ -67,21 +70,24 @@ export default function B2bPage() {
           <div className="label" data-reveal="up">
             How it works
           </div>
-          <Lines className="title" lines={['Simple to', 'implement']} />
+          <Lines className="title" lines={['New lunch.', 'Same operation.']} />
           <div className="dash" />
         </header>
         <div className="tiles">
           <article className="tile" data-reveal="up" style={{ '--d': '0ms' }}>
+            <Picture slot="B1" />
             <span className="tile__num">01</span>
             <h3 className="tile__title">Afro&apos;s counter</h3>
             <p className="prose">A branded station within your existing canteen.</p>
           </article>
           <article className="tile" data-reveal="up" style={{ '--d': '120ms' }}>
+            <Picture slot="B2" />
             <span className="tile__num">02</span>
             <h3 className="tile__title">Pop-up pilot</h3>
             <p className="prose">Short-term activation to test demand.</p>
           </article>
           <article className="tile" data-reveal="up" style={{ '--d': '240ms' }}>
+            <Picture slot="B3" />
             <span className="tile__num">03</span>
             <h3 className="tile__title">Menu integration</h3>
             <p className="prose">Selected Afro&apos;s items added to your menu.</p>
@@ -93,13 +99,13 @@ export default function B2bPage() {
       </section>
 
       <section className="block block--panel">
-        <div className="split split--top">
+        <div className="split">
+          <Picture slot="B4" reveal />
           <div>
             <div className="label">Who it&apos;s for</div>
             <div className="dash" />
             <Lines className="title title--md" lines={['Corporate sites,', 'campuses &', 'industrial sites.']} />
-          </div>
-          <ol className="rows" data-reveal="up">
+          <ol className="rows rows--text" data-reveal="up">
             <li>
               <span>01</span>Contract catering companies
             </li>
@@ -110,6 +116,7 @@ export default function B2bPage() {
               <span>03</span>Workplace food operators
             </li>
           </ol>
+          </div>
         </div>
       </section>
 
@@ -118,10 +125,10 @@ export default function B2bPage() {
           <div>
             <div className="label">Let&apos;s start with a pilot</div>
             <div className="dash" />
-            <Lines className="title title--md" lines={['Measure real demand.', 'Scale with', 'confidence.']} />
-            <p className="prose" data-reveal="up" style={{ marginTop: 32, color: '#000' }}>
-              Launch Afro&apos;s as a short-term activation. Let&apos;s partner and bring something new to your clients
-              — without changing your core operation.
+            <Lines className="title title--md" lines={["Don't take our word for it.", 'Try it for lunch.']} />
+            <p className="prose" data-reveal="up" style={{ marginTop: 16, color: '#000' }}>
+              Start with a short-term pilot, see how many people come back for more, then decide. Something new for your
+              clients, without changing your core operation.
             </p>
           </div>
           <div className="mails" style={{ gridTemplateColumns: '1fr' }} data-reveal="up">

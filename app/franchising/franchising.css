@@ -1,5 +1,6 @@
+.principles__pic { max-width: 440px; margin-top: var(--space-5); }
+.partners__pic { margin-top: var(--space-5); }
 .mission__title { text-wrap: balance; }
-.principle__text { margin-top: var(--space-1); font-size: 16px; font-weight: 400; }
 .objective { text-align: center; }
 .objective .label { margin-bottom: var(--space-4); }
 .objective .prose { max-width: 640px; margin: var(--space-5) auto 0; }

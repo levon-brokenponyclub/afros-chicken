@@ -4,16 +4,25 @@ import { FutureDateField } from '@/components/FutureDateField';
 import { Icon } from '@/components/Icon';
 import { Intro } from '@/components/Intro';
 import { Lines } from '@/components/Lines';
+import { Picture } from '@/components/Picture';
 import { SiteForm } from '@/components/SiteForm';
 
 export const metadata: Metadata = { title: 'Functions' };
 
+const EVENTS = [
+  ['Birthdays', "From your gogo's 80th to the kids' party. You'll be there when the candles go out."],
+  ['Weddings', 'Feed the whole family, aunties included. They will talk about the food. In a good way.'],
+  ['Year-end parties', 'Step away from the sandwich platter. We set up on site, at the office or at home.'],
+  ['Sports events', 'Shouting is hungry work. As seen at the Shark Tank & Kingsmead.'],
+  ['School events', 'Sports days, fundraisers & matric farewells, sorted. One less job for the committee.'],
+];
+
 export default function FunctionsPage() {
   return (
-    <main>
+    <main className="compact">
       <Intro
         lines={['We do', 'functions']}
-        copy="We dig a good jol. If you're planning your gogo's birthday, a wedding or your end of year party then we'll bring the gees!"
+        copy="You should be at the party, not stuck in the kitchen. Gogo's birthday, a wedding or the year-end jol: we'll bring the food & the gees."
       >
         <a className="btn btn--secondary" href="#enquire">
           <Icon name="arrow" />
@@ -23,62 +32,48 @@ export default function FunctionsPage() {
 
       <section className="block">
         <div className="split">
-          <div className="media media--43" data-reveal="up">
-            <img src="/assets/images/feature/functions-gazebo.jpg" alt="The Afro's gazebo set up at an outdoor event" />
-            <span className="media__tag label">Gazebo set-up</span>
-          </div>
           <div>
             <div className="label">Big or small, home or office</div>
             <div className="dash" />
-            <Lines className="title title--md" lines={['We bring', 'the gees.']} />
-            <div className="prose" data-reveal="up" style={{ marginTop: 32 }}>
+            <Lines className="title title--md" lines={['You do the guest list.', "We'll do the food."]} />
+            <div className="prose" data-reveal="up" style={{ marginTop: 16 }}>
               <p>
-                You have enough to organise. Leave the food to us. Our gazebo set up is perfect for big &amp; small
-                events or functions at your home or office.
-              </p>
-              <p>
-                Catch us at the <strong>Shark Tank</strong> and <strong>Kingsmead Cricket Grounds</strong>.
+                You have enough to organise. We&apos;ll set up our gazebo at your home or office &amp; feed the crowd, big
+                or small. Catch us at the Shark Tank and Kingsmead Cricket Grounds.
               </p>
             </div>
+          </div>
+          <div className="media media--43" data-reveal="up">
+            <img src="/assets/images/feature/functions-gazebo.jpg" alt="The Afro's gazebo set up at an outdoor event" />
+            <span className="media__tag label">Gazebo set-up</span>
           </div>
         </div>
       </section>
 
       <section className="block block--panel">
-        <header className="block__head">
-          <div className="label" data-reveal="up">
-            We bring the gees
+        <div className="split">
+          <Picture slot="F1" className="media--34" reveal />
+          <div>
+            <div className="label">We bring the gees</div>
+            <div className="dash" />
+            <Lines className="title title--md" lines={['Any excuse', 'for a jol']} />
+            <ol className="rows" data-reveal="up">
+              {EVENTS.map(([name, text], i) => (
+                <li key={name}>
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    {name}
+                    <p className="prose rows__text">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-          <Lines className="title" lines={['Any excuse', 'for a jol']} />
-          <div className="dash" />
-        </header>
-        <div className="tiles tiles--5">
-          <article className="tile" data-reveal="up" style={{ '--d': '0ms' }}>
-            <span className="tile__num">01</span>
-            <h3 className="tile__title">Birthdays</h3>
-            <p className="prose">From your gogo&apos;s 80th to the kids&apos; party.</p>
-          </article>
-          <article className="tile" data-reveal="up" style={{ '--d': '100ms' }}>
-            <span className="tile__num">02</span>
-            <h3 className="tile__title">Weddings</h3>
-            <p className="prose">Feed the whole family, aunties included.</p>
-          </article>
-          <article className="tile" data-reveal="up" style={{ '--d': '200ms' }}>
-            <span className="tile__num">03</span>
-            <h3 className="tile__title">Year-end parties</h3>
-            <p className="prose">At the office or at home — we set up on site.</p>
-          </article>
-          <article className="tile" data-reveal="up" style={{ '--d': '300ms' }}>
-            <span className="tile__num">04</span>
-            <h3 className="tile__title">Sports events</h3>
-            <p className="prose">As seen at the Shark Tank &amp; Kingsmead.</p>
-          </article>
-          <article className="tile" data-reveal="up" style={{ '--d': '400ms' }}>
-            <span className="tile__num">05</span>
-            <h3 className="tile__title">School events</h3>
-            <p className="prose">Sports days, fundraisers &amp; matric farewells, sorted.</p>
-          </article>
         </div>
+      </section>
+
+      <section className="block block--band">
+        <Picture slot="F2" className="media--band" reveal />
       </section>
 
       <section className="block" id="enquire">
