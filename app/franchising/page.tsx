@@ -5,7 +5,6 @@ import { Intro } from '@/components/Intro';
 import { Lines } from '@/components/Lines';
 import { Picture } from '@/components/Picture';
 import { SiteForm } from '@/components/SiteForm';
-import type { PictureSlot } from '@/data/pictures';
 import './franchising.css';
 
 export const metadata: Metadata = { title: 'Franchising' };
@@ -21,12 +20,6 @@ const PRINCIPLES = [
     'Profitability',
     'Build a sustainable business that rewards our franchisees and shareholders while delivering genuine customer value.',
   ],
-];
-
-// Example shops above the format cards. Add a size (e.g. '120 m²') once Afro's confirms it; it then shows after the format.
-const SHOP_EXAMPLES: { slot: PictureSlot; name: string; format: string; size?: string }[] = [
-  { slot: 'R6', name: 'Westville', format: 'Large sit-down shop' },
-  { slot: 'R7', name: 'Umdloti', format: 'Compact sit-down shop' },
 ];
 
 export default function FranchisingPage() {
@@ -189,15 +182,8 @@ export default function FranchisingPage() {
           <div className="dash" />
         </header>
         <div className="examples">
-          {SHOP_EXAMPLES.map(({ slot, name, format, size }) => (
-            <figure key={slot} data-reveal="up">
-              <Picture slot={slot} className="media--32" />
-              <figcaption>
-                <strong>{name}</strong>
-                <span>{size ? `${format}, ${size}` : format}</span>
-              </figcaption>
-            </figure>
-          ))}
+          <Picture slot="R6" className="media--32" reveal />
+          <Picture slot="R7" className="media--32" reveal />
         </div>
         <div className="tiles">
           <article className="tile" data-reveal="up" style={{ '--d': '0ms' }}>
