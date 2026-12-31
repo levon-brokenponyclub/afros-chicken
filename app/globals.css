@@ -193,7 +193,7 @@
   .split > * { min-width: 0; }   /* wide intrinsic content (file inputs, long emails) must not stretch the column */
   .media { position: relative; overflow: hidden; background: var(--product-grey); border-radius: var(--radius); }
   .media img { width: 100%; height: 100%; object-fit: cover; }
-  .media--43 { aspect-ratio: 4 / 3; } .media--34 { aspect-ratio: 3 / 4; } .media--21 { aspect-ratio: 2 / 1; } .media--45 { aspect-ratio: 4 / 5; } .media--sq { aspect-ratio: 1; }
+  .media--43 { aspect-ratio: 4 / 3; } .media--34 { aspect-ratio: 3 / 4; } .media--32 { aspect-ratio: 3 / 2; } .media--21 { aspect-ratio: 2 / 1; } .media--45 { aspect-ratio: 4 / 5; } .media--sq { aspect-ratio: 1; }
   .media__tag { position: absolute; left: 0; top: var(--space-4); background: var(--black); color: var(--yellow); padding: 10px var(--space-4); border-radius: 0 var(--radius) var(--radius) 0; }
 
   /* Statement — giant centred line, line-mask reveal */
@@ -359,7 +359,6 @@
 .compact [data-lines], .compact .tile__title { text-wrap: balance; }
 .compact .title + .rows { margin-top: var(--space-5); }
 .compact .block--band { padding-bottom: 0; }
-.media--band { aspect-ratio: 21 / 9; max-width: 1280px; margin: 0 auto; }
 .compact .media--34 { width: 100%; max-width: 768px; }   /* the Functions photos are small: never stretch them */
 /* Picture on top of a card, flush with its edges */
 .tile > .media { margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-2); border-radius: 4px 4px 0 0; }
@@ -367,6 +366,5 @@
   .compact { --section-y: 48px; }
   .compact .block__head { margin-bottom: var(--space-5); }
   .tile > .media { margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-2); }
-  .media--band { aspect-ratio: 4 / 3; }
 }
 @media (max-width: 380px) { .compact .intro__title { font-size: 54px; } .compact .title--md { font-size: 30px; } }
