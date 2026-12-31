@@ -6,6 +6,8 @@ import { Intro } from '@/components/Intro';
 import { Lines } from '@/components/Lines';
 import { Picture } from '@/components/Picture';
 import { SiteForm } from '@/components/SiteForm';
+import { Slider } from '@/components/Slider';
+import './functions.css';
 
 export const metadata: Metadata = { title: 'Functions' };
 
@@ -73,7 +75,7 @@ export default function FunctionsPage() {
       </section>
 
       <section className="block block--band">
-        <Picture slot="F2" className="media--band" reveal />
+        <Slider slots={['F2', 'F3', 'F4', 'F5']} label="Afro's at events" />
       </section>
 
       <section className="block" id="enquire">
